@@ -1,0 +1,169 @@
+{
+    "name": {
+        "type": "string",
+        "value": "tfp410",
+        "editable": false
+    },
+    "version": {
+        "type": "float",
+        "value": 0.1,
+        "editable": false
+    },
+    "category": {
+        "type": "string",
+        "value": "Interconnect-Digital-InterfaceConversion-HighSpeedInterfaceConversion",
+        "editable": false,
+        "source": "full classification path, names from chiplets/category_names.md; English names are provisional"
+    },
+
+    "timing_enabled": {
+        "type": "bool",
+        "value": true,
+        "editable": true,
+        "source": "false: pipeline delay and energy are all 0 (functional run); IDCK keeps its period, I2C bus time is 0"
+    },
+    "i2c_address_pins": {
+        "type": "int",
+        "value": 0,
+        "unit": "A[3:1]",
+        "valid_range": [0, 7],
+        "editable": true,
+        "source": "TFP410 SLDS145D Section 6.6, p.18: 8-bit address 0111 A3A2A1 X; 7-bit address = 0x38 + A[3:1] (write addresses 0x70-0x7E, read 0x71-0x7F)"
+    },
+    "pixel_clock_frequency": {
+        "type": "float",
+        "value": 148500000.0,
+        "unit": "Hz",
+        "valid_range": [25000000.0, 165000000.0],
+        "editable": true,
+        "source": "system configuration; f(IDCK) 25-165 MHz, Section 5.5 p.7; t(pixel) 6.06-40 ns, Section 5.6 p.7; 148.5 MHz is 1080p60 (supported, Section 1 p.1)"
+    },
+    "i2c_clock": {
+        "type": "float",
+        "value": 100000.0,
+        "unit": "Hz",
+        "valid_range": [1000.0, 400000.0],
+        "editable": true,
+        "source": "model assumption: the datasheet gives no I2C clock frequency (standard I2C target, Section 6.6 p.18); 100 kHz standard mode"
+    },
+    "vref_low_swing": {
+        "type": "bool",
+        "value": false,
+        "editable": true,
+        "source": "VREF pin level: false = VREF tied to DVDD (3.3 V high-swing inputs), true = low-swing 0.55-0.9 V; read back as VLOW in CTL_2_MODE bit 7, Table 6-9 p.21 and Section 6.3.2 p.12"
+    },
+    "pin_bsel": {
+        "type": "bool",
+        "value": true,
+        "editable": true,
+        "source": "BSEL pin when ISEL = 0 (Table 4-1 p.4, Table 6-1 p.12): true = 24-bit single-edge input, false = 12-bit dual-edge input"
+    },
+    "pin_edge": {
+        "type": "bool",
+        "value": true,
+        "editable": true,
+        "source": "EDGE pin when ISEL = 0 (Table 4-1 p.4, Table 6-1 p.12): true = latch on IDCK+ rising edge, false = falling edge"
+    },
+    "pin_dsel": {
+        "type": "bool",
+        "value": false,
+        "editable": true,
+        "source": "DSEL pin when ISEL = 0 (Table 6-1 p.12): selects single-ended/differential clock mode; recorded only, no effect on the model"
+    },
+    "pin_dken": {
+        "type": "bool",
+        "value": false,
+        "editable": true,
+        "source": "DKEN pin when ISEL = 0 (Section 6.4.2 p.14): enables de-skew with the step set by pins DK[3:1]"
+    },
+    "pin_dk": {
+        "type": "int",
+        "value": 4,
+        "unit": "DK[3:1]",
+        "valid_range": [0, 7],
+        "editable": true,
+        "source": "DK[3:1] pins when ISEL = 0 and DKEN = 1 (Table 4-1 p.3); 4 = default step 5, Table 6-10 p.21"
+    },
+
+    "deskew_step": {
+        "type": "float",
+        "value": 350.0,
+        "unit": "ps",
+        "valid_range": [0.0, 1000.0],
+        "editable": false,
+        "source": "t(STEP), de-skew trim increment, DKEN = 1, Section 5.5 p.7 (typical); t(CD) = (DK[3:1] - 4) x t(STEP), Equation 1 p.15"
+    },
+    "pipeline_delay": {
+        "type": "int",
+        "value": 3,
+        "unit": "pixel clock",
+        "valid_range": [0, 32],
+        "editable": false,
+        "source": "model assumption: the datasheet gives no input-to-output propagation delay; 3 IDCK periods from the latching edge to the start of the TMDS character (input latch, encoder, serializer load)"
+    },
+
+    "supply_voltage": {
+        "type": "float",
+        "value": 3.3,
+        "unit": "V",
+        "valid_range": [3.0, 3.6],
+        "editable": true,
+        "source": "VDD (DVDD, PVDD, TVDD) 3.0 / 3.3 / 3.6 V (min / nom / max), Section 5.3 p.6"
+    },
+    "supply_current_normal": {
+        "type": "float",
+        "value": 200.0,
+        "unit": "mA",
+        "valid_range": [0.0, 250.0],
+        "editable": false,
+        "source": "IIDD typ, normal power supply current, worst-case checkerboard pattern, Section 5.5 p.7 (max 250 mA); used for every non-power-down state including TDIS = 1 (no separate figure)"
+    },
+    "supply_current_powerdown": {
+        "type": "float",
+        "value": 0.2,
+        "unit": "mA",
+        "valid_range": [0.0, 0.5],
+        "editable": false,
+        "source": "IPD typ, power-down current, inputs not toggling, Section 5.5 p.7: 200 uA typ (max 500 uA)"
+    },
+
+    "latency": {
+        "type": "float",
+        "value": 20.202,
+        "unit": "ns",
+        "editable": false,
+        "source": "typical working state, model assumption: 3 pixel clocks (pipeline_delay) at 148.5 MHz = 3 x 6.734 ns, input latching edge to the start of the TMDS character; the datasheet gives no propagation delay"
+    },
+    "area": {
+        "type": "float",
+        "value": 144.0,
+        "unit": "mm²",
+        "editable": false,
+        "source": "package footprint of 64-pin HTQFP (PAP) 12 mm x 12 mm nominal size including pins, Package Information table p.1; not die area"
+    },
+    "power": {
+        "type": "float",
+        "value": 660.0,
+        "unit": "mW",
+        "editable": false,
+        "source": "typical working state: 3.3 V x IIDD typ 200 mA, Section 5.5 p.7 (worst-case checkerboard pattern)"
+    },
+
+    "dimensions": {
+        "type": "float",
+        "unit": "mm",
+        "x": 12,
+        "y": 12
+    },
+    "ports": [
+        {"name": "pixel",     "x": 0,  "y": 6,  "io_type": "tlm_target_socket"},
+        {"name": "tmds",      "x": 12, "y": 6,  "io_type": "tlm_initiator_socket"},
+        {"name": "i2c",       "x": 6,  "y": 0,  "io_type": "tlm_target_socket"},
+        {"name": "pd_n",      "x": 2,  "y": 12, "io_type": "sc_in"},
+        {"name": "isel",      "x": 3,  "y": 12, "io_type": "sc_in"},
+        {"name": "htplg",     "x": 4,  "y": 12, "io_type": "sc_in"},
+        {"name": "rx_detect", "x": 5,  "y": 12, "io_type": "sc_in"},
+        {"name": "cfg",       "x": 6,  "y": 12, "io_type": "sc_in"},
+        {"name": "msen",      "x": 8,  "y": 12, "io_type": "sc_out"}
+    ]
+}

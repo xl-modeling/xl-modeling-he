@@ -1,0 +1,486 @@
+{
+    "name": {
+        "type": "string",
+        "value": "lan9514",
+        "editable": false
+    },
+    "version": {
+        "type": "float",
+        "value": 0.1,
+        "editable": false
+    },
+    "category": {
+        "type": "string",
+        "value": "Interconnect-Digital-SwitchingAndInterfaceExtension-MixedProtocolSwitching",
+        "editable": false,
+        "source": "full classification path, names from chiplets/category_names.md; English names are provisional"
+    },
+    "timing_enabled": {
+        "type": "bool",
+        "value": true,
+        "editable": true,
+        "source": "false: transfer time, reset/resume time, Ethernet wire time, start-up time and energy are all 0 (functional run)"
+    },
+    "vendor_id": {
+        "type": "int",
+        "value": 1060,
+        "valid_range": [0, 65535],
+        "editable": false,
+        "source": "LAN9514/LAN9514i DS00002306A p.21-22 Table 3-3 offsets 20h/21h hub default 24h/04h (hub VID 0x0424)"
+    },
+    "product_id": {
+        "type": "int",
+        "value": 38164,
+        "valid_range": [0, 65535],
+        "editable": false,
+        "source": "LAN9514/LAN9514i DS00002306A p.22 Table 3-3 offsets 22h/23h hub default 14h/95h (hub PID 0x9514)"
+    },
+    "device_id": {
+        "type": "int",
+        "value": 256,
+        "valid_range": [0, 65535],
+        "editable": true,
+        "source": "model assumption: hub DID; Table 3-3 p.22 gives DIDL = 00h and says DIDM depends on the device revision (Note 3-1); 0x0100 is the value of the example EEPROM in Table 3-13 p.35"
+    },
+    "self_powered": {
+        "type": "bool",
+        "value": true,
+        "editable": true,
+        "source": "LAN9514/LAN9514i DS00002306A p.28 Table 3-4 CFG1 bit7 SELF_BUS_PWR, default 1 (CFG1 default 9Bh, p.22)"
+    },
+    "hs_disable": {
+        "type": "bool",
+        "value": false,
+        "editable": true,
+        "source": "LAN9514/LAN9514i DS00002306A p.28 Table 3-4 CFG1 bit5 HS_DISABLE, default 0"
+    },
+    "multi_tt_enable": {
+        "type": "bool",
+        "value": true,
+        "editable": true,
+        "source": "LAN9514/LAN9514i DS00002306A p.28 Table 3-4 CFG1 bit4 MTT_ENABLE, default 1 (one TT per port available); p.4 dedicated TT per downstream port"
+    },
+    "eop_disable": {
+        "type": "bool",
+        "value": true,
+        "editable": true,
+        "source": "LAN9514/LAN9514i DS00002306A p.28 Table 3-4 CFG1 bit3 EOP_DISABLE, default 1; stored only, not used by the model"
+    },
+    "over_current_sense": {
+        "type": "int",
+        "value": 1,
+        "valid_range": [0, 2],
+        "editable": true,
+        "source": "LAN9514/LAN9514i DS00002306A p.29 Table 3-4 CFG1 bits2:1 CURRENT_SNS, default 01 = individual; 0 ganged, 2 not supported"
+    },
+    "port_power_switching": {
+        "type": "int",
+        "value": 1,
+        "valid_range": [0, 1],
+        "editable": true,
+        "source": "LAN9514/LAN9514i DS00002306A p.29 Table 3-4 CFG1 bit0 PORT_PWR, default 1 = individual switching; 0 = ganged"
+    },
+    "oc_timer": {
+        "type": "int",
+        "value": 1,
+        "valid_range": [0, 3],
+        "editable": true,
+        "source": "LAN9514/LAN9514i DS00002306A p.29 Table 3-5 CFG2 bits5:4 OC_TIMER, default 01 = 100 ns (recommended); the datasheet lists 50/100/200/400 ns"
+    },
+    "compound_device": {
+        "type": "bool",
+        "value": true,
+        "editable": true,
+        "source": "LAN9514/LAN9514i DS00002306A p.29 Table 3-5 CFG2 bit3 COMPOUND, default 1 (CFG2 default 18h, p.22)"
+    },
+    "cfg_data_byte3": {
+        "type": "int",
+        "value": 0,
+        "valid_range": [0, 255],
+        "editable": true,
+        "source": "LAN9514/LAN9514i DS00002306A p.22, p.29-30 Table 3-6 CFG3 default 00h (bit3 PRTMAP_EN = 0 standard mode)"
+    },
+    "non_removable": {
+        "type": "int",
+        "value": 2,
+        "valid_range": [0, 255],
+        "editable": true,
+        "source": "LAN9514/LAN9514i DS00002306A p.22 Table 3-3 offset 29h NRD default 02h: bit1 = port 1 (the Ethernet controller) non-removable"
+    },
+    "port_disable_self": {
+        "type": "int",
+        "value": 0,
+        "valid_range": [0, 255],
+        "editable": true,
+        "source": "LAN9514/LAN9514i DS00002306A p.23 Table 3-3 offset 2Ah PDS default 00h; bit n = port n disabled while self-powered"
+    },
+    "port_disable_bus": {
+        "type": "int",
+        "value": 0,
+        "valid_range": [0, 255],
+        "editable": true,
+        "source": "LAN9514/LAN9514i DS00002306A p.23 Table 3-3 offset 2Bh PDB default 00h; bit n = port n disabled while bus-powered"
+    },
+    "max_power_self": {
+        "type": "int",
+        "value": 1,
+        "unit": "2 mA",
+        "valid_range": [0, 255],
+        "editable": false,
+        "source": "LAN9514/LAN9514i DS00002306A p.23 Table 3-3 offset 2Ch MAXPS default 01h (2 mA units)"
+    },
+    "max_power_bus": {
+        "type": "int",
+        "value": 0,
+        "unit": "2 mA",
+        "valid_range": [0, 255],
+        "editable": false,
+        "source": "LAN9514/LAN9514i DS00002306A p.23 Table 3-3 offset 2Dh MAXPB default 00h (2 mA units)"
+    },
+    "hc_max_current_self": {
+        "type": "int",
+        "value": 1,
+        "unit": "2 mA",
+        "valid_range": [0, 255],
+        "editable": false,
+        "source": "LAN9514/LAN9514i DS00002306A p.24 Table 3-3 offset 2Eh HCMCS default 01h (2 mA units)"
+    },
+    "hc_max_current_bus": {
+        "type": "int",
+        "value": 0,
+        "unit": "2 mA",
+        "valid_range": [0, 255],
+        "editable": false,
+        "source": "LAN9514/LAN9514i DS00002306A p.24 Table 3-3 offset 2Fh HCMCB default 00h (2 mA units)"
+    },
+    "power_on_time": {
+        "type": "int",
+        "value": 50,
+        "unit": "2 ms",
+        "valid_range": [0, 255],
+        "editable": false,
+        "source": "LAN9514/LAN9514i DS00002306A p.24 Table 3-3 offset 30h PWRT default 32h (50 x 2 ms = 100 ms)"
+    },
+    "eth_vendor_id": {
+        "type": "int",
+        "value": 1060,
+        "valid_range": [0, 65535],
+        "editable": false,
+        "source": "LAN9514/LAN9514i DS00002306A p.32 Table 3-11 Ethernet controller vendor ID default 0424h"
+    },
+    "eth_product_id": {
+        "type": "int",
+        "value": 60416,
+        "valid_range": [0, 65535],
+        "editable": false,
+        "source": "LAN9514/LAN9514i DS00002306A p.32 Table 3-11 Ethernet controller product ID default EC00h"
+    },
+    "eth_device_id": {
+        "type": "int",
+        "value": 256,
+        "valid_range": [0, 65535],
+        "editable": true,
+        "source": "model assumption: device release number of the Ethernet controller; not in the datasheet defaults; 0x0100 is the value in the example EEPROM, Table 3-13 p.35"
+    },
+    "eth_config_flags": {
+        "type": "int",
+        "value": 5,
+        "valid_range": [0, 255],
+        "editable": true,
+        "source": "LAN9514/LAN9514i DS00002306A p.32 Table 3-11 configuration flags default 05h: bit0 self-powered, bit2 remote wakeup supported (p.21 Table 3-2)"
+    },
+    "eth_max_power": {
+        "type": "int",
+        "value": 1,
+        "unit": "2 mA",
+        "valid_range": [0, 255],
+        "editable": false,
+        "source": "LAN9514/LAN9514i DS00002306A p.32 Table 3-11 Ethernet controller maximum power default 01h; used as bMaxPower in 2 mA units as in the example of Table 3-13 p.36"
+    },
+    "eth_fs_poll_interval": {
+        "type": "int",
+        "value": 1,
+        "unit": "ms",
+        "valid_range": [1, 255],
+        "editable": false,
+        "source": "LAN9514/LAN9514i DS00002306A p.32 Table 3-11 full-speed polling interval for the interrupt endpoint default 01h (ms)"
+    },
+    "eth_hs_poll_interval": {
+        "type": "int",
+        "value": 4,
+        "unit": "ms",
+        "valid_range": [1, 255],
+        "editable": false,
+        "source": "LAN9514/LAN9514i DS00002306A p.32 Table 3-11 hi-speed polling interval for the interrupt endpoint default 04h (ms); written to bInterval as is"
+    },
+    "mac_address": {
+        "type": "int",
+        "value": 281474976710655,
+        "valid_range": [0, 281474976710655],
+        "editable": true,
+        "source": "LAN9514/LAN9514i DS00002306A p.32 Table 3-11 default MAC address FFFFFFFFFFFFh when no EEPROM is detected; the host driver must set the address (p.19)"
+    },
+    "id_rev": {
+        "type": "int",
+        "value": 3959422977,
+        "valid_range": [0, 4294967295],
+        "editable": false,
+        "source": "model assumption: ID_REV register reset value; the register map is not in the datasheet; upper 16 bits = Ethernet controller product ID EC00h (Table 3-11 p.32), revision 1 assumed"
+    },
+    "rx_fifo_bytes": {
+        "type": "int",
+        "value": 16384,
+        "unit": "B",
+        "valid_range": [1600, 262144],
+        "editable": true,
+        "source": "model assumption: RX FIFO size, not given in the datasheet"
+    },
+    "tx_fifo_bytes": {
+        "type": "int",
+        "value": 4096,
+        "unit": "B",
+        "valid_range": [1600, 262144],
+        "editable": true,
+        "source": "model assumption: TX FIFO size, not given in the datasheet"
+    },
+    "phy_speed": {
+        "type": "int",
+        "value": 100,
+        "unit": "Mbit/s",
+        "valid_range": [10, 100],
+        "editable": true,
+        "source": "LAN9514/LAN9514i DS00002306A p.1 10BASE-T and 100BASE-TX; auto-negotiation result (10 or 100 Mbit/s) supplied as a parameter, valid values 10 and 100"
+    },
+    "phy_full_duplex": {
+        "type": "bool",
+        "value": true,
+        "editable": true,
+        "source": "LAN9514/LAN9514i DS00002306A p.1 full- and half-duplex; auto-negotiation result supplied as a parameter"
+    },
+    "preamble_sfd_bytes": {
+        "type": "int",
+        "value": 8,
+        "unit": "B",
+        "valid_range": [0, 16],
+        "editable": false,
+        "source": "IEEE 802.3 preamble 7 bytes + SFD 1 byte, counted in the wire time (same convention as the ksz9477 model; Ethernet standard value)"
+    },
+    "ifg_bits": {
+        "type": "int",
+        "value": 96,
+        "unit": "bit",
+        "valid_range": [0, 1000],
+        "editable": false,
+        "source": "IEEE 802.3 minimum inter-frame gap, 96 bit times (Ethernet standard value)"
+    },
+    "min_frame_bytes": {
+        "type": "int",
+        "value": 64,
+        "unit": "B",
+        "valid_range": [1, 1518],
+        "editable": false,
+        "source": "IEEE 802.3 minimum frame length including FCS (Ethernet standard value)"
+    },
+    "max_frame_bytes": {
+        "type": "int",
+        "value": 1518,
+        "unit": "B",
+        "valid_range": [64, 9000],
+        "editable": false,
+        "source": "IEEE 802.3 maximum untagged frame length including FCS (Ethernet standard value)"
+    },
+
+    "hs_bit_rate": {
+        "type": "float",
+        "value": 480000000.0,
+        "unit": "bit/s",
+        "editable": false,
+        "source": "USB 2.0 high-speed signalling rate (standard value)"
+    },
+    "fs_bit_rate": {
+        "type": "float",
+        "value": 12000000.0,
+        "unit": "bit/s",
+        "editable": false,
+        "source": "USB 2.0 full-speed signalling rate (standard value)"
+    },
+    "ls_bit_rate": {
+        "type": "float",
+        "value": 1500000.0,
+        "unit": "bit/s",
+        "editable": false,
+        "source": "USB 2.0 low-speed signalling rate (standard value); low-speed downstream devices are supported, DS p.1"
+    },
+    "hs_overhead_bytes": {
+        "type": "int",
+        "value": 40,
+        "unit": "B",
+        "valid_range": [0, 200],
+        "editable": true,
+        "source": "model assumption: per-packet overhead on high-speed wire (token, SYNC/PID/CRC/EOP, handshake, inter-packet gap); not given in the datasheet"
+    },
+    "fs_overhead_bytes": {
+        "type": "int",
+        "value": 16,
+        "unit": "B",
+        "valid_range": [0, 200],
+        "editable": true,
+        "source": "model assumption: per-packet overhead on full-speed wire; not given in the datasheet"
+    },
+    "ls_overhead_bytes": {
+        "type": "int",
+        "value": 16,
+        "unit": "B",
+        "valid_range": [0, 200],
+        "editable": true,
+        "source": "model assumption: per-packet overhead on low-speed wire; not given in the datasheet"
+    },
+    "hub_delay": {
+        "type": "float",
+        "value": 80.0,
+        "unit": "ns",
+        "valid_range": [0.0, 1000.0],
+        "editable": true,
+        "source": "model assumption: one-way repeater delay through the hub; not given in the datasheet"
+    },
+    "port_reset_time": {
+        "type": "float",
+        "value": 10.0,
+        "unit": "ms",
+        "valid_range": [10.0, 100.0],
+        "editable": false,
+        "source": "TDRST minimum 10 ms, USB 2.0 specification section 7.1.7.5 (not in the local datasheet)"
+    },
+    "port_resume_time": {
+        "type": "float",
+        "value": 20.0,
+        "unit": "ms",
+        "valid_range": [20.0, 100.0],
+        "editable": false,
+        "source": "TDRSMDN 20 ms hub-driven resume, USB 2.0 specification section 7.1.7.7 (not in the local datasheet)"
+    },
+    "startup_time": {
+        "type": "float",
+        "value": 31.08,
+        "unit": "us",
+        "valid_range": [0.0, 100000.0],
+        "editable": true,
+        "source": "derived: after nRESET release the EEPROM controller reads one word (p.32 section 3.3); 28 EECLK cycles x 1.11 us (minimum cycle time, Table 4-8 p.44; 3-bit opcode + 9 address bits + 16 data bits is a model assumption); the datasheet gives no reset-to-ready time"
+    },
+
+    "supply_vdd33": {
+        "type": "float",
+        "value": 3.3,
+        "unit": "V",
+        "valid_range": [3.0, 3.6],
+        "editable": true,
+        "source": "LAN9514/LAN9514i DS00002306A p.38 section 4.2: VDD33A, VDD33BIAS, VDD33IO = 3.3 V +/- 300 mV; Tables 4-1 to 4-4 measured at 3.3 V"
+    },
+    "icc_suspend0": {
+        "type": "float",
+        "value": 74.0,
+        "unit": "mA",
+        "valid_range": [0.0, 1000.0],
+        "editable": false,
+        "source": "LAN9514/LAN9514i DS00002306A p.39 Table 4-1 typical supply current, SUSPEND0 (device only)"
+    },
+    "icc_suspend1": {
+        "type": "float",
+        "value": 68.0,
+        "unit": "mA",
+        "valid_range": [0.0, 1000.0],
+        "editable": false,
+        "source": "LAN9514/LAN9514i DS00002306A p.39 Table 4-2 typical supply current, SUSPEND1 (device only)"
+    },
+    "icc_suspend2": {
+        "type": "float",
+        "value": 4.2,
+        "unit": "mA",
+        "valid_range": [0.0, 1000.0],
+        "editable": false,
+        "source": "LAN9514/LAN9514i DS00002306A p.39 Table 4-3 typical supply current, SUSPEND2 (device only); also used for the nRESET-asserted state (model assumption)"
+    },
+    "icc_100tx_hs": {
+        "type": "float",
+        "value": 288.0,
+        "unit": "mA",
+        "valid_range": [0.0, 1000.0],
+        "editable": false,
+        "source": "LAN9514/LAN9514i DS00002306A p.39-40 Table 4-4 typical, 100BASE-TX full duplex, USB high-speed, maximum simultaneous traffic on Ethernet and all USB ports"
+    },
+    "icc_10t_hs": {
+        "type": "float",
+        "value": 243.0,
+        "unit": "mA",
+        "valid_range": [0.0, 1000.0],
+        "editable": false,
+        "source": "LAN9514/LAN9514i DS00002306A p.40 Table 4-4 typical, 10BASE-T full duplex, USB high-speed; also used when the Ethernet link is down (model assumption)"
+    },
+    "icc_10t_fs": {
+        "type": "float",
+        "value": 180.0,
+        "unit": "mA",
+        "valid_range": [0.0, 1000.0],
+        "editable": false,
+        "source": "LAN9514/LAN9514i DS00002306A p.40 Table 4-4 typical, 10BASE-T full duplex, USB full-speed; also used when the Ethernet link is down (model assumption)"
+    },
+    "icc_100tx_fs": {
+        "type": "float",
+        "value": 225.0,
+        "unit": "mA",
+        "valid_range": [0.0, 1000.0],
+        "editable": false,
+        "source": "model assumption: 100BASE-TX with USB full-speed is not in the datasheet; derived as 288 - (243 - 180) mA, i.e. the USB high-speed to full-speed difference of the 10BASE-T rows applied to the 100BASE-TX row"
+    },
+
+    "latency": {
+        "type": "float",
+        "value": 160.0,
+        "unit": "ns",
+        "editable": false,
+        "source": "derived: one high-speed hub traversal in each direction = 2 x hub_delay (80 ns, model assumption); excludes device time and the Ethernet wire time (a 64 B frame at 100 Mbit/s takes 5.76 us on the wire)"
+    },
+    "area": {
+        "type": "float",
+        "value": 81.0,
+        "unit": "mm²",
+        "editable": false,
+        "source": "package footprint 64-pin QFN 9 mm x 9 mm body, DS p.1 and Table 5-1 p.47 (D/E nominal 9.00 mm); not die area"
+    },
+    "power": {
+        "type": "float",
+        "value": 950.4,
+        "unit": "mW",
+        "editable": false,
+        "source": "typical working state: Table 4-4 p.39-40, 100BASE-TX full duplex, USB high-speed, 288 mA x 3.3 V (the datasheet lists 951 mW)"
+    },
+    "dimensions": {
+        "type": "float",
+        "unit": "mm",
+        "x": 9,
+        "y": 9
+    },
+    "ports": [
+        {"name": "upstream", "x": 0, "y": 4.5, "io_type": "tlm_target_socket"},
+        {"name": "downstream0", "x": 9, "y": 1.5, "io_type": "tlm_initiator_socket"},
+        {"name": "downstream1", "x": 9, "y": 3.0, "io_type": "tlm_initiator_socket"},
+        {"name": "downstream2", "x": 9, "y": 4.5, "io_type": "tlm_initiator_socket"},
+        {"name": "downstream3", "x": 9, "y": 6.0, "io_type": "tlm_initiator_socket"},
+        {"name": "eth_tx", "x": 4, "y": 9, "io_type": "tlm_initiator_socket"},
+        {"name": "eth_rx", "x": 5, "y": 9, "io_type": "tlm_target_socket"},
+        {"name": "nreset", "x": 0.5, "y": 0, "io_type": "sc_in"},
+        {"name": "vbus_det", "x": 1.5, "y": 0, "io_type": "sc_in"},
+        {"name": "eth_link", "x": 3, "y": 9, "io_type": "sc_in"},
+        {"name": "ocs_n0", "x": 2.5, "y": 0, "io_type": "sc_in"},
+        {"name": "ocs_n1", "x": 3.5, "y": 0, "io_type": "sc_in"},
+        {"name": "ocs_n2", "x": 4.5, "y": 0, "io_type": "sc_in"},
+        {"name": "ocs_n3", "x": 5.5, "y": 0, "io_type": "sc_in"},
+        {"name": "prtpwr0", "x": 6.5, "y": 0, "io_type": "sc_out"},
+        {"name": "prtpwr1", "x": 7.5, "y": 0, "io_type": "sc_out"},
+        {"name": "prtpwr2", "x": 8.5, "y": 0, "io_type": "sc_out"},
+        {"name": "prtpwr3", "x": 8.5, "y": 1, "io_type": "sc_out"},
+        {"name": "led_fdx_n", "x": 0, "y": 2, "io_type": "sc_out"},
+        {"name": "led_lnk_n", "x": 0, "y": 3, "io_type": "sc_out"},
+        {"name": "led_spd_n", "x": 0, "y": 6, "io_type": "sc_out"}
+    ]
+}

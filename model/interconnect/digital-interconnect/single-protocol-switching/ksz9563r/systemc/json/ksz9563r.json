@@ -1,0 +1,422 @@
+{
+    "name": {
+        "type": "string",
+        "value": "ksz9563r",
+        "editable": false
+    },
+    "version": {
+        "type": "float",
+        "value": 0.1,
+        "editable": false
+    },
+    "category": {
+        "type": "string",
+        "value": "Interconnect-Digital-SwitchingAndInterfaceExtension-SingleProtocolSwitching",
+        "editable": false,
+        "source": "full classification path, names from chiplets/category_names.md; English names are provisional"
+    },
+
+    "timing_enabled": {
+        "type": "bool",
+        "value": true,
+        "editable": true,
+        "source": "false: wire time, forwarding time and energy are all 0 (functional run)"
+    },
+    "port_speed_1": {
+        "type": "enum",
+        "value": "1000",
+        "unit": "Mbps",
+        "valid_range": ["10", "100", "1000"],
+        "editable": true,
+        "source": "p.8: port 1 is an integrated 10/100/1000BASE-T PHY. Default 1000 Mb/s is a model assumption: the datasheet gives no default link speed for auto-negotiation (p.17 strap RX_ER/PME_N is an external pin strap with no stated default)"
+    },
+    "port_speed_2": {
+        "type": "enum",
+        "value": "1000",
+        "unit": "Mbps",
+        "valid_range": ["10", "100", "1000"],
+        "editable": true,
+        "source": "p.8: port 2 is an integrated 10/100/1000BASE-T PHY. Default 1000 Mb/s is a model assumption (see port_speed_1)"
+    },
+    "port_speed_3": {
+        "type": "enum",
+        "value": "100",
+        "unit": "Mbps",
+        "valid_range": ["10", "100", "1000"],
+        "editable": true,
+        "source": "p.17 strap LED2_1 default 1 = 100 Mbps for port 3 (MAC); p.152 XMII Port Control 0 bit 4 default 1 = 100 Mb/s. 1000 Mb/s needs RGMII (p.17 note, p.152 bit 6)"
+    },
+    "port3_interface": {
+        "type": "enum",
+        "value": "MII",
+        "valid_range": ["MII", "RMII", "RGMII"],
+        "editable": true,
+        "source": "p.16–17 strap RXD3/RXD2: 00 = MII (default), 01 = RMII, 11 = RGMII; p.58 port 3 is the only RGMII/MII/RMII MAC port (no SGMII on this device). MII and RMII are modelled at 10/100 Mb/s only (p.59–60); RGMII at 10/100/1000 (p.58)"
+    },
+    "vlan_enable": {
+        "type": "bool",
+        "value": false,
+        "editable": true,
+        "source": "p.77 Switch Lookup Engine Control 0 bit 7, 802.1Q VLAN Enable, default 0 (off); off: tags ignored and VID 1 used (p.32 Table 4-8)"
+    },
+    "ingress_vlan_filter": {
+        "type": "bool",
+        "value": false,
+        "editable": true,
+        "source": "p.175 Port Control 2 bit 6 Ingress VLAN Filtering, default 0. The model applies one setting to all 3 ports (simplification, see doc limits)"
+    },
+    "egress_vlan_filter": {
+        "type": "bool",
+        "value": false,
+        "editable": true,
+        "source": "p.79 Switch Lookup Engine Control 2 bit 5 Dynamic Entry Egress VLAN Filtering, default 0 (p.32: default 0 only for backwards compatibility; 1 recommended with VLAN)"
+    },
+    "hash_option": {
+        "type": "enum",
+        "value": "crc",
+        "valid_range": ["crc", "direct"],
+        "editable": true,
+        "source": "p.77 Switch Lookup Engine Control 0 bits 1:0 HASH_OPTION, default 01b = CRC (p.28 Table 4-5); 00b/11b = direct (10 LSB of MAC). 10b XOR not modelled"
+    },
+    "aging_enable": {
+        "type": "bool",
+        "value": true,
+        "editable": true,
+        "source": "p.78 Switch Lookup Engine Control 1 bit 2, Aging Enable, default 1 (p.29 §4.4.2.6)"
+    },
+    "age_period": {
+        "type": "int",
+        "value": 75,
+        "unit": "s",
+        "valid_range": [1, 255],
+        "editable": true,
+        "source": "p.80 Switch Lookup Engine Control 3 Age Period, default 0x4B = 75 s; aging time = age period x age count (p.77 bits 5:3). Range 1–255 s x 7 reaches about 30 min (p.29 says 1 s to 30 min)"
+    },
+    "age_count": {
+        "type": "int",
+        "value": 4,
+        "valid_range": [1, 7],
+        "editable": true,
+        "source": "p.77 Switch Lookup Engine Control 0 bits 5:3 Age Count, default 100b = 4; 75 s x 4 = 300 s, matching p.29 about 300 s (+/-75 s). Value 0 not described in the datasheet"
+    },
+    "address_table_size": {
+        "type": "int",
+        "value": 4096,
+        "unit": "entry",
+        "valid_range": [4096, 4096],
+        "editable": false,
+        "source": "p.28 §4.4.2.1: ALU table 4K dynamic + static entries. Static address table (16) and reserved multicast table (8) are not modelled (p.28–29)"
+    },
+    "address_table_ways": {
+        "type": "int",
+        "value": 4,
+        "unit": "entry per bucket",
+        "valid_range": [4, 4],
+        "editable": false,
+        "source": "p.28 §4.4.2.1: 4-way associative, 1K buckets, four fully-associative entries per bucket"
+    },
+    "buffer_size": {
+        "type": "int",
+        "value": 131072,
+        "unit": "B",
+        "valid_range": [1024, 262144],
+        "editable": true,
+        "source": "p.1 Highlights: 128 kB frame buffer (value used). CONFLICT: p.27 §4.4.1 says 256 KB internal frame buffer shared between all ports; the block size is not stated, so 128 kB vs 256 KB cannot be resolved from this datasheet (value 262144 selects the p.27 figure). Accounted in bytes, block allocation not modelled"
+    },
+    "priority_to_queue_0": {
+        "type": "int",
+        "value": 0,
+        "unit": "queue",
+        "valid_range": [0, 3],
+        "editable": true,
+        "source": "p.170 Port Priority to Queue Mapping Register 5.2.7.6, default for priority 0 = 0 (bits 3:0 = xx00b). Untagged frames use priority 0 (p.35)"
+    },
+    "priority_to_queue_1": {
+        "type": "int",
+        "value": 0,
+        "unit": "queue",
+        "valid_range": [0, 3],
+        "editable": true,
+        "source": "p.170 Port Priority to Queue Mapping Register, default for priority 1 = 0 (xx00b)"
+    },
+    "priority_to_queue_2": {
+        "type": "int",
+        "value": 1,
+        "unit": "queue",
+        "valid_range": [0, 3],
+        "editable": true,
+        "source": "p.170 Port Priority to Queue Mapping Register, default for priority 2 = 1 (xx01b)"
+    },
+    "priority_to_queue_3": {
+        "type": "int",
+        "value": 1,
+        "unit": "queue",
+        "valid_range": [0, 3],
+        "editable": true,
+        "source": "p.170 Port Priority to Queue Mapping Register, default for priority 3 = 1 (xx01b)"
+    },
+    "priority_to_queue_4": {
+        "type": "int",
+        "value": 2,
+        "unit": "queue",
+        "valid_range": [0, 3],
+        "editable": true,
+        "source": "p.170 Port Priority to Queue Mapping Register, default for priority 4 = 2 (xx10b)"
+    },
+    "priority_to_queue_5": {
+        "type": "int",
+        "value": 2,
+        "unit": "queue",
+        "valid_range": [0, 3],
+        "editable": true,
+        "source": "p.170 Port Priority to Queue Mapping Register, default for priority 5 = 2 (xx10b)"
+    },
+    "priority_to_queue_6": {
+        "type": "int",
+        "value": 3,
+        "unit": "queue",
+        "valid_range": [0, 3],
+        "editable": true,
+        "source": "p.170 Port Priority to Queue Mapping Register, default for priority 6 = 3 (xx11b)"
+    },
+    "priority_to_queue_7": {
+        "type": "int",
+        "value": 3,
+        "unit": "queue",
+        "valid_range": [0, 3],
+        "editable": true,
+        "source": "p.170 Port Priority to Queue Mapping Register, default for priority 7 = 3 (xx11b). 802.1p regeneration default is identity (p.87–88 registers 0x0338–0x033B, default 000b, 001b, 010b, ..., 111b)"
+    },
+    "queues": {
+        "type": "enum",
+        "value": "1",
+        "unit": "queue",
+        "valid_range": ["1", "2", "4"],
+        "editable": true,
+        "source": "p.134 Port Operation Control 0 bits 1:0 Egress Queue Split Enable, default 00b = single queue (p.34 §4.4.4)"
+    },
+    "scheduler_mode": {
+        "type": "enum",
+        "value": "wrr",
+        "valid_range": ["wrr", "strict"],
+        "editable": true,
+        "source": "p.172 Port Transmit Queue Control 0 bits 7:6 Scheduler Mode, default 10b = weighted round robin (WRR); 00b = strict priority (p.40 §4.4.13.1–2). Applies only when 2 or 4 queues are enabled"
+    },
+    "wrr_weight_0": {
+        "type": "int",
+        "value": 1,
+        "unit": "packet",
+        "valid_range": [1, 127],
+        "editable": true,
+        "source": "p.173 Port Transmit Queue Control 1 bits 6:0 Queue Weight for WRR, default 0000001b = 1; packets sent from a queue before the next queue is served"
+    },
+    "wrr_weight_1": {
+        "type": "int",
+        "value": 1,
+        "unit": "packet",
+        "valid_range": [1, 127],
+        "editable": true,
+        "source": "p.173 Queue Weight for WRR, default 1"
+    },
+    "wrr_weight_2": {
+        "type": "int",
+        "value": 1,
+        "unit": "packet",
+        "valid_range": [1, 127],
+        "editable": true,
+        "source": "p.173 Queue Weight for WRR, default 1"
+    },
+    "wrr_weight_3": {
+        "type": "int",
+        "value": 1,
+        "unit": "packet",
+        "valid_range": [1, 127],
+        "editable": true,
+        "source": "p.173 Queue Weight for WRR, default 1"
+    },
+    "jumbo_enable": {
+        "type": "bool",
+        "value": false,
+        "editable": true,
+        "source": "p.85 Switch MAC Control 1 bit 2 Jumbo Packet Support, default 0 (standard limits 1518 B / 1522 B tagged, p.85 bit 1)"
+    },
+    "mtu_payload": {
+        "type": "int",
+        "value": 2000,
+        "unit": "B",
+        "valid_range": [64, 9000],
+        "editable": true,
+        "source": "p.76 Switch Maximum Transmit Unit Register 0x0308, default 0x07D0 = 2000 B, maximum frame payload size up to 9000 B; used only when jumbo_enable is true (p.85 bit 2). p.76 says oversize frames are 'truncated' but p.26 §4.3.5 and p.85 say they are dropped; model drops (see doc)"
+    },
+    "filter_pause_frames": {
+        "type": "bool",
+        "value": true,
+        "editable": true,
+        "source": "p.84 Switch MAC Control 0 bit 1 Flow Control Packet Drop Mode default 1 (drop EtherType 0x8808 or DA 01-80-C2-00-00-01) with p.86 Switch MAC Control 4 bit 0 Pass PAUSE default 0; p.29: MAC Control PAUSE frames are not forwarded"
+    },
+
+    "forward_processing_time": {
+        "type": "float",
+        "value": 0.0,
+        "unit": "ns",
+        "valid_range": [0.0, 2000.0],
+        "editable": true,
+        "source": "ASSUMPTION: the datasheet gives no switch forwarding latency or lookup time (p.27 says only 'an efficient switching mechanism reduces overall latency'); set to 0 ns so latency = receive + transmit"
+    },
+    "preamble_sfd_bytes": {
+        "type": "int",
+        "value": 8,
+        "unit": "B",
+        "editable": false,
+        "source": "IEEE 802.3 preamble + SFD 8 B (protocol, not stated in datasheet)"
+    },
+    "ifg_bits": {
+        "type": "int",
+        "value": 96,
+        "unit": "bit",
+        "editable": false,
+        "source": "p.26 §4.3.2 inter-packet gap, minimum 96 bit"
+    },
+    "min_frame_bytes": {
+        "type": "int",
+        "value": 64,
+        "unit": "B",
+        "editable": false,
+        "source": "p.26 §4.3.5: packets smaller than 64 B are dropped, the count EXCLUDES the VLAN tag and INCLUDES FCS (so a tagged frame needs at least 68 B total); p.85 bit 0 Pass Short Packet default 0 (32–64 B not accepted)"
+    },
+    "max_frame_untagged": {
+        "type": "int",
+        "value": 1518,
+        "unit": "B",
+        "editable": false,
+        "source": "p.26 §4.3.5 and p.85 Switch MAC Control 1 bit 1 = 0: untagged frames up to 1518 B (includes FCS); larger dropped"
+    },
+    "max_frame_tagged": {
+        "type": "int",
+        "value": 1522,
+        "unit": "B",
+        "editable": false,
+        "source": "p.26 §4.3.5 and p.85 bit 1 = 0: tagged frames up to 1522 B"
+    },
+
+    "v_avdd_h": {
+        "type": "float",
+        "value": 2.5,
+        "unit": "V",
+        "editable": false,
+        "source": "p.196 §6.2 AVDDH @ 2.5 V operating condition; Table 6-1 p.197 IDD_AH is stated for AVDDH @ 2.5 V"
+    },
+    "i_avdd_h_full": {
+        "type": "float",
+        "value": 140.0,
+        "unit": "mA",
+        "editable": false,
+        "source": "p.197 Table 6-1 IDD_AH, Supply Current Full 1000 Mbps Operation, typical (no max given), AVDDH @ 2.5 V; VDDIO @ 3.3 V"
+    },
+    "i_avdd_h_idle": {
+        "type": "float",
+        "value": 15.0,
+        "unit": "mA",
+        "editable": false,
+        "source": "p.197 Table 6-1 IDD_AH, Power Management Energy Detect Mode, typical (no max given). Used as idle power (model assumption: no 1 Gb/s idle state given)"
+    },
+    "v_vddio": {
+        "type": "float",
+        "value": 3.3,
+        "unit": "V",
+        "editable": false,
+        "source": "p.196 §6.2 VDDIO @ 3.3 V; Table 6-1 p.197 conditions 'VDDIO @ 3.3V' (VDDIO also 2.5/1.8 V, not used)"
+    },
+    "i_vddio_full": {
+        "type": "float",
+        "value": 35.0,
+        "unit": "mA",
+        "editable": false,
+        "source": "p.197 Table 6-1 IDD_IO, Full 1000 Mbps Operation, ports 1-2 in 1000BASE-T, typical"
+    },
+    "i_vddio_idle": {
+        "type": "float",
+        "value": 15.0,
+        "unit": "mA",
+        "editable": false,
+        "source": "p.197 Table 6-1 IDD_IO, Energy Detect Mode, typical"
+    },
+    "v_avdd_l": {
+        "type": "float",
+        "value": 1.2,
+        "unit": "V",
+        "editable": false,
+        "source": "p.196 §6.2 AVDDL 1.14–1.26 V; nominal 1.2 V"
+    },
+    "i_avdd_l_full": {
+        "type": "float",
+        "value": 190.0,
+        "unit": "mA",
+        "editable": false,
+        "source": "p.197 Table 6-1 IDD_CA, Full 1000 Mbps Operation, port 3 in RGMII (1000 Mbps), typical. The 1000 Mb/s row is used; the 100 Mb/s MII row (60 mA) is not reproduced"
+    },
+    "i_avdd_l_idle": {
+        "type": "float",
+        "value": 15.0,
+        "unit": "mA",
+        "editable": false,
+        "source": "p.197 Table 6-1 IDD_CA, Energy Detect Mode, typical"
+    },
+    "v_dvdd_l": {
+        "type": "float",
+        "value": 1.2,
+        "unit": "V",
+        "editable": false,
+        "source": "p.196 §6.2 DVDDL 1.14–1.26 V; nominal 1.2 V (switch core and digital)"
+    },
+    "i_dvdd_l_full": {
+        "type": "float",
+        "value": 250.0,
+        "unit": "mA",
+        "editable": false,
+        "source": "p.197 Table 6-1 IDD_CD, Full 1000 Mbps Operation, all ports 100% utilization, typical"
+    },
+    "i_dvdd_l_idle": {
+        "type": "float",
+        "value": 50.0,
+        "unit": "mA",
+        "editable": false,
+        "source": "p.197 Table 6-1 IDD_CD, Energy Detect Mode, typical"
+    },
+
+    "latency": {
+        "type": "float",
+        "value": 1152.0,
+        "unit": "ns",
+        "editable": false,
+        "source": "typical working state: store-and-forward (p.27 §4.4.1) latency of a 64 B known unicast at 1000 Mb/s = 576 (receive, 72 B incl. preamble) + 0 (processing, assumed; datasheet gives no switch latency) + 576 (transmit); partner wire time not included"
+    },
+    "area": {
+        "type": "float",
+        "value": 64.0,
+        "unit": "mm²",
+        "editable": false,
+        "source": "package footprint of 64-pin VQFN, 8.00 x 8.00 mm body (p.1 highlights, p.219 Figure 8-2 D and E = 8.00 BSC); not die area (die size not given)"
+    },
+    "power": {
+        "type": "float",
+        "value": 993.5,
+        "unit": "mW",
+        "editable": false,
+        "source": "typical working state: Table 6-1 p.197, Full 1000 Mbps Operation, all ports 100% utilization; sum of rail current x nominal voltage (140x2.5 + 35x3.3 + 190x1.2 + 250x1.2). No max given in Table 6-1"
+    },
+    "dimensions": {
+        "type": "float",
+        "unit": "mm",
+        "x": 8,
+        "y": 8
+    },
+    "ports": [
+        {"name": "in1", "x": 0, "y": 1,  "io_type": "tlm_target_socket", "interface": "10/100/1000BASE-T integrated PHY (p.8)"},
+        {"name": "in2", "x": 0, "y": 3,  "io_type": "tlm_target_socket", "interface": "10/100/1000BASE-T integrated PHY (p.8)"},
+        {"name": "in3", "x": 0, "y": 5,  "io_type": "tlm_target_socket", "interface": "RGMII/MII/RMII MAC, selected by port3_interface (p.58)"},
+        {"name": "out1", "x": 8, "y": 1,  "io_type": "tlm_initiator_socket", "interface": "10/100/1000BASE-T integrated PHY (p.8)"},
+        {"name": "out2", "x": 8, "y": 3,  "io_type": "tlm_initiator_socket", "interface": "10/100/1000BASE-T integrated PHY (p.8)"},
+        {"name": "out3", "x": 8, "y": 5,  "io_type": "tlm_initiator_socket", "interface": "RGMII/MII/RMII MAC, selected by port3_interface (p.58)"}
+    ]
+}

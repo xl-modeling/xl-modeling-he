@@ -1,0 +1,18 @@
+{
+  "title": "Host interface and downstream transactions",
+  "signals": [
+    "host.spi\\.active",
+    "host.spi\\.call_count",
+    "host.spi\\.length",
+    "host.spi\\.data_head",
+    "peer\\.rx\\.call_count",
+    "peer\\.rx\\.can_id",
+    "peer\\.rx\\.dlc",
+    "peer\\.rx\\.data0",
+    "int_n",
+    "rxbf_n",
+    "txrts_n"
+  ],
+  "focus": "peer\\.rx\\.call_count",
+  "focus_events": 3
+}

@@ -1,0 +1,38 @@
+{
+  "title": "I2C to SPI conversion and completion signals",
+  "signals": [
+    "tb_00_smoke.i2c\\.active",
+    "tb_00_smoke.i2c\\.call_count",
+    "tb_00_smoke.i2c\\.length",
+    "tb_00_smoke.i2c\\.data_head",
+    "tb_00_smoke.rx\\.active",
+    "tb_00_smoke.rx\\.call_count",
+    "tb_00_smoke.rx\\.length",
+    "tb_00_smoke.rx\\.data_head",
+    "tb_00_smoke.cs",
+    "tb_00_smoke.irq",
+    "tb_00_smoke.reset"
+  ],
+  "focus": "tb_00_smoke\\.rx\\.call_count",
+  "focus_events": 1,
+  "cases": {
+    "contract": {
+      "title": "I2C to SPI conversion and completion signals",
+      "signals": [
+        "contract_400000.i2c\\.active",
+        "contract_400000.i2c\\.call_count",
+        "contract_400000.i2c\\.length",
+        "contract_400000.i2c\\.data_head",
+        "contract_400000.rx\\.active",
+        "contract_400000.rx\\.call_count",
+        "contract_400000.rx\\.length",
+        "contract_400000.rx\\.data_head",
+        "contract_400000.cs",
+        "contract_400000.irq",
+        "contract_400000.reset"
+      ],
+      "focus": "contract_400000\\.rx\\.call_count",
+      "focus_events": 1
+    }
+  }
+}

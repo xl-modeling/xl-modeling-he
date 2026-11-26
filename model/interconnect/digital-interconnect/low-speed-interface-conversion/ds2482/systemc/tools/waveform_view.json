@@ -1,0 +1,19 @@
+{
+  "title": "Host interface and downstream transactions",
+  "signals": [
+    "host.i2c\\.active",
+    "host.i2c\\.call_count",
+    "host.i2c\\.length",
+    "host.i2c\\.data_head",
+    "bus\\.rx\\.call_count",
+    "bus\\.rx\\.op",
+    "bus\\.rx\\.tx_bit",
+    "bus\\.rx\\.sampled_level",
+    "bus\\.rx\\.presence",
+    "pctlz"
+  ],
+  "focus": "bus\\.rx\\.tx_bit",
+  "focus_events": 3,
+  "focus_changes": true,
+  "focus_nonzero": false
+}

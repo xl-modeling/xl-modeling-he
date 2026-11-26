@@ -1,0 +1,399 @@
+{
+    "name": {
+        "type": "string",
+        "value": "usb2514b",
+        "editable": false
+    },
+    "version": {
+        "type": "float",
+        "value": 0.1,
+        "editable": false
+    },
+    "category": {
+        "type": "string",
+        "value": "Interconnect-Digital-SwitchingAndInterfaceExtension-SingleProtocolSwitching",
+        "editable": false,
+        "source": "full classification path, names from chiplets/category_names.md; English names are provisional"
+    },
+    "timing_enabled": {
+        "type": "bool",
+        "value": true,
+        "editable": true,
+        "source": "false: transfer time, reset/resume time, OC filter time and energy are all 0 (functional run)"
+    },
+
+    "cfg_sel": {
+        "type": "int",
+        "value": 0,
+        "valid_range": [0, 2],
+        "editable": true,
+        "source": "USB251xB/xBi DS00001692E Table 5-1 p.19: CFG_SEL[1:0] = 00 default configuration with strap options, 01 SMBus slave configuration, 10 default configuration with bus-powered override; 11 (I2C EEPROM) is not modelled"
+    },
+    "upstream_hs_default": {
+        "type": "bool",
+        "value": true,
+        "editable": true,
+        "source": "model assumption: before the first upstream bus-reset event the hub is treated as connected to a high-speed host (the host speed is otherwise supplied by the bus-reset event)"
+    },
+    "vendor_id": {
+        "type": "int",
+        "value": 1060,
+        "valid_range": [0, 65535],
+        "editable": false,
+        "source": "USB251xB/xBi DS00001692E p.19 Table 5-1 register 00h/01h default 24h/04h (VID 0x0424)"
+    },
+    "product_id": {
+        "type": "int",
+        "value": 9492,
+        "valid_range": [0, 65535],
+        "editable": false,
+        "source": "USB251xB/xBi DS00001692E p.19 Table 5-1 register 02h/03h default 14h/25h for USB2514B/14Bi (PID 0x2514)"
+    },
+    "device_id": {
+        "type": "int",
+        "value": 2995,
+        "valid_range": [0, 65535],
+        "editable": false,
+        "source": "USB251xB/xBi DS00001692E p.19 Table 5-1 register 04h/05h default B3h/0Bh (DID 0x0BB3)"
+    },
+    "self_powered": {
+        "type": "bool",
+        "value": true,
+        "editable": true,
+        "source": "USB251xB/xBi DS00001692E p.22 section 5.1.7 register 06h bit7 SELF_BUS_PWR; default ROM value 9Bh (self-powered); CFG_SEL=10 forces bus-powered (Table 5-1 p.19)"
+    },
+    "hs_disable": {
+        "type": "bool",
+        "value": false,
+        "editable": true,
+        "source": "USB251xB/xBi DS00001692E p.22 register 06h bit5 HS_DISABLE; default ROM value 9Bh gives 0 (hi-/full-speed)"
+    },
+    "multi_tt_enable": {
+        "type": "bool",
+        "value": true,
+        "editable": true,
+        "source": "USB251xB/xBi DS00001692E p.22 register 06h bit4 MTT_ENABLE; default ROM value 9Bh gives 1 (one TT per port available)"
+    },
+    "eop_disable": {
+        "type": "bool",
+        "value": true,
+        "editable": true,
+        "source": "USB251xB/xBi DS00001692E p.22 register 06h bit3 EOP_DISABLE; default ROM value 9Bh gives 1; stored in the register only, not used by the model"
+    },
+    "over_current_sense": {
+        "type": "int",
+        "value": 1,
+        "valid_range": [0, 2],
+        "editable": true,
+        "source": "USB251xB/xBi DS00001692E p.22 register 06h bits2:1 CURRENT_SNS; default ROM value 9Bh gives 01 = individual sensing; 0 ganged, 2 not supported (bus-powered only)"
+    },
+    "port_power_switching": {
+        "type": "int",
+        "value": 1,
+        "valid_range": [0, 1],
+        "editable": true,
+        "source": "USB251xB/xBi DS00001692E p.22 register 06h bit0 PORT_PWR; default ROM value 9Bh gives 1 = individual switching; 0 = ganged"
+    },
+    "dynamic_power": {
+        "type": "bool",
+        "value": false,
+        "editable": true,
+        "source": "USB251xB/xBi DS00001692E p.23 section 5.1.8 register 07h bit7 DYNAMIC; default ROM value 20h gives 0"
+    },
+    "oc_timer": {
+        "type": "int",
+        "value": 2,
+        "valid_range": [0, 3],
+        "editable": true,
+        "source": "USB251xB/xBi DS00001692E p.23 register 07h bits5:4 OC_TIMER (0.1/4.0/8.0/16.0 ms); default ROM value 20h gives 10b = 8.0 ms"
+    },
+    "compound_device": {
+        "type": "bool",
+        "value": false,
+        "editable": true,
+        "source": "USB251xB/xBi DS00001692E p.23 register 07h bit3 COMPOUND; default ROM value 20h gives 0 (a non-removable strap/register also makes the hub report itself as compound)"
+    },
+    "cfg_data_byte3": {
+        "type": "int",
+        "value": 2,
+        "valid_range": [0, 255],
+        "editable": true,
+        "source": "USB251xB/xBi DS00001692E p.20 Table 5-1 register 08h default 02h (bit3 PRTMAP_EN, bit0 STRING_EN, other bits reserved); the default sets reserved bit1"
+    },
+    "strap_non_removable": {
+        "type": "int",
+        "value": 0,
+        "valid_range": [0, 3],
+        "editable": true,
+        "source": "USB251xB/xBi DS00001692E p.12-14 NON_REM[1:0] strap (00 none, 01 port 1, 10 ports 1-2, 11 ports 1-3); used only when CFG_SEL = 00 or 10; model default: all ports removable"
+    },
+    "strap_port_disable": {
+        "type": "int",
+        "value": 0,
+        "valid_range": [0, 15],
+        "editable": true,
+        "source": "USB251xB/xBi DS00001692E p.12 PRT_DIS_P/M strap, bit(i-1) set = port i disabled; used only when CFG_SEL = 00 or 10; model default: no port disabled"
+    },
+    "strap_battery_charging": {
+        "type": "int",
+        "value": 0,
+        "valid_range": [0, 15],
+        "editable": true,
+        "source": "USB251xB/xBi DS00001692E p.12, p.17-18 BC_EN strap, bit(i-1) set = port i battery charging enabled (PRTPWR on after configuration); used only when CFG_SEL = 00 or 10; model default: none"
+    },
+    "max_power_self": {
+        "type": "int",
+        "value": 1,
+        "unit": "2 mA",
+        "valid_range": [0, 255],
+        "editable": false,
+        "source": "USB251xB/xBi DS00001692E p.20 register 0Ch default 01h (2 mA units)"
+    },
+    "max_power_bus": {
+        "type": "int",
+        "value": 50,
+        "unit": "2 mA",
+        "valid_range": [0, 255],
+        "editable": false,
+        "source": "USB251xB/xBi DS00001692E p.20 register 0Dh default 32h (50 x 2 mA = 100 mA)"
+    },
+    "hc_max_current_self": {
+        "type": "int",
+        "value": 1,
+        "unit": "2 mA",
+        "valid_range": [0, 255],
+        "editable": false,
+        "source": "USB251xB/xBi DS00001692E p.20 register 0Eh default 01h (2 mA units)"
+    },
+    "hc_max_current_bus": {
+        "type": "int",
+        "value": 50,
+        "unit": "2 mA",
+        "valid_range": [0, 255],
+        "editable": false,
+        "source": "USB251xB/xBi DS00001692E p.20 register 0Fh default 32h (50 x 2 mA = 100 mA)"
+    },
+    "power_on_time": {
+        "type": "int",
+        "value": 50,
+        "unit": "2 ms",
+        "valid_range": [0, 255],
+        "editable": false,
+        "source": "USB251xB/xBi DS00001692E p.20, p.26 register 10h default 32h (50 x 2 ms = 100 ms)"
+    },
+    "smbus_address": {
+        "type": "int",
+        "value": 44,
+        "valid_range": [0, 127],
+        "editable": false,
+        "source": "USB251xB/xBi DS00001692E p.33 section 5.3.1: 7-bit SMBus slave address 0101100b = 0x2C"
+    },
+
+    "hs_bit_rate": {
+        "type": "float",
+        "value": 480000000.0,
+        "unit": "bit/s",
+        "editable": false,
+        "source": "USB 2.0 high-speed signalling rate (standard value)"
+    },
+    "fs_bit_rate": {
+        "type": "float",
+        "value": 12000000.0,
+        "unit": "bit/s",
+        "editable": false,
+        "source": "USB 2.0 full-speed signalling rate (standard value)"
+    },
+    "ls_bit_rate": {
+        "type": "float",
+        "value": 1500000.0,
+        "unit": "bit/s",
+        "editable": false,
+        "source": "USB 2.0 low-speed signalling rate (standard value); low-speed downstream devices are supported by the hub, DS p.1 and p.4"
+    },
+    "hs_overhead_bytes": {
+        "type": "int",
+        "value": 40,
+        "unit": "B",
+        "valid_range": [0, 200],
+        "editable": true,
+        "source": "model assumption: per-packet overhead on high-speed wire (token, SYNC/PID/CRC/EOP, handshake, inter-packet gap); not given in the datasheet"
+    },
+    "fs_overhead_bytes": {
+        "type": "int",
+        "value": 16,
+        "unit": "B",
+        "valid_range": [0, 200],
+        "editable": true,
+        "source": "model assumption: per-packet overhead on full-speed wire; not given in the datasheet"
+    },
+    "ls_overhead_bytes": {
+        "type": "int",
+        "value": 16,
+        "unit": "B",
+        "valid_range": [0, 200],
+        "editable": true,
+        "source": "model assumption: per-packet overhead on low-speed wire (the PRE packet is not modelled separately); not given in the datasheet"
+    },
+    "hub_delay": {
+        "type": "float",
+        "value": 80.0,
+        "unit": "ns",
+        "valid_range": [0.0, 1000.0],
+        "editable": true,
+        "source": "model assumption: one-way repeater delay through the hub; not given in the datasheet"
+    },
+    "port_reset_time": {
+        "type": "float",
+        "value": 10.0,
+        "unit": "ms",
+        "valid_range": [10.0, 100.0],
+        "editable": false,
+        "source": "TDRST minimum 10 ms, USB 2.0 specification section 7.1.7.5 (not in the local datasheet)"
+    },
+    "port_resume_time": {
+        "type": "float",
+        "value": 20.0,
+        "unit": "ms",
+        "valid_range": [20.0, 100.0],
+        "editable": false,
+        "source": "TDRSMDN 20 ms hub-driven resume, USB 2.0 specification section 7.1.7.7 and 11.5.1.10 (not in the local datasheet)"
+    },
+    "hw_recovery_time": {
+        "type": "float",
+        "value": 500.0,
+        "unit": "us",
+        "valid_range": [0.0, 1000.0],
+        "editable": false,
+        "source": "USB251xB/xBi DS00001692E p.35 section 5.5.1: the hub is operational 500 us after RESET_N is negated; Figures 5-2/5-3 t4 max 500 us"
+    },
+    "strap_attach_time": {
+        "type": "float",
+        "value": 3.0,
+        "unit": "us",
+        "valid_range": [0.0, 1000.0],
+        "editable": false,
+        "source": "USB251xB/xBi DS00001692E p.36 Figure 5-1 t5 USB attach, typical 3 us (default configuration); the datasheet does not say whether it overlaps the 500 us recovery, the model adds it after the recovery"
+    },
+
+    "supply_vdd33": {
+        "type": "float",
+        "value": 3.3,
+        "unit": "V",
+        "valid_range": [3.0, 3.6],
+        "editable": true,
+        "source": "USB251xB/xBi DS00001692E p.39 section 6.2: VDD33/VDDA33 3.0 V to 3.6 V, single 3.3 V supply (p.1)"
+    },
+    "icc_unconfigured_hs": {
+        "type": "float",
+        "value": 45.0,
+        "unit": "mA",
+        "valid_range": [0.0, 500.0],
+        "editable": false,
+        "source": "USB251xB/xBi DS00001692E p.41 Table 6-2 USB2514B/14Bi typical: unconfigured, hi-speed host"
+    },
+    "icc_unconfigured_fs": {
+        "type": "float",
+        "value": 35.0,
+        "unit": "mA",
+        "valid_range": [0.0, 500.0],
+        "editable": false,
+        "source": "USB251xB/xBi DS00001692E p.41 Table 6-3 USB2514B/14Bi typical: unconfigured, full-speed host"
+    },
+    "icc_configured_hs_base": {
+        "type": "float",
+        "value": 70.0,
+        "unit": "mA",
+        "valid_range": [0.0, 500.0],
+        "editable": false,
+        "source": "USB251xB/xBi DS00001692E p.41 Table 6-4 USB2514B typical: configured, hi-speed host, base current of one downstream port"
+    },
+    "icc_configured_hs_per_port": {
+        "type": "float",
+        "value": 25.0,
+        "unit": "mA",
+        "valid_range": [0.0, 500.0],
+        "editable": false,
+        "source": "USB251xB/xBi DS00001692E p.41 Table 6-4: each additional downstream port adds 25 mA (hi-speed host)"
+    },
+    "icc_configured_fs_base": {
+        "type": "float",
+        "value": 50.0,
+        "unit": "mA",
+        "valid_range": [0.0, 500.0],
+        "editable": false,
+        "source": "USB251xB/xBi DS00001692E p.42 Table 6-5 USB2514B typical: configured, full-speed host, base current of one downstream port"
+    },
+    "icc_configured_fs_per_port": {
+        "type": "float",
+        "value": 8.0,
+        "unit": "mA",
+        "valid_range": [0.0, 500.0],
+        "editable": false,
+        "source": "USB251xB/xBi DS00001692E p.42 Table 6-5: each additional downstream port adds 8 mA (full-speed host)"
+    },
+    "icc_suspend": {
+        "type": "float",
+        "value": 0.55,
+        "unit": "mA",
+        "valid_range": [0.0, 10.0],
+        "editable": false,
+        "source": "USB251xB/xBi DS00001692E p.42 Table 6-6 USB2514B typical 550 uA, all supplies combined"
+    },
+    "icc_reset": {
+        "type": "float",
+        "value": 0.75,
+        "unit": "mA",
+        "valid_range": [0.0, 10.0],
+        "editable": false,
+        "source": "USB251xB/xBi DS00001692E p.42 Table 6-7 USB2514B typical 750 uA, all supplies combined, RESET_N asserted"
+    },
+
+    "latency": {
+        "type": "float",
+        "value": 160.0,
+        "unit": "ns",
+        "editable": false,
+        "source": "derived: one high-speed hub traversal in each direction = 2 x hub_delay (80 ns, model assumption); excludes device time; not recomputed if hub_delay is edited"
+    },
+    "area": {
+        "type": "float",
+        "value": 36.0,
+        "unit": "mm²",
+        "editable": false,
+        "source": "package footprint 36-pin SQFN 6 mm x 6 mm, DS p.1 and section 8.1 p.46 (the QFN legacy package is the same size); not die area"
+    },
+    "power": {
+        "type": "float",
+        "value": 231.0,
+        "unit": "mW",
+        "editable": false,
+        "source": "typical working state: Table 6-4 p.41, configured, hi-speed host, 1 downstream port base 70 mA x 3.3 V"
+    },
+    "dimensions": {
+        "type": "float",
+        "unit": "mm",
+        "x": 6,
+        "y": 6
+    },
+    "ports": [
+        {"name": "upstream", "x": 0, "y": 3, "io_type": "tlm_target_socket"},
+        {"name": "downstream0", "x": 6, "y": 1.0, "io_type": "tlm_initiator_socket"},
+        {"name": "downstream1", "x": 6, "y": 2.0, "io_type": "tlm_initiator_socket"},
+        {"name": "downstream2", "x": 6, "y": 3.0, "io_type": "tlm_initiator_socket"},
+        {"name": "downstream3", "x": 6, "y": 4.0, "io_type": "tlm_initiator_socket"},
+        {"name": "smbus", "x": 0, "y": 5, "io_type": "tlm_target_socket"},
+        {"name": "reset_n", "x": 1, "y": 0, "io_type": "sc_in"},
+        {"name": "vbus_det", "x": 2, "y": 0, "io_type": "sc_in"},
+        {"name": "local_pwr", "x": 3, "y": 0, "io_type": "sc_in"},
+        {"name": "ocs_n0", "x": 1, "y": 6, "io_type": "sc_in"},
+        {"name": "ocs_n1", "x": 2, "y": 6, "io_type": "sc_in"},
+        {"name": "ocs_n2", "x": 3, "y": 6, "io_type": "sc_in"},
+        {"name": "ocs_n3", "x": 4, "y": 6, "io_type": "sc_in"},
+        {"name": "prtpwr0", "x": 6, "y": 5, "io_type": "sc_out"},
+        {"name": "prtpwr1", "x": 6, "y": 5.5, "io_type": "sc_out"},
+        {"name": "prtpwr2", "x": 5, "y": 6, "io_type": "sc_out"},
+        {"name": "prtpwr3", "x": 5.5, "y": 6, "io_type": "sc_out"},
+        {"name": "susp_ind", "x": 4, "y": 0, "io_type": "sc_out"},
+        {"name": "hs_ind", "x": 5, "y": 0, "io_type": "sc_out"}
+    ]
+}

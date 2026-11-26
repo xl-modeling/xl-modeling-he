@@ -1,0 +1,114 @@
+{
+    "name": {
+        "type": "string",
+        "value": "pca9548a",
+        "editable": false
+    },
+    "version": {
+        "type": "float",
+        "value": 0.1,
+        "editable": false
+    },
+    "category": {
+        "type": "string",
+        "value": "Interconnect-Digital-SwitchingAndInterfaceExtension-LowSpeedBusExtension",
+        "editable": false,
+        "source": "full classification path, names from chiplets/category_names.md; English names are provisional"
+    },
+
+    "i2c_address_pins": {
+        "type": "int",
+        "value": 0,
+        "unit": "A2:A0",
+        "valid_range": [0, 7],
+        "editable": true,
+        "source": "PCA9548A Rev.5.1 Fig 5, p.6: slave address 1110 A2A1A0 = 0x70 + A2:A0; address pins A0-A2 are external (no internal pull-up), Table 3, p.5"
+    },
+    "timing_enabled": {
+        "type": "bool",
+        "value": true,
+        "editable": true,
+        "source": "false: bus time, pass-through delay and energy are all 0 (functional run)"
+    },
+
+    "i2c_clock": {
+        "type": "float",
+        "value": 100000.0,
+        "unit": "Hz",
+        "valid_range": [1000.0, 400000.0],
+        "editable": true,
+        "source": "fSCL 0 to 400 kHz, Table 9, p.16 (100 kHz standard-mode, 400 kHz fast-mode); lower limit 1 kHz is a model restriction because bus time divides by fSCL"
+    },
+    "propagation_delay": {
+        "type": "float",
+        "value": 0.3,
+        "unit": "ns",
+        "valid_range": [0.0, 10.0],
+        "editable": false,
+        "source": "tPD MAX, Table 9 p.16 footnote [1]: SDA to SDx or SCL to SCx, calculated from typical Ron 20 ohm and 15 pF load; datasheet gives max only; applied once per forwarded message"
+    },
+    "supply_voltage": {
+        "type": "float",
+        "value": 5.5,
+        "unit": "V",
+        "valid_range": [2.3, 5.5],
+        "editable": true,
+        "source": "test condition of the current values below, Table 8 p.15 (VDD 4.5 V to 5.5 V); operating range 2.3 V to 5.5 V, p.1. Table 7 p.14 covers 2.3 V to 3.6 V and has no data for 3.6 V to 4.5 V"
+    },
+    "supply_current_active": {
+        "type": "float",
+        "value": 65.0,
+        "unit": "uA",
+        "valid_range": [0.0, 100.0],
+        "editable": false,
+        "source": "IDD TYP, Table 8 p.15, operating mode, VDD 5.5 V, no load, fSCL 100 kHz; datasheet MAX 100 uA; applied while a bus message is in progress; kept constant for other i2c_clock values (model assumption)"
+    },
+    "standby_current": {
+        "type": "float",
+        "value": 0.2,
+        "unit": "uA",
+        "valid_range": [0.0, 1.0],
+        "editable": false,
+        "source": "Istb TYP, Table 8 p.15, standby mode, VDD 5.5 V, no load, VI = VDD or VSS; datasheet MAX 1 uA; applied while no bus message is in progress"
+    },
+
+    "latency": {
+        "type": "float",
+        "value": 0.3,
+        "unit": "ns",
+        "editable": false,
+        "source": "tPD MAX, Table 9 p.16 (no typical given): SDA/SCL to SDx/SCx pass-through delay, footnote [1] basis typical Ron 20 ohm, 15 pF load; bus time is added by the bus clock"
+    },
+    "area": {
+        "type": "float",
+        "value": 16.0,
+        "unit": "mm²",
+        "editable": false,
+        "source": "package footprint of HVQFN24 (SOT616-1) body 4 mm x 4 mm x 0.85 mm, Table 1 p.2; not die area"
+    },
+    "power": {
+        "type": "float",
+        "value": 0.3575,
+        "unit": "mW",
+        "editable": false,
+        "source": "typical working state: 5.5 V x 65 uA (IDD TYP, Table 8 p.15) while the bus is active, fSCL 100 kHz"
+    },
+    "dimensions": {
+        "type": "float",
+        "unit": "mm",
+        "x": 4,
+        "y": 4
+    },
+    "ports": [
+        {"name": "i2c",     "x": 0, "y": 2,   "io_type": "tlm_target_socket"},
+        {"name": "reset_n", "x": 2, "y": 4,   "io_type": "sc_in"},
+        {"name": "ch_0",    "x": 4, "y": 0,   "io_type": "tlm_initiator_socket"},
+        {"name": "ch_1",    "x": 4, "y": 0.5, "io_type": "tlm_initiator_socket"},
+        {"name": "ch_2",    "x": 4, "y": 1,   "io_type": "tlm_initiator_socket"},
+        {"name": "ch_3",    "x": 4, "y": 1.5, "io_type": "tlm_initiator_socket"},
+        {"name": "ch_4",    "x": 4, "y": 2,   "io_type": "tlm_initiator_socket"},
+        {"name": "ch_5",    "x": 4, "y": 2.5, "io_type": "tlm_initiator_socket"},
+        {"name": "ch_6",    "x": 4, "y": 3,   "io_type": "tlm_initiator_socket"},
+        {"name": "ch_7",    "x": 4, "y": 3.5, "io_type": "tlm_initiator_socket"}
+    ]
+}

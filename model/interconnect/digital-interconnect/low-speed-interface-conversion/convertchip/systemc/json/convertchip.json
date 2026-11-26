@@ -1,0 +1,636 @@
+{
+  "name": {
+    "type": "string",
+    "value": "convertchip",
+    "editable": false,
+    "source": "brief/INTERFACES.md:6"
+  },
+  "version": {
+    "type": "float",
+    "value": 0.1,
+    "editable": false,
+    "source": "brief/INTERFACES.md:6"
+  },
+  "category": {
+    "type": "string",
+    "value": "Interconnect-Digital-InterfaceConversion-LowSpeedInterfaceConversion",
+    "editable": false,
+    "source": "brief/INTERFACES.md:6"
+  },
+  "timing_enabled": {
+    "type": "bool",
+    "value": true,
+    "editable": true,
+    "source": "brief/MODELING_RULES.md:4.3; functional abstraction"
+  },
+  "system_clock": {
+    "type": "int",
+    "value": 30000000,
+    "editable": false,
+    "source": "R01 rtl/i2c_spi_bridge_chip_top.sv:23",
+    "unit": "Hz",
+    "valid_range": [
+      30000000,
+      30000000
+    ]
+  },
+  "i2c_clock": {
+    "type": "int",
+    "value": 400000,
+    "editable": true,
+    "source": "External stimulus: out/rtl_harness/rtl_driver.cpp:129-130; golden 09_i2c_100khz",
+    "unit": "Hz",
+    "valid_range": [
+      100000,
+      400000
+    ]
+  },
+  "buffer_depth": {
+    "type": "int",
+    "value": 1024,
+    "editable": false,
+    "source": "R01 rtl/i2c_spi_bridge_chip_top.sv:23",
+    "unit": "bytes",
+    "valid_range": [
+      1024,
+      1024
+    ]
+  },
+  "num_cs": {
+    "type": "int",
+    "value": 3,
+    "editable": false,
+    "source": "R01 rtl/i2c_spi_bridge_chip_top.sv:23",
+    "valid_range": [
+      3,
+      3
+    ]
+  },
+  "address_prefix": {
+    "type": "int",
+    "value": 40,
+    "editable": false,
+    "source": "R03 rtl/i2c_spi_bridge_top.sv:106",
+    "valid_range": [
+      40,
+      40
+    ]
+  },
+  "spi_id_min": {
+    "type": "int",
+    "value": 1,
+    "editable": false,
+    "source": "R06 rtl/packet_receiver.sv:38",
+    "valid_range": [
+      1,
+      1
+    ]
+  },
+  "spi_id_max": {
+    "type": "int",
+    "value": 7,
+    "editable": false,
+    "source": "R06 rtl/packet_receiver.sv:38",
+    "valid_range": [
+      7,
+      7
+    ]
+  },
+  "function_config": {
+    "type": "int",
+    "value": 240,
+    "editable": false,
+    "source": "R06 rtl/packet_receiver.sv:39",
+    "valid_range": [
+      240,
+      240
+    ]
+  },
+  "function_irq_clear": {
+    "type": "int",
+    "value": 241,
+    "editable": false,
+    "source": "R06 rtl/packet_receiver.sv:39",
+    "valid_range": [
+      241,
+      241
+    ]
+  },
+  "function_idle": {
+    "type": "int",
+    "value": 242,
+    "editable": false,
+    "source": "R06 rtl/packet_receiver.sv:40",
+    "valid_range": [
+      242,
+      242
+    ]
+  },
+  "function_info": {
+    "type": "int",
+    "value": 254,
+    "editable": false,
+    "source": "R06 rtl/packet_receiver.sv:40",
+    "valid_range": [
+      254,
+      254
+    ]
+  },
+  "config_mask": {
+    "type": "int",
+    "value": 47,
+    "editable": false,
+    "source": "R16 rtl/transaction_manager.sv:229",
+    "valid_range": [
+      47,
+      47
+    ]
+  },
+  "speed_mask": {
+    "type": "int",
+    "value": 3,
+    "editable": false,
+    "source": "R18 rtl/spi_host_engine.sv:215",
+    "valid_range": [
+      3,
+      3
+    ]
+  },
+  "cpha_bit": {
+    "type": "int",
+    "value": 2,
+    "editable": false,
+    "source": "R19 rtl/spi_host_engine.sv:212",
+    "valid_range": [
+      2,
+      2
+    ]
+  },
+  "cpol_bit": {
+    "type": "int",
+    "value": 3,
+    "editable": false,
+    "source": "R19 rtl/spi_host_engine.sv:211",
+    "valid_range": [
+      3,
+      3
+    ]
+  },
+  "order_bit": {
+    "type": "int",
+    "value": 5,
+    "editable": false,
+    "source": "R19 rtl/spi_host_engine.sv:213",
+    "valid_range": [
+      5,
+      5
+    ]
+  },
+  "reset_config": {
+    "type": "int",
+    "value": 0,
+    "editable": false,
+    "source": "R31 rtl/transaction_manager.sv:189",
+    "valid_range": [
+      0,
+      0
+    ]
+  },
+  "bits_per_byte": {
+    "type": "int",
+    "value": 8,
+    "editable": false,
+    "source": "R07 rtl/i2c_target_frontend.sv:261-267",
+    "valid_range": [
+      8,
+      8
+    ]
+  },
+  "i2c_clocks_per_byte": {
+    "type": "int",
+    "value": 9,
+    "editable": false,
+    "source": "brief/INTERFACES.md:3; R07 rtl/i2c_target_frontend.sv:261-284",
+    "valid_range": [
+      9,
+      9
+    ]
+  },
+  "spi_edges_per_byte": {
+    "type": "int",
+    "value": 16,
+    "editable": false,
+    "source": "R19 rtl/spi_host_engine.sv:245-246",
+    "valid_range": [
+      16,
+      16
+    ]
+  },
+  "stop_sync_cycles": {
+    "type": "float",
+    "value": 2.5,
+    "editable": false,
+    "source": "R13 rtl/i2c_bus_sync.sv:47-54; measured falling-edge stimulus, out/golden/timing_measurements.md",
+    "unit": "cycles",
+    "valid_range": [
+      2.5,
+      2.5
+    ]
+  },
+  "stop_to_submit_cycles": {
+    "type": "int",
+    "value": 2,
+    "editable": false,
+    "source": "R12/R15 rtl/i2c_target_frontend.sv:180-185; rtl/packet_receiver.sv:57; rtl/transaction_manager.sv:215-221",
+    "unit": "cycles",
+    "valid_range": [
+      2,
+      2
+    ]
+  },
+  "validate_cycles": {
+    "type": "int",
+    "value": 1,
+    "editable": false,
+    "source": "R12 rtl/transaction_manager.sv:156-158",
+    "unit": "cycles",
+    "valid_range": [
+      1,
+      1
+    ]
+  },
+  "config_wait_cycles": {
+    "type": "int",
+    "value": 1,
+    "editable": false,
+    "source": "R16 rtl/transaction_manager.sv:169",
+    "unit": "cycles",
+    "valid_range": [
+      1,
+      1
+    ]
+  },
+  "spi_preload_cycles": {
+    "type": "int",
+    "value": 4,
+    "editable": false,
+    "source": "R21 rtl/spi_host_engine.sv:112-114,133-142,227-229; golden timing_measurements.md",
+    "unit": "cycles",
+    "valid_range": [
+      4,
+      4
+    ]
+  },
+  "spi_handshake_cycles": {
+    "type": "int",
+    "value": 1,
+    "editable": false,
+    "source": "R18 rtl/transaction_manager.sv:171,255; rtl/spi_host_engine.sv:203-222",
+    "unit": "cycles",
+    "valid_range": [
+      1,
+      1
+    ]
+  },
+  "bus_stop_to_cs_cycles": {
+    "type": "int",
+    "value": 8,
+    "editable": false,
+    "source": "R21 measured out/golden/timing_measurements.md; 2+1+1+4",
+    "unit": "cycles",
+    "valid_range": [
+      8,
+      8
+    ]
+  },
+  "spi_setup_half_periods": {
+    "type": "int",
+    "value": 1,
+    "editable": false,
+    "source": "R21 rtl/spi_host_engine.sv:231-244",
+    "valid_range": [
+      1,
+      1
+    ]
+  },
+  "spi_hold_half_periods": {
+    "type": "int",
+    "value": 1,
+    "editable": false,
+    "source": "R21 rtl/spi_host_engine.sv:299-309",
+    "valid_range": [
+      1,
+      1
+    ]
+  },
+  "spi_gap_half_periods": {
+    "type": "int",
+    "value": 2,
+    "editable": false,
+    "source": "R22 rtl/spi_host_engine.sv:309,315-319",
+    "valid_range": [
+      2,
+      2
+    ]
+  },
+  "publish_cycles": {
+    "type": "int",
+    "value": 1,
+    "editable": false,
+    "source": "R22 rtl/transaction_manager.sv:256-260",
+    "unit": "cycles",
+    "valid_range": [
+      1,
+      1
+    ]
+  },
+  "reset_release_cycles": {
+    "type": "float",
+    "value": 1.5,
+    "editable": false,
+    "source": "R02 rtl/i2c_spi_bridge_top.sv:38-45; measured second rising edge after falling-edge release",
+    "unit": "cycles",
+    "valid_range": [
+      1.5,
+      1.5
+    ]
+  },
+  "address_latch_cycles": {
+    "type": "float",
+    "value": 2.5,
+    "editable": false,
+    "source": "R02 rtl/i2c_spi_bridge_top.sv:48-55; third rising edge after falling-edge release",
+    "unit": "cycles",
+    "valid_range": [
+      2.5,
+      2.5
+    ]
+  },
+  "ready_cycles": {
+    "type": "float",
+    "value": 4.5,
+    "editable": false,
+    "source": "R03 rtl/i2c_bus_sync.sv:45-55; golden reset fifth rising edge",
+    "unit": "cycles",
+    "valid_range": [
+      4.5,
+      4.5
+    ]
+  },
+  "address_sample_sync_cycles": {
+    "type": "float",
+    "value": 3.5,
+    "editable": false,
+    "source": "R04 rtl/i2c_bus_sync.sv:47-50; rtl/i2c_target_frontend.sv:203-222; falling-edge stimulus",
+    "unit": "cycles",
+    "valid_range": [
+      3.5,
+      3.5
+    ]
+  },
+  "byte_accept_sync_cycles": {
+    "type": "float",
+    "value": 4.5,
+    "editable": false,
+    "source": "R07 rtl/i2c_bus_sync.sv:47-50; rtl/i2c_target_frontend.sv:278-283; rtl/packet_receiver.sv:100-111",
+    "unit": "cycles",
+    "valid_range": [
+      4.5,
+      4.5
+    ]
+  },
+  "read_nack_clear_cycles": {
+    "type": "float",
+    "value": 3.5,
+    "editable": false,
+    "source": "R27/R29 rtl/i2c_target_frontend.sv:306-313; rtl/transaction_manager.sv:85-86; rtl/irq_controller.sv:15-16",
+    "unit": "cycles",
+    "valid_range": [
+      3.5,
+      3.5
+    ]
+  },
+  "read_boundary_clear_cycles": {
+    "type": "int",
+    "value": 2,
+    "editable": false,
+    "source": "R28/R29 bus_start/stop to IRQ: rtl/i2c_target_frontend.sv:187-190; rtl/transaction_manager.sv:85-86",
+    "unit": "cycles",
+    "valid_range": [
+      2,
+      2
+    ]
+  },
+  "latency": {
+    "type": "int",
+    "value": 4800,
+    "editable": false,
+    "source": "brief/DECISIONS_STAGE2.md:5; R21 bus_stop to CS release, N=1,H=8: [8+(16*1+1)*8]/30MHz = 4800ns",
+    "unit": "ns",
+    "valid_range": [
+      4800,
+      4800
+    ]
+  },
+  "half_period_cycles": {
+    "type": "int_array",
+    "value": [
+      8,
+      33,
+      130,
+      259
+    ],
+    "editable": false,
+    "source": "R18 rtl/spi_host_engine.sv:73-83",
+    "unit": "cycles",
+    "valid_range": [
+      8,
+      259
+    ],
+    "element_ranges": [
+      [
+        8,
+        8
+      ],
+      [
+        33,
+        33
+      ],
+      [
+        130,
+        130
+      ],
+      [
+        259,
+        259
+      ]
+    ]
+  },
+  "info_data": {
+    "type": "int_array",
+    "value": [
+      73,
+      50,
+      67,
+      83,
+      80,
+      73,
+      66,
+      32,
+      49,
+      46,
+      48,
+      46,
+      48,
+      0,
+      0,
+      0
+    ],
+    "editable": false,
+    "source": "R24 rtl/transaction_manager.sv:88-107",
+    "unit": "bytes",
+    "valid_range": [
+      0,
+      255
+    ],
+    "element_ranges": [
+      [
+        73,
+        73
+      ],
+      [
+        50,
+        50
+      ],
+      [
+        67,
+        67
+      ],
+      [
+        83,
+        83
+      ],
+      [
+        80,
+        80
+      ],
+      [
+        73,
+        73
+      ],
+      [
+        66,
+        66
+      ],
+      [
+        32,
+        32
+      ],
+      [
+        49,
+        49
+      ],
+      [
+        46,
+        46
+      ],
+      [
+        48,
+        48
+      ],
+      [
+        46,
+        46
+      ],
+      [
+        48,
+        48
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ]
+    ]
+  },
+  "i2c_low_fraction": {
+    "type": "float",
+    "value": 0.52,
+    "editable": false,
+    "source": "Golden driver external stimulus: 400kHz=39/75; 100kHz=.5 selected by i2c_clock; out/rtl_harness/rtl_driver.cpp:129-130",
+    "valid_range": [
+      0.52,
+      0.52
+    ]
+  },
+  "i2c_low_fraction_100k": {
+    "type": "float",
+    "value": 0.5,
+    "editable": false,
+    "source": "Golden driver external stimulus: 150/300; out/rtl_harness/rtl_driver.cpp:129-130",
+    "valid_range": [
+      0.5,
+      0.5
+    ]
+  },
+  "ports": {
+    "type": "ports",
+    "value": [
+      {
+        "name": "i2c",
+        "io_type": "tlm_target_socket"
+      },
+      {
+        "name": "spi",
+        "io_type": "tlm_initiator_socket"
+      },
+      {
+        "name": "rst_n",
+        "io_type": "sc_in"
+      },
+      {
+        "name": "addr_pins",
+        "io_type": "sc_in"
+      },
+      {
+        "name": "spi_csb",
+        "io_type": "sc_out"
+      },
+      {
+        "name": "irq_n",
+        "io_type": "sc_out"
+      }
+    ],
+    "editable": false,
+    "source": "brief/INTERFACES.md:2"
+  },
+  "info_write_cycles": {
+    "type": "int",
+    "value": 1,
+    "editable": false,
+    "source": "R24 rtl/transaction_manager.sv:119-123,246-253",
+    "unit": "cycles",
+    "valid_range": [
+      1,
+      1
+    ]
+  },
+  "manager_poll_cycles": {
+    "type": "int",
+    "value": 1,
+    "editable": false,
+    "source": "R18 rtl/transaction_manager.sv:171,255; spi_ready sampled each system cycle",
+    "unit": "cycles",
+    "valid_range": [
+      1,
+      1
+    ]
+  }
+}

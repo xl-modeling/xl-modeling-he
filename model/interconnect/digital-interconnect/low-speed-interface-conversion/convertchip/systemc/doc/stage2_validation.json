@@ -1,0 +1,128 @@
+{
+  "generated_at": "2026-10-29T08:05:37.269447+00:00",
+  "ctest": {
+    "tests": 4,
+    "passed": 4,
+    "failed": 0,
+    "log": "work/build_model/Testing/Temporary/LastTest.log"
+  },
+  "build": {
+    "compiler": "g++ 10.5.0",
+    "systemc": "2.3.4",
+    "json": "3.12.0",
+    "cxx_standard": 17,
+    "warnings": 0,
+    "logs": [
+      "work/stage2/configure.log",
+      "work/stage2/build.log"
+    ]
+  },
+  "timed": {
+    "failed": 0,
+    "max_timing_error_cycles": 0.04836761998012662,
+    "passed": 7689,
+    "scenarios": 11,
+    "skipped": 5,
+    "timed": true,
+    "timing_checks": 513
+  },
+  "untimed": {
+    "failed": 0,
+    "max_timing_error_cycles": 0.0,
+    "passed": 7626,
+    "scenarios": 11,
+    "skipped": 5,
+    "timed": false,
+    "timing_checks": 0
+  },
+  "contract": {
+    "failed": 0,
+    "i2c_100k_to_400k_duration_ratio": 4.002713704206242,
+    "passed": 71
+  },
+  "config_validation": {
+    "passed": 13,
+    "failed": 0,
+    "invalid_configs_rejected": 12
+  },
+  "coverage": {
+    "scenario_files": 11,
+    "source_actions": 1061,
+    "replayed_actions_per_mode": 1060,
+    "complete_spi_per_mode": 50,
+    "reset_aborted_spi_per_mode": 1
+  },
+  "timing_tolerance_cycles": 1,
+  "sensitivity": {
+    "spi_N2_low_cycles": [
+      264,
+      1089
+    ],
+    "spi_half_period_cycles": [
+      8,
+      33
+    ],
+    "i2c_400k_config_cycles": 2211.0,
+    "i2c_100k_config_cycles": 8850.0,
+    "i2c_400k_spi_message_cycles": 2886.0,
+    "i2c_100k_spi_message_cycles": 11550.000000000002
+  },
+  "explicit_exclusions_per_mode": [
+    {
+      "scenario": "05_read_termination_irq",
+      "action": 9,
+      "item": "ack_clock=false action",
+      "basis": "DECISIONS_STAGE2 2"
+    },
+    {
+      "scenario": "05_read_termination_irq",
+      "action": 10,
+      "item": "dependent irq_asserted snapshot"
+    },
+    {
+      "scenario": "05_read_termination_irq",
+      "action": 11,
+      "item": "dependent irq_asserted snapshot"
+    },
+    {
+      "scenario": "05_read_termination_irq",
+      "action": 10,
+      "item": "dependent IRQ deassertion edge"
+    },
+    {
+      "scenario": "05_read_termination_irq",
+      "action": 13,
+      "item": "dependent IRQ assertion edge"
+    }
+  ],
+  "pending_clarifications": [
+    "bits_in_last_byte read-only comment vs existing partial-write scenarios",
+    "dependency exclusion scope after the authorized skipped no-ninth-clock read"
+  ],
+  "integrity": {
+    "verify_rtl_unchanged": "OK",
+    "session_frozen_files": 74,
+    "changed_files": [],
+    "file_set_unchanged": true,
+    "session_manifest": "work/stage2/frozen_manifest.json",
+    "legacy_manifest": "work/stage2_protected.sha256",
+    "legacy_manifest_mismatches": [
+      "brief/DECISIONS_STAGE2.md",
+      "brief/INTERFACES.md",
+      "brief/MODELING_RULES.md",
+      "tools/readonly.sha256"
+    ],
+    "legacy_note": "Legacy manifest timestamp 14:24 precedes input revisions at 14:29-14:30 and the session snapshot at 15:42; it is not the current readonly baseline."
+  },
+  "artifact_sha256": {
+    "out/chiplet/doc/convertchip_说明.md": "ab1db32dfe1e1caf8475412aa1c2d8f52f4b29737a247dcf4aeb1dfc21ee38e6",
+    "out/chiplet/include/convertchip.h": "cdb10e8bad97a92bc820224af32a3c7b886c6c2903ff65b1af3b885aad6dcff0",
+    "out/chiplet/include/convertchip_ext.h": "ce3e134b8a6e3e10b605e1e2f93a24f134c9f10c25e9b7900cf8c2e50a00f74a",
+    "out/chiplet/json/convertchip.json": "2bb949cb7120a578bc64b2926d683e2a3fefc326565ae9581241beda522d0971",
+    "out/chiplet/source/convertchip.cpp": "bb45dbeb3bcf5c39df7691a92348dd54adf916a748d20fba74849975881e7178",
+    "out/chiplet/test/CMakeLists.txt": "91644467827420aa5c20be21d9378a66e8b06f0f8dcff7051141c841e3714657",
+    "out/chiplet/test/check_config.py": "2764fc1c6d0afa8eba76cb89515831af028795f80cf6ed626ca7d60ddd3136f3",
+    "out/chiplet/test/convertchip_tb.cpp": "f78049e4328179cab94c7105040745c68cd0b23569b101de25d63e5378334b93",
+    "out/derivation/changes_stage2.md": "a62f028e65d24bd1d6f67ca51b1fbbb0574d927074154ef30327073710561085"
+  }
+}

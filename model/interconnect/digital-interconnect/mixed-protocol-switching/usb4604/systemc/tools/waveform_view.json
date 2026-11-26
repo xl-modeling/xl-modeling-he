@@ -1,0 +1,19 @@
+{
+  "title": "USB forwarding and I2C bridge transactions",
+  "signals": [
+    "mtt.usb\\.active",
+    "mtt.usb\\.call_count",
+    "mtt.usb\\.length",
+    "mtt.usb\\.data_head",
+    "mtt.hs_dev.rx\\.active",
+    "mtt.hs_dev.rx\\.call_count",
+    "mtt.hs_dev.rx\\.length",
+    "mtt.hs_dev.rx\\.data_head",
+    "mtt.eeprom.rx\\.active",
+    "mtt.eeprom.rx\\.call_count",
+    "mtt.eeprom.rx\\.length",
+    "mtt.eeprom.rx\\.data_head"
+  ],
+  "focus": "mtt\\.eeprom\\.rx\\.call_count",
+  "focus_events": 2
+}

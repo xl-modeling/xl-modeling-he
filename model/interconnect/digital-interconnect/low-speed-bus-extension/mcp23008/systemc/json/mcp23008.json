@@ -1,0 +1,132 @@
+{
+    "name": {
+        "type": "string",
+        "value": "mcp23008",
+        "editable": false
+    },
+    "version": {
+        "type": "float",
+        "value": 0.1,
+        "editable": false
+    },
+    "category": {
+        "type": "string",
+        "value": "Interconnect-Digital-SwitchingAndInterfaceExtension-LowSpeedBusExtension",
+        "editable": false,
+        "source": "full classification path, names from chiplets/category_names.md; English names are provisional"
+    },
+
+    "i2c_address_pins": {
+        "type": "int",
+        "value": 0,
+        "unit": "A2:A0",
+        "valid_range": [0, 7],
+        "editable": true,
+        "source": "MCP23008 DS20001919G p.7 Fig 1-2: 7-bit address 0100 A2A1A0 = 0x20 + A2:A0; address pins always enabled on MCP23008 (p.14 IOCON HAEN bit 3)"
+    },
+    "gp7_output_only": {
+        "type": "bool",
+        "value": true,
+        "editable": true,
+        "source": "MCP23008 DS20001919G p.1 Features, p.4 Table 1-1 and p.9 Register 1-1 note: GP7 is output only on MCP23008 (IO7 must be set to 0); true = GP7 has no input path (GPIO.7 reads OLAT.7, no interrupt from GP7), false = GP7 behaves like GP0-GP6 (model option for the datasheet inconsistency, see doc)"
+    },
+    "timing_enabled": {
+        "type": "bool",
+        "value": true,
+        "editable": true,
+        "source": "false: I2C bus time, device delay and energy are all 0 (functional run)"
+    },
+
+    "i2c_clock": {
+        "type": "float",
+        "value": 100000.0,
+        "unit": "Hz",
+        "valid_range": [1000.0, 1700000.0],
+        "editable": true,
+        "source": "system configuration; p.1 Features and p.25 I2C AC table: 100 kHz (1.8-5.5 V), 400 kHz (2.7-5.5 V), 1.7 MHz (4.5-5.5 V only); each byte is clocked as 9 SCL (8 data + ACK)"
+    },
+    "output_valid_time": {
+        "type": "float",
+        "value": 500.0,
+        "unit": "ns",
+        "valid_range": [0.0, 1000.0],
+        "editable": false,
+        "source": "TGPOV max (serial data to output valid), param 50, Table 2-3 p.29; datasheet gives max only, used as a fixed delay"
+    },
+    "interrupt_valid_time": {
+        "type": "float",
+        "value": 600.0,
+        "unit": "ns",
+        "valid_range": [0.0, 10000.0],
+        "editable": false,
+        "source": "TGPINT max (IOC event to INT active, param 53) and TINTD max (interrupt pin disable, param 51), both 600 ns max, Table 2-3 p.29; used as one fixed delay for assert and clear"
+    },
+    "supply_voltage": {
+        "type": "float",
+        "value": 5.5,
+        "unit": "V",
+        "valid_range": [1.8, 5.5],
+        "editable": true,
+        "source": "VDD range D001 p.22 (1.8-5.5 V); the current values below are applied at this VDD (model assumption: 5.5 V, the top of the range, is used for the power figure)"
+    },
+    "supply_current_active": {
+        "type": "float",
+        "value": 1000.0,
+        "unit": "uA",
+        "valid_range": [0.0, 2000.0],
+        "editable": false,
+        "source": "IDD max 1 mA, parameter D004 p.22 with condition SCL/SCK = 1 MHz; datasheet gives max only (not typical); applied while a bus message is in progress, kept constant for other i2c_clock values (model assumption)"
+    },
+    "standby_current": {
+        "type": "float",
+        "value": 1.0,
+        "unit": "uA",
+        "valid_range": [0.0, 2.0],
+        "editable": false,
+        "source": "IDDS max 1 uA, parameter D005 p.22, -40 C to +85 C (2 uA max at 4.5-5.5 V up to +125 C); datasheet gives max only"
+    },
+    "pullup_current": {
+        "type": "float",
+        "value": 75.0,
+        "unit": "uA",
+        "valid_range": [40.0, 115.0],
+        "editable": false,
+        "source": "D070 IPU typ 75 uA (min 40, max 115), p.22, VDD=5 V, GP pins at VSS, -40 C to +85 C; applied per input pin with GPPU=1 and IODIR=1 that is held low (model assumption: same value per pin at any VDD)"
+    },
+
+    "latency": {
+        "type": "float",
+        "value": 500.0,
+        "unit": "ns",
+        "editable": false,
+        "source": "TGPOV max, Table 2-3 p.29 (max only): from a write data byte to a valid GPIO output; I2C bus time is not included"
+    },
+    "area": {
+        "type": "float",
+        "value": 16.0,
+        "unit": "mm²",
+        "editable": false,
+        "source": "package footprint of the 20-lead QFN 4 mm x 4 mm body (drawing C04-126-G4), p.35-36; not die area"
+    },
+    "power": {
+        "type": "float",
+        "value": 5.5,
+        "unit": "mW",
+        "editable": false,
+        "source": "working state while the bus is active: 5.5 V x IDD max 1 mA (D004 p.22); datasheet gives max, not typical"
+    },
+    "dimensions": {
+        "type": "float",
+        "unit": "mm",
+        "x": 4,
+        "y": 4
+    },
+    "ports": [
+        {"name": "i2c",     "x": 0, "y": 2, "io_type": "tlm_target_socket"},
+        {"name": "io_in",   "x": 4, "y": 1, "io_type": "sc_in"},
+        {"name": "io_out",  "x": 4, "y": 2, "io_type": "sc_out"},
+        {"name": "io_oe",   "x": 4, "y": 3, "io_type": "sc_out"},
+        {"name": "int_out", "x": 2, "y": 0, "io_type": "sc_out"},
+        {"name": "reset_n", "x": 0, "y": 4, "io_type": "sc_in"}
+    ]
+}

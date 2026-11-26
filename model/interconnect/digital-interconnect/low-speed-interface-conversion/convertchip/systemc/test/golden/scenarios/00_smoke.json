@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "name": "00_smoke",
+  "i2c_clock": 400000,
+  "actions": [
+    {"op":"reset", "addr_pins":5, "expect":{"ready":true,"address":45}},
+    {"op":"i2c_write", "address":45, "data":[240,0], "expect":{"addr_acked":true,"data_acked":2}},
+    {"op":"wait", "cycles":20},
+    {"op":"i2c_write", "address":45, "data":[1,150,60], "spi_miso":[105,165], "expect_spi":{"mask":1,"length":2}, "expect":{"addr_acked":true,"data_acked":3}},
+    {"op":"wait_irq", "timeout_cycles":10000},
+    {"op":"status", "expect":{"result_valid":true,"result_length":2,"irq_asserted":true}},
+    {"op":"i2c_read", "address":45, "length":2, "expect":{"addr_acked":true,"data":[105,165]}},
+    {"op":"wait", "cycles":20},
+    {"op":"status", "expect":{"irq_asserted":false,"result_valid":true}}
+  ]
+}

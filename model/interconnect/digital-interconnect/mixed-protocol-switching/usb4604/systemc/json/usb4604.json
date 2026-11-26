@@ -1,0 +1,279 @@
+{
+    "name": {
+        "type": "string",
+        "value": "usb4604",
+        "editable": false
+    },
+    "version": {
+        "type": "float",
+        "value": 0.1,
+        "editable": false
+    },
+    "category": {
+        "type": "string",
+        "value": "Interconnect-Digital-SwitchingAndInterfaceExtension-MixedProtocolSwitching",
+        "editable": false,
+        "source": "full classification path, names from chiplets/category_names.md; English names are provisional"
+    },
+
+    "multi_tt": {
+        "type": "bool",
+        "value": true,
+        "editable": true,
+        "source": "MultiTRAK: one dedicated TT per downstream port, DS p.1 and p.7; false = all ports share one TT, a comparison configuration only"
+    },
+    "timing_enabled": {
+        "type": "bool",
+        "value": true,
+        "editable": true,
+        "source": "false: transfer time, firmware time, port reset time and energy are all 0 (functional run)"
+    },
+    "hfc_vid": {
+        "type": "int",
+        "value": 1060,
+        "editable": false,
+        "source": "Hub Feature Controller VID 0x0424, AN1941 p.2 Fig 1-1"
+    },
+    "hfc_pid": {
+        "type": "int",
+        "value": 9520,
+        "editable": false,
+        "source": "Hub Feature Controller PID 0x2530, AN1941 p.2 (datasheet does not describe the HFC)"
+    },
+    "i2c_max_bytes": {
+        "type": "int",
+        "value": 255,
+        "unit": "B",
+        "valid_range": [1, 255],
+        "editable": false,
+        "source": "up to 255 bytes per I2C write or read command, AN1941 p.3 (sections 1.1.2 and 1.1.3)"
+    },
+    "hfc_i2c_clock": {
+        "type": "float",
+        "value": 62500.0,
+        "unit": "Hz",
+        "valid_range": [1000.0, 400000.0],
+        "editable": false,
+        "source": "I2C fixed at 62.5 kHz, AN1941 p.3 (section 1.2); slave i2c_clock in a system must match; not used for timing in this model"
+    },
+
+    "hs_bit_rate": {
+        "type": "float",
+        "value": 480000000.0,
+        "unit": "bit/s",
+        "editable": false,
+        "source": "USB 2.0 high-speed signalling rate (standard value)"
+    },
+    "fs_bit_rate": {
+        "type": "float",
+        "value": 12000000.0,
+        "unit": "bit/s",
+        "editable": false,
+        "source": "USB 2.0 full-speed signalling rate (standard value)"
+    },
+    "hs_overhead_bytes": {
+        "type": "int",
+        "value": 40,
+        "unit": "B",
+        "valid_range": [0, 200],
+        "editable": true,
+        "source": "model assumption: per-packet overhead on high-speed wire (token, SYNC/PID/CRC/EOP, handshake, inter-packet gap); not given in the datasheet"
+    },
+    "fs_overhead_bytes": {
+        "type": "int",
+        "value": 16,
+        "unit": "B",
+        "valid_range": [0, 200],
+        "editable": true,
+        "source": "model assumption: per-packet overhead on full-speed wire; not given in the datasheet"
+    },
+    "hub_delay": {
+        "type": "float",
+        "value": 80.0,
+        "unit": "ns",
+        "valid_range": [0.0, 1000.0],
+        "editable": true,
+        "source": "model assumption: one-way high-speed repeater delay through the hub; not given in the datasheet"
+    },
+    "port_reset_time": {
+        "type": "float",
+        "value": 10.0,
+        "unit": "ms",
+        "valid_range": [10.0, 100.0],
+        "editable": false,
+        "source": "TDRST minimum 10 ms, USB 2.0 specification section 7.1.7.5 (carried over from the v2 model; not in local documents)"
+    },
+    "hfc_firmware_time": {
+        "type": "float",
+        "value": 20.0,
+        "unit": "us",
+        "valid_range": [0.0, 1000.0],
+        "editable": true,
+        "source": "model assumption: HFC firmware time per vendor command; not given in AN1941"
+    },
+
+    "supply_vbat": {
+        "type": "float",
+        "value": 3.3,
+        "unit": "V",
+        "valid_range": [3.0, 5.5],
+        "editable": true,
+        "source": "dual-supply configuration VBAT = 3.3 V, DS p.49 section 9.2 (VBAT +3.0 V to +5.5 V)"
+    },
+    "supply_vddcorereg": {
+        "type": "float",
+        "value": 1.8,
+        "unit": "V",
+        "valid_range": [1.6, 2.0],
+        "editable": true,
+        "source": "dual-supply configuration VDDCOREREG = 1.8 V, DS p.49 section 9.2, note 9.5 (+1.6 V to +2.0 V)"
+    },
+    "ibat_hs_1dev": {
+        "type": "float",
+        "value": 30.0,
+        "unit": "mA",
+        "valid_range": [0.0, 200.0],
+        "editable": false,
+        "source": "Table 9.2 p.50, USB upstream, typical, VBAT pin: HS host / 1 HS device"
+    },
+    "icore_hs_1dev": {
+        "type": "float",
+        "value": 40.0,
+        "unit": "mA",
+        "valid_range": [0.0, 200.0],
+        "editable": false,
+        "source": "Table 9.2 p.50, USB upstream, typical, VDDCOREREG pin: HS host / 1 HS device"
+    },
+    "ibat_hs_2dev": {
+        "type": "float",
+        "value": 55.0,
+        "unit": "mA",
+        "valid_range": [0.0, 200.0],
+        "editable": false,
+        "source": "Table 9.2 p.50, typical, VBAT pin: HS host / 2 HS devices"
+    },
+    "icore_hs_2dev": {
+        "type": "float",
+        "value": 50.0,
+        "unit": "mA",
+        "valid_range": [0.0, 200.0],
+        "editable": false,
+        "source": "Table 9.2 p.50, typical, VDDCOREREG pin: HS host / 2 HS devices"
+    },
+    "ibat_hs_4dev": {
+        "type": "float",
+        "value": 100.0,
+        "unit": "mA",
+        "valid_range": [0.0, 200.0],
+        "editable": false,
+        "source": "Table 9.2 p.50, typical, VBAT pin: HS host / 4 HS devices"
+    },
+    "icore_hs_4dev": {
+        "type": "float",
+        "value": 65.0,
+        "unit": "mA",
+        "valid_range": [0.0, 200.0],
+        "editable": false,
+        "source": "Table 9.2 p.50, typical, VDDCOREREG pin: HS host / 4 HS devices"
+    },
+    "ibat_fs_1dev": {
+        "type": "float",
+        "value": 20.0,
+        "unit": "mA",
+        "valid_range": [0.0, 200.0],
+        "editable": false,
+        "source": "Table 9.2 p.50, typical, VBAT pin: HS host / 1 FS device"
+    },
+    "icore_fs_1dev": {
+        "type": "float",
+        "value": 30.0,
+        "unit": "mA",
+        "valid_range": [0.0, 200.0],
+        "editable": false,
+        "source": "Table 9.2 p.50, typical, VDDCOREREG pin: HS host / 1 FS device"
+    },
+    "ibat_fs_2dev": {
+        "type": "float",
+        "value": 20.0,
+        "unit": "mA",
+        "valid_range": [0.0, 200.0],
+        "editable": false,
+        "source": "Table 9.2 p.50, typical, VBAT pin: HS host / 2 FS devices"
+    },
+    "icore_fs_2dev": {
+        "type": "float",
+        "value": 40.0,
+        "unit": "mA",
+        "valid_range": [0.0, 200.0],
+        "editable": false,
+        "source": "Table 9.2 p.50, typical, VDDCOREREG pin: HS host / 2 FS devices"
+    },
+    "ibat_fs_4dev": {
+        "type": "float",
+        "value": 25.0,
+        "unit": "mA",
+        "valid_range": [0.0, 200.0],
+        "editable": false,
+        "source": "Table 9.2 p.50, typical, VBAT pin: HS host / 4 FS devices"
+    },
+    "icore_fs_4dev": {
+        "type": "float",
+        "value": 40.0,
+        "unit": "mA",
+        "valid_range": [0.0, 200.0],
+        "editable": false,
+        "source": "Table 9.2 p.50, typical, VDDCOREREG pin: HS host / 4 FS devices"
+    },
+    "ibat_unconfigured": {
+        "type": "float",
+        "value": 10.0,
+        "unit": "mA",
+        "valid_range": [0.0, 200.0],
+        "editable": false,
+        "source": "Table 9.2 p.50, typical, VBAT pin: unconfigured"
+    },
+    "icore_unconfigured": {
+        "type": "float",
+        "value": 20.0,
+        "unit": "mA",
+        "valid_range": [0.0, 200.0],
+        "editable": false,
+        "source": "Table 9.2 p.50, typical, VDDCOREREG pin: unconfigured"
+    },
+
+    "latency": {
+        "type": "float",
+        "value": 160.0,
+        "unit": "ns",
+        "editable": false,
+        "source": "derived: one high-speed hub traversal in each direction = 2 x hub_delay (80 ns, model assumption); excludes device and I2C time; not recomputed if hub_delay is edited"
+    },
+    "area": {
+        "type": "float",
+        "value": 49.0,
+        "unit": "mm²",
+        "editable": false,
+        "source": "package footprint 48-SQFN 7 mm x 7 mm, DS p.1 and Figure 10.1 p.59; not die area"
+    },
+    "power": {
+        "type": "float",
+        "value": 171.0,
+        "unit": "mW",
+        "editable": false,
+        "source": "typical working state: Table 9.2 p.50, HS host / 1 HS device, 3.3 V x 30 mA + 1.8 V x 40 mA"
+    },
+    "dimensions": {
+        "type": "float",
+        "unit": "mm",
+        "x": 7,
+        "y": 7
+    },
+    "ports": [
+        {"name": "upstream",    "x": 0, "y": 3.5, "io_type": "tlm_target_socket"},
+        {"name": "downstream0", "x": 7, "y": 1.0, "io_type": "tlm_initiator_socket"},
+        {"name": "downstream1", "x": 7, "y": 2.5, "io_type": "tlm_initiator_socket"},
+        {"name": "downstream2", "x": 7, "y": 4.5, "io_type": "tlm_initiator_socket"},
+        {"name": "downstream3", "x": 7, "y": 6.0, "io_type": "tlm_initiator_socket"},
+        {"name": "i2c",         "x": 3.5, "y": 7, "io_type": "tlm_initiator_socket"}
+    ]
+}

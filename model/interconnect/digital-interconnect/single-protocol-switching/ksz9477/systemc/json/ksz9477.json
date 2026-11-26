@@ -1,0 +1,344 @@
+{
+    "name": {
+        "type": "string",
+        "value": "ksz9477",
+        "editable": false
+    },
+    "version": {
+        "type": "float",
+        "value": 0.1,
+        "editable": false
+    },
+    "category": {
+        "type": "string",
+        "value": "Interconnect-Digital-SwitchingAndInterfaceExtension-SingleProtocolSwitching",
+        "editable": false,
+        "source": "full classification path, names from chiplets/category_names.md; English names are provisional"
+    },
+
+    "timing_enabled": {
+        "type": "bool",
+        "value": true,
+        "editable": true,
+        "source": "false: wire time, forwarding time and energy are all 0 (functional run)"
+    },
+    "port_speed": {
+        "type": "enum",
+        "value": "1000",
+        "unit": "Mbps",
+        "valid_range": ["10", "100", "1000"],
+        "editable": true,
+        "source": "all 7 ports share one speed (model simplification; p.1: each port can be 10/100/1000 Mbps)"
+    },
+    "queues": {
+        "type": "enum",
+        "value": "1",
+        "unit": "queue",
+        "valid_range": ["1", "2", "4"],
+        "editable": true,
+        "source": "egress queues per port, default 1, p.38 §4.4.4"
+    },
+    "aging_time": {
+        "type": "int",
+        "value": 300,
+        "unit": "s",
+        "valid_range": [1, 1800],
+        "editable": true,
+        "source": "p.32 §4.4.2.6: about 300 s (±75 s), configurable 1 s to 30 min"
+    },
+    "address_table_size": {
+        "type": "int",
+        "value": 4096,
+        "unit": "entry",
+        "valid_range": [16, 4096],
+        "editable": true,
+        "source": "p.31 §4.4.2.1: ALU table 4K dynamic + static entries; 4-way hashing not modelled, limited by total count"
+    },
+    "buffer_size": {
+        "type": "int",
+        "value": 262144,
+        "unit": "B",
+        "valid_range": [1024, 262144],
+        "editable": true,
+        "source": "p.30: 256 KB frame buffer shared by all ports; accounted in bytes, block allocation not modelled"
+    },
+    "pcp_to_queue_0": {
+        "type": "int",
+        "value": 0,
+        "unit": "queue",
+        "valid_range": [0, 3],
+        "editable": true,
+        "source": "p.191 §5.2.8.6 port priority-to-queue mapping, default {0,0,1,1,2,2,3,3}; PCP=0"
+    },
+    "pcp_to_queue_1": {
+        "type": "int",
+        "value": 0,
+        "unit": "queue",
+        "valid_range": [0, 3],
+        "editable": true,
+        "source": "p.191 §5.2.8.6 default, PCP=1"
+    },
+    "pcp_to_queue_2": {
+        "type": "int",
+        "value": 1,
+        "unit": "queue",
+        "valid_range": [0, 3],
+        "editable": true,
+        "source": "p.191 §5.2.8.6 default, PCP=2"
+    },
+    "pcp_to_queue_3": {
+        "type": "int",
+        "value": 1,
+        "unit": "queue",
+        "valid_range": [0, 3],
+        "editable": true,
+        "source": "p.191 §5.2.8.6 default, PCP=3"
+    },
+    "pcp_to_queue_4": {
+        "type": "int",
+        "value": 2,
+        "unit": "queue",
+        "valid_range": [0, 3],
+        "editable": true,
+        "source": "p.191 §5.2.8.6 default, PCP=4"
+    },
+    "pcp_to_queue_5": {
+        "type": "int",
+        "value": 2,
+        "unit": "queue",
+        "valid_range": [0, 3],
+        "editable": true,
+        "source": "p.191 §5.2.8.6 default, PCP=5"
+    },
+    "pcp_to_queue_6": {
+        "type": "int",
+        "value": 3,
+        "unit": "queue",
+        "valid_range": [0, 3],
+        "editable": true,
+        "source": "p.191 §5.2.8.6 default, PCP=6"
+    },
+    "pcp_to_queue_7": {
+        "type": "int",
+        "value": 3,
+        "unit": "queue",
+        "valid_range": [0, 3],
+        "editable": true,
+        "source": "p.191 §5.2.8.6 default, PCP=7; 802.1p regeneration (p.100 §5.1.4.31-34) assumed identity, this mapping is used directly"
+    },
+
+    "forward_processing_time": {
+        "type": "float",
+        "value": 324.0,
+        "unit": "ns",
+        "valid_range": [0.0, 2000.0],
+        "editable": true,
+        "source": "p.45 §4.4.15: cut-through about 900 ns (independent of frame length) minus 576 ns receive time of 64 B + preamble at 1 Gb/s = 324 ns; reused for store-and-forward (derived, model assumption)"
+    },
+    "preamble_sfd_bytes": {
+        "type": "int",
+        "value": 8,
+        "unit": "B",
+        "editable": false,
+        "source": "IEEE 802.3 preamble + SFD 8 B (protocol, not in datasheet)"
+    },
+    "ifg_bits": {
+        "type": "int",
+        "value": 96,
+        "unit": "bit",
+        "editable": false,
+        "source": "IEEE 802.3 inter-frame gap 96 bit (protocol, not in datasheet)"
+    },
+    "min_frame_bytes": {
+        "type": "int",
+        "value": 64,
+        "unit": "B",
+        "editable": false,
+        "source": "IEEE 802.3 minimum frame 64 B incl. FCS; p.32 §4.4.2.4 learning requires legal length"
+    },
+    "max_frame_untagged": {
+        "type": "int",
+        "value": 1518,
+        "unit": "B",
+        "editable": false,
+        "source": "p.97 §5.1.4.25 Switch MAC Control 1 Register bit1=0: untagged frame limit 1518 B (jumbo off)"
+    },
+    "max_frame_tagged": {
+        "type": "int",
+        "value": 1522,
+        "unit": "B",
+        "editable": false,
+        "source": "p.97 §5.1.4.25 same register: 802.1Q tagged frame limit 1522 B"
+    },
+
+    "v_avdd_h": {
+        "type": "float",
+        "value": 2.5,
+        "unit": "V",
+        "editable": false,
+        "source": "p.17 AVDDH +2.5 V, PHY transceivers and crystal"
+    },
+    "i_avdd_h_full": {
+        "type": "float",
+        "value": 330.0,
+        "unit": "mA",
+        "editable": false,
+        "source": "p.236 Table 6-1 IDD_AH, all ports 1000 Mbps at 100% utilization"
+    },
+    "i_avdd_h_idle": {
+        "type": "float",
+        "value": 20.0,
+        "unit": "mA",
+        "editable": false,
+        "source": "p.237 Table 6-1 IDD_AH, Energy Detect mode (used as idle, model assumption)"
+    },
+    "v_vddio": {
+        "type": "float",
+        "value": 3.3,
+        "unit": "V",
+        "editable": false,
+        "source": "p.17 VDDIO +3.3 V (digital I/O); Table 6-1 note VDDIO @ 3.3 V"
+    },
+    "i_vddio_full": {
+        "type": "float",
+        "value": 45.0,
+        "unit": "mA",
+        "editable": false,
+        "source": "p.236 Table 6-1 IDD_IO, all ports 1000 Mbps"
+    },
+    "i_vddio_idle": {
+        "type": "float",
+        "value": 30.0,
+        "unit": "mA",
+        "editable": false,
+        "source": "p.237 Table 6-1 IDD_IO, Energy Detect mode"
+    },
+    "v_avdd_l": {
+        "type": "float",
+        "value": 1.2,
+        "unit": "V",
+        "editable": false,
+        "source": "p.17 AVDDL +1.2 V, PHY analog core"
+    },
+    "i_avdd_l_full": {
+        "type": "float",
+        "value": 460.0,
+        "unit": "mA",
+        "editable": false,
+        "source": "p.236 Table 6-1 IDD_CA, ports 1-5 at 1000BASE-T"
+    },
+    "i_avdd_l_idle": {
+        "type": "float",
+        "value": 30.0,
+        "unit": "mA",
+        "editable": false,
+        "source": "p.237 Table 6-1 IDD_CA, Energy Detect mode"
+    },
+    "v_dvdd_l": {
+        "type": "float",
+        "value": 1.2,
+        "unit": "V",
+        "editable": false,
+        "source": "p.17 DVDDL +1.2 V, switch core digital supply"
+    },
+    "i_dvdd_l_full": {
+        "type": "float",
+        "value": 750.0,
+        "unit": "mA",
+        "editable": false,
+        "source": "p.236 Table 6-1 IDD_CD, ports 6 and 7 at 1000 Mbps"
+    },
+    "i_dvdd_l_idle": {
+        "type": "float",
+        "value": 150.0,
+        "unit": "mA",
+        "editable": false,
+        "source": "p.237 Table 6-1 IDD_CD, Energy Detect mode"
+    },
+    "v_vddhs": {
+        "type": "float",
+        "value": 2.5,
+        "unit": "V",
+        "editable": false,
+        "source": "p.17 VDDHS +2.5 V, SGMII I/O"
+    },
+    "i_vddhs_full": {
+        "type": "float",
+        "value": 20.0,
+        "unit": "mA",
+        "editable": false,
+        "source": "p.236 Table 6-1 IDD_HS"
+    },
+    "i_vddhs_idle": {
+        "type": "float",
+        "value": 20.0,
+        "unit": "mA",
+        "editable": false,
+        "source": "p.237 Table 6-1 IDD_HS"
+    },
+    "v_vddls": {
+        "type": "float",
+        "value": 1.2,
+        "unit": "V",
+        "editable": false,
+        "source": "p.17 VDDLS +1.2 V, SGMII core"
+    },
+    "i_vddls_full": {
+        "type": "float",
+        "value": 15.0,
+        "unit": "mA",
+        "editable": false,
+        "source": "p.236 Table 6-1 IDD_LS"
+    },
+    "i_vddls_idle": {
+        "type": "float",
+        "value": 15.0,
+        "unit": "mA",
+        "editable": false,
+        "source": "p.237 Table 6-1 IDD_LS"
+    },
+
+    "latency": {
+        "type": "float",
+        "value": 1476.0,
+        "unit": "ns",
+        "editable": false,
+        "source": "typical working state: store-and-forward latency of a 64 B known unicast at 1 Gb/s = 576 (ingress receive) + 324 (processing) + 576 (egress transmit), derived; partner wire time not included"
+    },
+    "area": {
+        "type": "float",
+        "value": 196.0,
+        "unit": "mm²",
+        "editable": false,
+        "source": "package footprint of 128-pin TQFP-EP 14 mm x 14 mm (p.257 D1/E1 14.00 BSC); not die area"
+    },
+    "power": {
+        "type": "float",
+        "value": 2493.5,
+        "unit": "mW",
+        "editable": false,
+        "source": "typical working state: Table 6-1 p.236, all ports 1000 Mbps at 100% utilization, sum of rail current x nominal voltage"
+    },
+    "dimensions": {
+        "type": "float",
+        "unit": "mm",
+        "x": 14,
+        "y": 14
+    },
+    "ports": [
+        {"name": "in1", "x": 0, "y": 1,  "io_type": "tlm_target_socket"},
+        {"name": "in2", "x": 0, "y": 3,  "io_type": "tlm_target_socket"},
+        {"name": "in3", "x": 0, "y": 5,  "io_type": "tlm_target_socket"},
+        {"name": "in4", "x": 0, "y": 7,  "io_type": "tlm_target_socket"},
+        {"name": "in5", "x": 0, "y": 9,  "io_type": "tlm_target_socket"},
+        {"name": "in6", "x": 0, "y": 11, "io_type": "tlm_target_socket"},
+        {"name": "in7", "x": 0, "y": 13, "io_type": "tlm_target_socket"},
+        {"name": "out1", "x": 14, "y": 1,  "io_type": "tlm_initiator_socket"},
+        {"name": "out2", "x": 14, "y": 3,  "io_type": "tlm_initiator_socket"},
+        {"name": "out3", "x": 14, "y": 5,  "io_type": "tlm_initiator_socket"},
+        {"name": "out4", "x": 14, "y": 7,  "io_type": "tlm_initiator_socket"},
+        {"name": "out5", "x": 14, "y": 9,  "io_type": "tlm_initiator_socket"},
+        {"name": "out6", "x": 14, "y": 11, "io_type": "tlm_initiator_socket"},
+        {"name": "out7", "x": 14, "y": 13, "io_type": "tlm_initiator_socket"}
+    ]
+}

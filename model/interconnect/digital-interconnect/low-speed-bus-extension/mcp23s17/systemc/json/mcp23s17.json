@@ -1,0 +1,127 @@
+{
+    "name": {
+        "type": "string",
+        "value": "mcp23s17",
+        "editable": false
+    },
+    "version": {
+        "type": "float",
+        "value": 0.1,
+        "editable": false
+    },
+    "category": {
+        "type": "string",
+        "value": "Interconnect-Digital-SwitchingAndInterfaceExtension-LowSpeedBusExtension",
+        "editable": false,
+        "source": "full classification path, names from chiplets/category_names.md; English names are provisional"
+    },
+
+    "spi_address_pins": {
+        "type": "int",
+        "value": 0,
+        "unit": "A2:A0",
+        "valid_range": [0, 7],
+        "editable": true,
+        "source": "MCP23S17 DS20001952C p.15 Fig 3-5 and p.16 Fig 3-7: opcode 0100 A2 A1 A0 R/W; A2:A0 are compared only when IOCON.HAEN=1 (p.20), otherwise hardware address is 000 (p.20); pins must be externally biased in both cases (p.15, p.20)"
+    },
+    "timing_enabled": {
+        "type": "bool",
+        "value": true,
+        "editable": true,
+        "source": "false: SPI transfer time, device delay and energy are all 0 (functional run)"
+    },
+    "spi_clock_max": {
+        "type": "float",
+        "value": 10000000.0,
+        "unit": "Hz",
+        "valid_range": [1000000.0, 10000000.0],
+        "editable": false,
+        "source": "FCLK max 10 MHz at 2.7-5.5 V, Table 1-4 p.8 (max 5 MHz at 1.8-5.5 V); reference value only, the model clocks each transfer at SpiExtension::sclk_hz set by the bus"
+    },
+
+    "supply_voltage": {
+        "type": "float",
+        "value": 5.5,
+        "unit": "V",
+        "valid_range": [1.8, 5.5],
+        "editable": true,
+        "source": "VDD range D001 p.4 (1.8-5.5 V); the current values below are applied at this VDD (model assumption: 5.5 V, the top of the range, is used for the power figure)"
+    },
+    "supply_current_active": {
+        "type": "float",
+        "value": 1000.0,
+        "unit": "uA",
+        "valid_range": [0.0, 2000.0],
+        "editable": false,
+        "source": "IDD max 1 mA, parameter D004 p.4 with condition SCL/SCK = 1 MHz; datasheet gives max only (not typical); applied while CS is low (transfer in progress), kept constant for other SCK values (model assumption)"
+    },
+    "standby_current": {
+        "type": "float",
+        "value": 1.0,
+        "unit": "uA",
+        "valid_range": [0.0, 3.0],
+        "editable": false,
+        "source": "IDDS max 1 uA, parameter D005 p.4, -40 C to +85 C (3 uA max at 4.5-5.5 V up to +125 C); datasheet gives max only; applied while CS is high"
+    },
+    "pullup_current": {
+        "type": "float",
+        "value": 75.0,
+        "unit": "uA",
+        "valid_range": [40.0, 115.0],
+        "editable": false,
+        "source": "D070 IPU typ 75 uA (min 40, max 115), p.4, VDD=5 V, GP pin at VSS; applied per input pin with GPPU=1 and IODIR=1 that is held low (model assumption: same value per pin at any VDD)"
+    },
+    "output_valid_time": {
+        "type": "float",
+        "value": 500.0,
+        "unit": "ns",
+        "valid_range": [0.0, 1000.0],
+        "editable": false,
+        "source": "TGPOV max (serial data to output valid, measured from the LSb of the data byte), Table 1-5 p.10 and Fig 1-7 p.9; datasheet gives max only, used as a fixed delay"
+    },
+    "interrupt_valid_time": {
+        "type": "float",
+        "value": 600.0,
+        "unit": "ns",
+        "valid_range": [0.0, 10000.0],
+        "editable": false,
+        "source": "TGPINT max (IOC event to INT active) and TINTD max (interrupt pin disable), both 600 ns max, Table 1-5 p.10; used as one fixed delay for assert and clear"
+    },
+
+    "latency": {
+        "type": "float",
+        "value": 500.0,
+        "unit": "ns",
+        "editable": false,
+        "source": "typical, assumed equal to TGPOV max 500 ns (Table 1-5 p.10; datasheet gives max only): from the LSb of a write data byte to a valid GPIO output; SPI transfer time is not included"
+    },
+    "area": {
+        "type": "float",
+        "value": 36.0,
+        "unit": "mm²",
+        "editable": false,
+        "source": "package footprint of the 28-pin QFN 6 mm x 6 mm body (ML package), p.1 Package Types; the same body is offered for MCP23017; not die area"
+    },
+    "power": {
+        "type": "float",
+        "value": 5.5,
+        "unit": "mW",
+        "editable": false,
+        "source": "typical, assumed equal to the working state: 5.5 V x IDD max 1 mA (D004 p.4, SCK = 1 MHz); datasheet gives max only, no typical"
+    },
+    "dimensions": {
+        "type": "float",
+        "unit": "mm",
+        "x": 6,
+        "y": 6
+    },
+    "ports": [
+        {"name": "spi",    "x": 0, "y": 2, "io_type": "tlm_target_socket"},
+        {"name": "io_in",  "x": 6, "y": 1, "io_type": "sc_in"},
+        {"name": "io_out", "x": 6, "y": 2, "io_type": "sc_out"},
+        {"name": "io_oe",  "x": 6, "y": 3, "io_type": "sc_out"},
+        {"name": "int_a",  "x": 2, "y": 0, "io_type": "sc_out"},
+        {"name": "int_b",  "x": 4, "y": 0, "io_type": "sc_out"},
+        {"name": "reset_n", "x": 0, "y": 4, "io_type": "sc_in"}
+    ]
+}

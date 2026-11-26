@@ -1,0 +1,2351 @@
+{
+  "schema": 1,
+  "name": "01_spi_matrix",
+  "i2c_clock": 400000,
+  "actions": [
+    {
+      "op": "reset",
+      "addr_pins": 0
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        240,
+        208
+      ],
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 2
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "status",
+      "expect": {
+        "spi_config": 0
+      }
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": {
+        "count": 2,
+        "seed": 150,
+        "stride": 37
+      },
+      "function": 1,
+      "spi_miso": {
+        "count": 2,
+        "seed": 105,
+        "stride": 53
+      },
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 3
+      },
+      "expect_spi": {
+        "mask": 1,
+        "length": 2
+      }
+    },
+    {
+      "op": "wait_irq",
+      "timeout_cycles": 10000000
+    },
+    {
+      "op": "i2c_read",
+      "address": 40,
+      "length": 2,
+      "expect": {
+        "addr_acked": true,
+        "data": [
+          105,
+          158
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "status",
+      "expect": {
+        "result_valid": true,
+        "result_length": 2,
+        "irq_asserted": false
+      }
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        240,
+        240
+      ],
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 2
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "status",
+      "expect": {
+        "spi_config": 32
+      }
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": {
+        "count": 2,
+        "seed": 150,
+        "stride": 37
+      },
+      "function": 2,
+      "spi_miso": {
+        "count": 2,
+        "seed": 105,
+        "stride": 53
+      },
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 3
+      },
+      "expect_spi": {
+        "mask": 2,
+        "length": 2
+      }
+    },
+    {
+      "op": "wait_irq",
+      "timeout_cycles": 10000000
+    },
+    {
+      "op": "i2c_read",
+      "address": 40,
+      "length": 2,
+      "expect": {
+        "addr_acked": true,
+        "data": [
+          105,
+          158
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "status",
+      "expect": {
+        "result_valid": true,
+        "result_length": 2,
+        "irq_asserted": false
+      }
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        240,
+        212
+      ],
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 2
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "status",
+      "expect": {
+        "spi_config": 4
+      }
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": {
+        "count": 2,
+        "seed": 150,
+        "stride": 37
+      },
+      "function": 3,
+      "spi_miso": {
+        "count": 2,
+        "seed": 105,
+        "stride": 53
+      },
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 3
+      },
+      "expect_spi": {
+        "mask": 3,
+        "length": 2
+      }
+    },
+    {
+      "op": "wait_irq",
+      "timeout_cycles": 10000000
+    },
+    {
+      "op": "i2c_read",
+      "address": 40,
+      "length": 2,
+      "expect": {
+        "addr_acked": true,
+        "data": [
+          105,
+          158
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "status",
+      "expect": {
+        "result_valid": true,
+        "result_length": 2,
+        "irq_asserted": false
+      }
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        240,
+        244
+      ],
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 2
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "status",
+      "expect": {
+        "spi_config": 36
+      }
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": {
+        "count": 2,
+        "seed": 150,
+        "stride": 37
+      },
+      "function": 4,
+      "spi_miso": {
+        "count": 2,
+        "seed": 105,
+        "stride": 53
+      },
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 3
+      },
+      "expect_spi": {
+        "mask": 4,
+        "length": 2
+      }
+    },
+    {
+      "op": "wait_irq",
+      "timeout_cycles": 10000000
+    },
+    {
+      "op": "i2c_read",
+      "address": 40,
+      "length": 2,
+      "expect": {
+        "addr_acked": true,
+        "data": [
+          105,
+          158
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "status",
+      "expect": {
+        "result_valid": true,
+        "result_length": 2,
+        "irq_asserted": false
+      }
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        240,
+        216
+      ],
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 2
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "status",
+      "expect": {
+        "spi_config": 8
+      }
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": {
+        "count": 2,
+        "seed": 150,
+        "stride": 37
+      },
+      "function": 5,
+      "spi_miso": {
+        "count": 2,
+        "seed": 105,
+        "stride": 53
+      },
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 3
+      },
+      "expect_spi": {
+        "mask": 5,
+        "length": 2
+      }
+    },
+    {
+      "op": "wait_irq",
+      "timeout_cycles": 10000000
+    },
+    {
+      "op": "i2c_read",
+      "address": 40,
+      "length": 2,
+      "expect": {
+        "addr_acked": true,
+        "data": [
+          105,
+          158
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "status",
+      "expect": {
+        "result_valid": true,
+        "result_length": 2,
+        "irq_asserted": false
+      }
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        240,
+        248
+      ],
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 2
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "status",
+      "expect": {
+        "spi_config": 40
+      }
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": {
+        "count": 2,
+        "seed": 150,
+        "stride": 37
+      },
+      "function": 6,
+      "spi_miso": {
+        "count": 2,
+        "seed": 105,
+        "stride": 53
+      },
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 3
+      },
+      "expect_spi": {
+        "mask": 6,
+        "length": 2
+      }
+    },
+    {
+      "op": "wait_irq",
+      "timeout_cycles": 10000000
+    },
+    {
+      "op": "i2c_read",
+      "address": 40,
+      "length": 2,
+      "expect": {
+        "addr_acked": true,
+        "data": [
+          105,
+          158
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "status",
+      "expect": {
+        "result_valid": true,
+        "result_length": 2,
+        "irq_asserted": false
+      }
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        240,
+        220
+      ],
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 2
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "status",
+      "expect": {
+        "spi_config": 12
+      }
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": {
+        "count": 2,
+        "seed": 150,
+        "stride": 37
+      },
+      "function": 7,
+      "spi_miso": {
+        "count": 2,
+        "seed": 105,
+        "stride": 53
+      },
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 3
+      },
+      "expect_spi": {
+        "mask": 7,
+        "length": 2
+      }
+    },
+    {
+      "op": "wait_irq",
+      "timeout_cycles": 10000000
+    },
+    {
+      "op": "i2c_read",
+      "address": 40,
+      "length": 2,
+      "expect": {
+        "addr_acked": true,
+        "data": [
+          105,
+          158
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "status",
+      "expect": {
+        "result_valid": true,
+        "result_length": 2,
+        "irq_asserted": false
+      }
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        240,
+        252
+      ],
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 2
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "status",
+      "expect": {
+        "spi_config": 44
+      }
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": {
+        "count": 2,
+        "seed": 150,
+        "stride": 37
+      },
+      "function": 1,
+      "spi_miso": {
+        "count": 2,
+        "seed": 105,
+        "stride": 53
+      },
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 3
+      },
+      "expect_spi": {
+        "mask": 1,
+        "length": 2
+      }
+    },
+    {
+      "op": "wait_irq",
+      "timeout_cycles": 10000000
+    },
+    {
+      "op": "i2c_read",
+      "address": 40,
+      "length": 2,
+      "expect": {
+        "addr_acked": true,
+        "data": [
+          105,
+          158
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "status",
+      "expect": {
+        "result_valid": true,
+        "result_length": 2,
+        "irq_asserted": false
+      }
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        240,
+        209
+      ],
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 2
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "status",
+      "expect": {
+        "spi_config": 1
+      }
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": {
+        "count": 2,
+        "seed": 150,
+        "stride": 37
+      },
+      "function": 2,
+      "spi_miso": {
+        "count": 2,
+        "seed": 105,
+        "stride": 53
+      },
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 3
+      },
+      "expect_spi": {
+        "mask": 2,
+        "length": 2
+      }
+    },
+    {
+      "op": "wait_irq",
+      "timeout_cycles": 10000000
+    },
+    {
+      "op": "i2c_read",
+      "address": 40,
+      "length": 2,
+      "expect": {
+        "addr_acked": true,
+        "data": [
+          105,
+          158
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "status",
+      "expect": {
+        "result_valid": true,
+        "result_length": 2,
+        "irq_asserted": false
+      }
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        240,
+        241
+      ],
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 2
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "status",
+      "expect": {
+        "spi_config": 33
+      }
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": {
+        "count": 2,
+        "seed": 150,
+        "stride": 37
+      },
+      "function": 3,
+      "spi_miso": {
+        "count": 2,
+        "seed": 105,
+        "stride": 53
+      },
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 3
+      },
+      "expect_spi": {
+        "mask": 3,
+        "length": 2
+      }
+    },
+    {
+      "op": "wait_irq",
+      "timeout_cycles": 10000000
+    },
+    {
+      "op": "i2c_read",
+      "address": 40,
+      "length": 2,
+      "expect": {
+        "addr_acked": true,
+        "data": [
+          105,
+          158
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "status",
+      "expect": {
+        "result_valid": true,
+        "result_length": 2,
+        "irq_asserted": false
+      }
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        240,
+        213
+      ],
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 2
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "status",
+      "expect": {
+        "spi_config": 5
+      }
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": {
+        "count": 2,
+        "seed": 150,
+        "stride": 37
+      },
+      "function": 4,
+      "spi_miso": {
+        "count": 2,
+        "seed": 105,
+        "stride": 53
+      },
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 3
+      },
+      "expect_spi": {
+        "mask": 4,
+        "length": 2
+      }
+    },
+    {
+      "op": "wait_irq",
+      "timeout_cycles": 10000000
+    },
+    {
+      "op": "i2c_read",
+      "address": 40,
+      "length": 2,
+      "expect": {
+        "addr_acked": true,
+        "data": [
+          105,
+          158
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "status",
+      "expect": {
+        "result_valid": true,
+        "result_length": 2,
+        "irq_asserted": false
+      }
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        240,
+        245
+      ],
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 2
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "status",
+      "expect": {
+        "spi_config": 37
+      }
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": {
+        "count": 2,
+        "seed": 150,
+        "stride": 37
+      },
+      "function": 5,
+      "spi_miso": {
+        "count": 2,
+        "seed": 105,
+        "stride": 53
+      },
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 3
+      },
+      "expect_spi": {
+        "mask": 5,
+        "length": 2
+      }
+    },
+    {
+      "op": "wait_irq",
+      "timeout_cycles": 10000000
+    },
+    {
+      "op": "i2c_read",
+      "address": 40,
+      "length": 2,
+      "expect": {
+        "addr_acked": true,
+        "data": [
+          105,
+          158
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "status",
+      "expect": {
+        "result_valid": true,
+        "result_length": 2,
+        "irq_asserted": false
+      }
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        240,
+        217
+      ],
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 2
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "status",
+      "expect": {
+        "spi_config": 9
+      }
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": {
+        "count": 2,
+        "seed": 150,
+        "stride": 37
+      },
+      "function": 6,
+      "spi_miso": {
+        "count": 2,
+        "seed": 105,
+        "stride": 53
+      },
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 3
+      },
+      "expect_spi": {
+        "mask": 6,
+        "length": 2
+      }
+    },
+    {
+      "op": "wait_irq",
+      "timeout_cycles": 10000000
+    },
+    {
+      "op": "i2c_read",
+      "address": 40,
+      "length": 2,
+      "expect": {
+        "addr_acked": true,
+        "data": [
+          105,
+          158
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "status",
+      "expect": {
+        "result_valid": true,
+        "result_length": 2,
+        "irq_asserted": false
+      }
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        240,
+        249
+      ],
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 2
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "status",
+      "expect": {
+        "spi_config": 41
+      }
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": {
+        "count": 2,
+        "seed": 150,
+        "stride": 37
+      },
+      "function": 7,
+      "spi_miso": {
+        "count": 2,
+        "seed": 105,
+        "stride": 53
+      },
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 3
+      },
+      "expect_spi": {
+        "mask": 7,
+        "length": 2
+      }
+    },
+    {
+      "op": "wait_irq",
+      "timeout_cycles": 10000000
+    },
+    {
+      "op": "i2c_read",
+      "address": 40,
+      "length": 2,
+      "expect": {
+        "addr_acked": true,
+        "data": [
+          105,
+          158
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "status",
+      "expect": {
+        "result_valid": true,
+        "result_length": 2,
+        "irq_asserted": false
+      }
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        240,
+        221
+      ],
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 2
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "status",
+      "expect": {
+        "spi_config": 13
+      }
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": {
+        "count": 2,
+        "seed": 150,
+        "stride": 37
+      },
+      "function": 1,
+      "spi_miso": {
+        "count": 2,
+        "seed": 105,
+        "stride": 53
+      },
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 3
+      },
+      "expect_spi": {
+        "mask": 1,
+        "length": 2
+      }
+    },
+    {
+      "op": "wait_irq",
+      "timeout_cycles": 10000000
+    },
+    {
+      "op": "i2c_read",
+      "address": 40,
+      "length": 2,
+      "expect": {
+        "addr_acked": true,
+        "data": [
+          105,
+          158
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "status",
+      "expect": {
+        "result_valid": true,
+        "result_length": 2,
+        "irq_asserted": false
+      }
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        240,
+        253
+      ],
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 2
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "status",
+      "expect": {
+        "spi_config": 45
+      }
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": {
+        "count": 2,
+        "seed": 150,
+        "stride": 37
+      },
+      "function": 2,
+      "spi_miso": {
+        "count": 2,
+        "seed": 105,
+        "stride": 53
+      },
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 3
+      },
+      "expect_spi": {
+        "mask": 2,
+        "length": 2
+      }
+    },
+    {
+      "op": "wait_irq",
+      "timeout_cycles": 10000000
+    },
+    {
+      "op": "i2c_read",
+      "address": 40,
+      "length": 2,
+      "expect": {
+        "addr_acked": true,
+        "data": [
+          105,
+          158
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "status",
+      "expect": {
+        "result_valid": true,
+        "result_length": 2,
+        "irq_asserted": false
+      }
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        240,
+        210
+      ],
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 2
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "status",
+      "expect": {
+        "spi_config": 2
+      }
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": {
+        "count": 2,
+        "seed": 150,
+        "stride": 37
+      },
+      "function": 3,
+      "spi_miso": {
+        "count": 2,
+        "seed": 105,
+        "stride": 53
+      },
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 3
+      },
+      "expect_spi": {
+        "mask": 3,
+        "length": 2
+      }
+    },
+    {
+      "op": "wait_irq",
+      "timeout_cycles": 10000000
+    },
+    {
+      "op": "i2c_read",
+      "address": 40,
+      "length": 2,
+      "expect": {
+        "addr_acked": true,
+        "data": [
+          105,
+          158
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "status",
+      "expect": {
+        "result_valid": true,
+        "result_length": 2,
+        "irq_asserted": false
+      }
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        240,
+        242
+      ],
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 2
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "status",
+      "expect": {
+        "spi_config": 34
+      }
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": {
+        "count": 2,
+        "seed": 150,
+        "stride": 37
+      },
+      "function": 4,
+      "spi_miso": {
+        "count": 2,
+        "seed": 105,
+        "stride": 53
+      },
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 3
+      },
+      "expect_spi": {
+        "mask": 4,
+        "length": 2
+      }
+    },
+    {
+      "op": "wait_irq",
+      "timeout_cycles": 10000000
+    },
+    {
+      "op": "i2c_read",
+      "address": 40,
+      "length": 2,
+      "expect": {
+        "addr_acked": true,
+        "data": [
+          105,
+          158
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "status",
+      "expect": {
+        "result_valid": true,
+        "result_length": 2,
+        "irq_asserted": false
+      }
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        240,
+        214
+      ],
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 2
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "status",
+      "expect": {
+        "spi_config": 6
+      }
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": {
+        "count": 2,
+        "seed": 150,
+        "stride": 37
+      },
+      "function": 5,
+      "spi_miso": {
+        "count": 2,
+        "seed": 105,
+        "stride": 53
+      },
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 3
+      },
+      "expect_spi": {
+        "mask": 5,
+        "length": 2
+      }
+    },
+    {
+      "op": "wait_irq",
+      "timeout_cycles": 10000000
+    },
+    {
+      "op": "i2c_read",
+      "address": 40,
+      "length": 2,
+      "expect": {
+        "addr_acked": true,
+        "data": [
+          105,
+          158
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "status",
+      "expect": {
+        "result_valid": true,
+        "result_length": 2,
+        "irq_asserted": false
+      }
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        240,
+        246
+      ],
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 2
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "status",
+      "expect": {
+        "spi_config": 38
+      }
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": {
+        "count": 2,
+        "seed": 150,
+        "stride": 37
+      },
+      "function": 6,
+      "spi_miso": {
+        "count": 2,
+        "seed": 105,
+        "stride": 53
+      },
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 3
+      },
+      "expect_spi": {
+        "mask": 6,
+        "length": 2
+      }
+    },
+    {
+      "op": "wait_irq",
+      "timeout_cycles": 10000000
+    },
+    {
+      "op": "i2c_read",
+      "address": 40,
+      "length": 2,
+      "expect": {
+        "addr_acked": true,
+        "data": [
+          105,
+          158
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "status",
+      "expect": {
+        "result_valid": true,
+        "result_length": 2,
+        "irq_asserted": false
+      }
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        240,
+        218
+      ],
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 2
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "status",
+      "expect": {
+        "spi_config": 10
+      }
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": {
+        "count": 2,
+        "seed": 150,
+        "stride": 37
+      },
+      "function": 7,
+      "spi_miso": {
+        "count": 2,
+        "seed": 105,
+        "stride": 53
+      },
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 3
+      },
+      "expect_spi": {
+        "mask": 7,
+        "length": 2
+      }
+    },
+    {
+      "op": "wait_irq",
+      "timeout_cycles": 10000000
+    },
+    {
+      "op": "i2c_read",
+      "address": 40,
+      "length": 2,
+      "expect": {
+        "addr_acked": true,
+        "data": [
+          105,
+          158
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "status",
+      "expect": {
+        "result_valid": true,
+        "result_length": 2,
+        "irq_asserted": false
+      }
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        240,
+        250
+      ],
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 2
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "status",
+      "expect": {
+        "spi_config": 42
+      }
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": {
+        "count": 2,
+        "seed": 150,
+        "stride": 37
+      },
+      "function": 1,
+      "spi_miso": {
+        "count": 2,
+        "seed": 105,
+        "stride": 53
+      },
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 3
+      },
+      "expect_spi": {
+        "mask": 1,
+        "length": 2
+      }
+    },
+    {
+      "op": "wait_irq",
+      "timeout_cycles": 10000000
+    },
+    {
+      "op": "i2c_read",
+      "address": 40,
+      "length": 2,
+      "expect": {
+        "addr_acked": true,
+        "data": [
+          105,
+          158
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "status",
+      "expect": {
+        "result_valid": true,
+        "result_length": 2,
+        "irq_asserted": false
+      }
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        240,
+        222
+      ],
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 2
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "status",
+      "expect": {
+        "spi_config": 14
+      }
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": {
+        "count": 2,
+        "seed": 150,
+        "stride": 37
+      },
+      "function": 2,
+      "spi_miso": {
+        "count": 2,
+        "seed": 105,
+        "stride": 53
+      },
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 3
+      },
+      "expect_spi": {
+        "mask": 2,
+        "length": 2
+      }
+    },
+    {
+      "op": "wait_irq",
+      "timeout_cycles": 10000000
+    },
+    {
+      "op": "i2c_read",
+      "address": 40,
+      "length": 2,
+      "expect": {
+        "addr_acked": true,
+        "data": [
+          105,
+          158
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "status",
+      "expect": {
+        "result_valid": true,
+        "result_length": 2,
+        "irq_asserted": false
+      }
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        240,
+        254
+      ],
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 2
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "status",
+      "expect": {
+        "spi_config": 46
+      }
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": {
+        "count": 2,
+        "seed": 150,
+        "stride": 37
+      },
+      "function": 3,
+      "spi_miso": {
+        "count": 2,
+        "seed": 105,
+        "stride": 53
+      },
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 3
+      },
+      "expect_spi": {
+        "mask": 3,
+        "length": 2
+      }
+    },
+    {
+      "op": "wait_irq",
+      "timeout_cycles": 10000000
+    },
+    {
+      "op": "i2c_read",
+      "address": 40,
+      "length": 2,
+      "expect": {
+        "addr_acked": true,
+        "data": [
+          105,
+          158
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "status",
+      "expect": {
+        "result_valid": true,
+        "result_length": 2,
+        "irq_asserted": false
+      }
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        240,
+        211
+      ],
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 2
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "status",
+      "expect": {
+        "spi_config": 3
+      }
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": {
+        "count": 2,
+        "seed": 150,
+        "stride": 37
+      },
+      "function": 4,
+      "spi_miso": {
+        "count": 2,
+        "seed": 105,
+        "stride": 53
+      },
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 3
+      },
+      "expect_spi": {
+        "mask": 4,
+        "length": 2
+      }
+    },
+    {
+      "op": "wait_irq",
+      "timeout_cycles": 10000000
+    },
+    {
+      "op": "i2c_read",
+      "address": 40,
+      "length": 2,
+      "expect": {
+        "addr_acked": true,
+        "data": [
+          105,
+          158
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "status",
+      "expect": {
+        "result_valid": true,
+        "result_length": 2,
+        "irq_asserted": false
+      }
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        240,
+        243
+      ],
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 2
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "status",
+      "expect": {
+        "spi_config": 35
+      }
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": {
+        "count": 2,
+        "seed": 150,
+        "stride": 37
+      },
+      "function": 5,
+      "spi_miso": {
+        "count": 2,
+        "seed": 105,
+        "stride": 53
+      },
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 3
+      },
+      "expect_spi": {
+        "mask": 5,
+        "length": 2
+      }
+    },
+    {
+      "op": "wait_irq",
+      "timeout_cycles": 10000000
+    },
+    {
+      "op": "i2c_read",
+      "address": 40,
+      "length": 2,
+      "expect": {
+        "addr_acked": true,
+        "data": [
+          105,
+          158
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "status",
+      "expect": {
+        "result_valid": true,
+        "result_length": 2,
+        "irq_asserted": false
+      }
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        240,
+        215
+      ],
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 2
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "status",
+      "expect": {
+        "spi_config": 7
+      }
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": {
+        "count": 2,
+        "seed": 150,
+        "stride": 37
+      },
+      "function": 6,
+      "spi_miso": {
+        "count": 2,
+        "seed": 105,
+        "stride": 53
+      },
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 3
+      },
+      "expect_spi": {
+        "mask": 6,
+        "length": 2
+      }
+    },
+    {
+      "op": "wait_irq",
+      "timeout_cycles": 10000000
+    },
+    {
+      "op": "i2c_read",
+      "address": 40,
+      "length": 2,
+      "expect": {
+        "addr_acked": true,
+        "data": [
+          105,
+          158
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "status",
+      "expect": {
+        "result_valid": true,
+        "result_length": 2,
+        "irq_asserted": false
+      }
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        240,
+        247
+      ],
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 2
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "status",
+      "expect": {
+        "spi_config": 39
+      }
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": {
+        "count": 2,
+        "seed": 150,
+        "stride": 37
+      },
+      "function": 7,
+      "spi_miso": {
+        "count": 2,
+        "seed": 105,
+        "stride": 53
+      },
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 3
+      },
+      "expect_spi": {
+        "mask": 7,
+        "length": 2
+      }
+    },
+    {
+      "op": "wait_irq",
+      "timeout_cycles": 10000000
+    },
+    {
+      "op": "i2c_read",
+      "address": 40,
+      "length": 2,
+      "expect": {
+        "addr_acked": true,
+        "data": [
+          105,
+          158
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "status",
+      "expect": {
+        "result_valid": true,
+        "result_length": 2,
+        "irq_asserted": false
+      }
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        240,
+        219
+      ],
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 2
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "status",
+      "expect": {
+        "spi_config": 11
+      }
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": {
+        "count": 2,
+        "seed": 150,
+        "stride": 37
+      },
+      "function": 1,
+      "spi_miso": {
+        "count": 2,
+        "seed": 105,
+        "stride": 53
+      },
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 3
+      },
+      "expect_spi": {
+        "mask": 1,
+        "length": 2
+      }
+    },
+    {
+      "op": "wait_irq",
+      "timeout_cycles": 10000000
+    },
+    {
+      "op": "i2c_read",
+      "address": 40,
+      "length": 2,
+      "expect": {
+        "addr_acked": true,
+        "data": [
+          105,
+          158
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "status",
+      "expect": {
+        "result_valid": true,
+        "result_length": 2,
+        "irq_asserted": false
+      }
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        240,
+        251
+      ],
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 2
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "status",
+      "expect": {
+        "spi_config": 43
+      }
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": {
+        "count": 2,
+        "seed": 150,
+        "stride": 37
+      },
+      "function": 2,
+      "spi_miso": {
+        "count": 2,
+        "seed": 105,
+        "stride": 53
+      },
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 3
+      },
+      "expect_spi": {
+        "mask": 2,
+        "length": 2
+      }
+    },
+    {
+      "op": "wait_irq",
+      "timeout_cycles": 10000000
+    },
+    {
+      "op": "i2c_read",
+      "address": 40,
+      "length": 2,
+      "expect": {
+        "addr_acked": true,
+        "data": [
+          105,
+          158
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "status",
+      "expect": {
+        "result_valid": true,
+        "result_length": 2,
+        "irq_asserted": false
+      }
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        240,
+        223
+      ],
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 2
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "status",
+      "expect": {
+        "spi_config": 15
+      }
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": {
+        "count": 2,
+        "seed": 150,
+        "stride": 37
+      },
+      "function": 3,
+      "spi_miso": {
+        "count": 2,
+        "seed": 105,
+        "stride": 53
+      },
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 3
+      },
+      "expect_spi": {
+        "mask": 3,
+        "length": 2
+      }
+    },
+    {
+      "op": "wait_irq",
+      "timeout_cycles": 10000000
+    },
+    {
+      "op": "i2c_read",
+      "address": 40,
+      "length": 2,
+      "expect": {
+        "addr_acked": true,
+        "data": [
+          105,
+          158
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "status",
+      "expect": {
+        "result_valid": true,
+        "result_length": 2,
+        "irq_asserted": false
+      }
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        240,
+        255
+      ],
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 2
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "status",
+      "expect": {
+        "spi_config": 47
+      }
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": {
+        "count": 2,
+        "seed": 150,
+        "stride": 37
+      },
+      "function": 4,
+      "spi_miso": {
+        "count": 2,
+        "seed": 105,
+        "stride": 53
+      },
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 3
+      },
+      "expect_spi": {
+        "mask": 4,
+        "length": 2
+      }
+    },
+    {
+      "op": "wait_irq",
+      "timeout_cycles": 10000000
+    },
+    {
+      "op": "i2c_read",
+      "address": 40,
+      "length": 2,
+      "expect": {
+        "addr_acked": true,
+        "data": [
+          105,
+          158
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "status",
+      "expect": {
+        "result_valid": true,
+        "result_length": 2,
+        "irq_asserted": false
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 600
+    }
+  ]
+}

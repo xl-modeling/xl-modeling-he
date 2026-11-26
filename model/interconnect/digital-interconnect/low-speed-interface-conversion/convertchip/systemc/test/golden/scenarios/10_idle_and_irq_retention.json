@@ -1,0 +1,116 @@
+{
+  "schema": 1,
+  "name": "10_idle_and_irq_retention",
+  "i2c_clock": 400000,
+  "actions": [
+    {
+      "op": "reset",
+      "addr_pins": 0
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        242
+      ]
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "status",
+      "expect": {
+        "idle_mode": true,
+        "result_valid": false
+      }
+    },
+    {
+      "op": "i2c_read",
+      "address": 40,
+      "length": 1,
+      "expect": {
+        "addr_acked": false,
+        "data": []
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "status",
+      "expect": {
+        "idle_mode": false
+      }
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": {
+        "count": 1,
+        "seed": 150,
+        "stride": 37
+      },
+      "function": 1,
+      "spi_miso": [
+        255
+      ],
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 2
+      },
+      "expect_spi": {
+        "mask": 1,
+        "length": 1
+      }
+    },
+    {
+      "op": "wait_irq",
+      "timeout_cycles": 10000000
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        254
+      ]
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "status",
+      "expect": {
+        "result_valid": true,
+        "result_length": 16,
+        "irq_asserted": true
+      }
+    },
+    {
+      "op": "i2c_read",
+      "address": 40,
+      "length": 1,
+      "expect": {
+        "data": [
+          73
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "status",
+      "expect": {
+        "irq_asserted": false
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 600
+    }
+  ]
+}
