@@ -1,0 +1,111 @@
+{
+    "name": {
+        "type": "string",
+        "value": "tdes_fc",
+        "editable": false
+    },
+    "version": {
+        "type": "float",
+        "value": 0.1,
+        "editable": false
+    },
+    "category": {
+        "type": "string",
+        "value": "对抗-加解密",
+        "editable": false
+    },
+    "algorithm": {
+        "type": "string",
+        "value": "3DES / TDEA EDE (NIST SP 800-67)",
+        "editable": false
+    },
+    "modes": {
+        "type": "string",
+        "value": "ECB, CBC; encrypt / decrypt; keying option 1, 2, 3",
+        "editable": false
+    },
+    "block_bits": {
+        "type": "int",
+        "value": 64,
+        "unit": "bit",
+        "editable": false
+    },
+    "key_bits": {
+        "type": "int",
+        "value": 168,
+        "unit": "bit",
+        "editable": false,
+        "source": "三个 56 位有效密钥（共 168 位），每字节的奇偶校验位被忽略；keying option 2/3 时实际独立密钥位数减少"
+    },
+    "rounds": {
+        "type": "int",
+        "value": 48,
+        "unit": "round",
+        "editable": false,
+        "source": "3 × 16 轮（三次 DES 核心串行）"
+    },
+    "max_message_bytes": {
+        "type": "int",
+        "value": 4096,
+        "unit": "byte",
+        "editable": true,
+        "valid_range": [
+            8,
+            65536
+        ]
+    },
+    "clock_frequency": {
+        "type": "float",
+        "value": 100.0,
+        "unit": "MHz",
+        "editable": true
+    },
+    "cycles_per_block": {
+        "type": "int",
+        "value": 51,
+        "unit": "cycle",
+        "editable": false,
+        "source": "三次 DES 串行，每次 16 轮加 1 拍：3 × 17 = 51 拍，约为 DES 的 3 倍"
+    },
+    "access_latency": {
+        "type": "float",
+        "value": 5.0,
+        "unit": "ns",
+        "editable": true
+    },
+    "latency": {
+        "type": "float",
+        "value": 510.0,
+        "unit": "ns",
+        "editable": false,
+        "source": "单个 64 位分组：cycles_per_block / clock_frequency = 51 / 100MHz"
+    },
+    "area": {
+        "type": "float",
+        "value": 0.6,
+        "unit": "mm²",
+        "editable": false,
+        "source": "虚拟芯粒给定值：单 DES 核心复用，增加 24 字节密钥寄存器与控制，取 0.6mm²"
+    },
+    "power": {
+        "type": "float",
+        "value": 3.5,
+        "unit": "mW",
+        "editable": false,
+        "source": "虚拟芯粒给定值：28nm、0.9V、100MHz 连续 EDE 计算时的估算值，约为 DES 的 1.75 倍"
+    },
+    "dimensions": {
+        "type": "float",
+        "unit": "mm",
+        "x": 5,
+        "y": 5
+    },
+    "ports": [
+        {
+            "name": "target_socket",
+            "x": 0,
+            "y": 2.5,
+            "io_type": "tlm_target_socket"
+        }
+    ]
+}

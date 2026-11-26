@@ -1,0 +1,8 @@
+# sha1_fc 参考向量（hashlib 生成，SHA-1 为 OpenSSL 实现）
+empty | "" | 0 | da39a3ee5e6b4b0d3255bfef95601890afd80709
+abc | "abc" | 3 | a9993e364706816aba3e25717850c26c9cd0d89d
+448bit | abcdbcdecdefdefgefghfghighijhijkijkljklmklmnlmnomnopnopq | 56 | 84983e441c3bd26ebaae4aa1f95129e5e54670f1
+896bit | abcdefghbcdefghicdefghijdefghijkefghijklfghijklmghijklmnhijklmnoijklmnopjklmnopqklmnopqrlmnopqrsmnopqrstnopqrstu | 112 | a49b2446a02c645bf419f995b67091253a04a259
+a x 1000 | 'a' x 1000 | 1000 | 291e9a6c66994949b57ba5e650361e98fc36b1ba
+pattern x 4000 | (131*i+7)&0xFF, i<4000 | 4000 | 42e82821140976cabe967dfcb386df6b1135a4e3
+pattern x 1000 | (131*i+7)&0xFF, i<1000 | 1000 | 425b5f2d2d344f4f6467cda9065cdc840619dc2d

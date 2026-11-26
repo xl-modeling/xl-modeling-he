@@ -1,0 +1,110 @@
+{
+    "name": {
+        "type": "string",
+        "value": "des_fc",
+        "editable": false
+    },
+    "version": {
+        "type": "float",
+        "value": 0.1,
+        "editable": false
+    },
+    "category": {
+        "type": "string",
+        "value": "对抗-加解密",
+        "editable": false
+    },
+    "algorithm": {
+        "type": "string",
+        "value": "DES (FIPS 46-3)",
+        "editable": false
+    },
+    "modes": {
+        "type": "string",
+        "value": "ECB, CBC; encrypt / decrypt",
+        "editable": false
+    },
+    "block_bits": {
+        "type": "int",
+        "value": 64,
+        "unit": "bit",
+        "editable": false
+    },
+    "key_bits": {
+        "type": "int",
+        "value": 64,
+        "unit": "bit",
+        "editable": false,
+        "source": "56 位有效密钥 + 8 位奇偶校验位，奇偶校验位被忽略"
+    },
+    "rounds": {
+        "type": "int",
+        "value": 16,
+        "unit": "round",
+        "editable": false
+    },
+    "max_message_bytes": {
+        "type": "int",
+        "value": 4096,
+        "unit": "byte",
+        "editable": true,
+        "valid_range": [
+            8,
+            65536
+        ]
+    },
+    "clock_frequency": {
+        "type": "float",
+        "value": 100.0,
+        "unit": "MHz",
+        "editable": true
+    },
+    "cycles_per_block": {
+        "type": "int",
+        "value": 17,
+        "unit": "cycle",
+        "editable": false,
+        "source": "迭代结构：16 轮各 1 拍 + 1 拍初始/末置换与输出，每分组 17 拍"
+    },
+    "access_latency": {
+        "type": "float",
+        "value": 5.0,
+        "unit": "ns",
+        "editable": true
+    },
+    "latency": {
+        "type": "float",
+        "value": 170.0,
+        "unit": "ns",
+        "editable": false,
+        "source": "单个 64 位分组：cycles_per_block / clock_frequency = 17 / 100MHz"
+    },
+    "area": {
+        "type": "float",
+        "value": 0.5,
+        "unit": "mm²",
+        "editable": false,
+        "source": "虚拟芯粒给定值：28nm 下 DES 迭代核心约 0.01mm²，另含 4KB 缓冲与 I/O，取 0.5mm²"
+    },
+    "power": {
+        "type": "float",
+        "value": 2.0,
+        "unit": "mW",
+        "editable": false,
+        "source": "虚拟芯粒给定值：28nm、0.9V、100MHz 连续计算时的估算值"
+    },
+    "dimensions": {
+        "type": "float",
+        "unit": "mm",
+        "x": 5,
+        "y": 5
+    },
+    "ports": [
+        {
+            "name": "target_socket",
+            "x": 0,
+            "y": 2.5,
+            "io_type": "tlm_target_socket"
+        }
+    ]
+}

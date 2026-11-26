@@ -1,0 +1,117 @@
+{
+    "name": {
+        "type": "string",
+        "value": "audio_eq_fc",
+        "editable": false
+    },
+    "version": {
+        "type": "float",
+        "value": 0.1,
+        "editable": false
+    },
+    "category": {
+        "type": "string",
+        "value": "处理-专用处理器",
+        "editable": false
+    },
+    "algorithm": {
+        "type": "string",
+        "value": "数字均衡器：每声道级联双二阶 EQ（DF-I）+ 主音量 + 硬限幅",
+        "editable": false
+    },
+    "channels": {
+        "type": "int",
+        "value": 2,
+        "unit": "ch",
+        "editable": false,
+        "source": "立体声，交织排列 L,R,L,R,..."
+    },
+    "sample_width": {
+        "type": "int",
+        "value": 16,
+        "unit": "bit",
+        "editable": false
+    },
+    "sample_rate": {
+        "type": "int",
+        "value": 48000,
+        "unit": "Hz",
+        "editable": true,
+        "source": "仅记录采样率，时序公式不依赖该值；测试向量按 48 kHz 生成"
+    },
+    "eq_sections": {
+        "type": "int",
+        "value": 5,
+        "unit": "段/声道",
+        "editable": true,
+        "valid_range": [
+            1,
+            16
+        ]
+    },
+    "max_frames": {
+        "type": "int",
+        "value": 1024,
+        "unit": "frame",
+        "editable": true,
+        "valid_range": [
+            1,
+            1024
+        ],
+        "source": "输入/输出帧缓冲区容量；1024 帧 × 2 声道 × 2 字节 = 4096 字节，等于数据窗口大小"
+    },
+    "clock_frequency": {
+        "type": "float",
+        "value": 100.0,
+        "unit": "MHz",
+        "editable": true
+    },
+    "cycles_per_frame": {
+        "type": "int",
+        "value": 10,
+        "unit": "cycle",
+        "editable": false,
+        "source": "每个立体声采样对：两声道并行，5 段 biquad 串行，每段 2 拍（乘加累加 + 饱和写回），共 10 拍；音量与限幅流水隐藏在相邻帧内"
+    },
+    "access_latency": {
+        "type": "float",
+        "value": 5.0,
+        "unit": "ns",
+        "editable": true
+    },
+    "latency": {
+        "type": "float",
+        "value": 100.0,
+        "unit": "ns",
+        "editable": false,
+        "source": "每帧（一个立体声采样对）：cycles_per_frame / clock_frequency = 10 / 100MHz；F 帧总耗时 = F × latency"
+    },
+    "area": {
+        "type": "float",
+        "value": 1.0,
+        "unit": "mm²",
+        "editable": false,
+        "source": "虚拟芯粒给定值：28nm 下 2 声道 × 5 段 biquad 数据通路约 0.3mm²，加 2 个 4KB 帧缓冲 SRAM 约 0.5mm²，合计约 0.8mm²，取 1.0mm²（与焊盘/版图余量对齐）"
+    },
+    "power": {
+        "type": "float",
+        "value": 4.5,
+        "unit": "mW",
+        "editable": false,
+        "source": "虚拟芯粒给定值：28nm、0.9V、100MHz 连续处理 48kHz 立体声时的估算值（约 2 个 MAC 阵列 + SRAM 读写）"
+    },
+    "dimensions": {
+        "type": "float",
+        "unit": "mm",
+        "x": 5,
+        "y": 5
+    },
+    "ports": [
+        {
+            "name": "target_socket",
+            "x": 0,
+            "y": 2.5,
+            "io_type": "tlm_target_socket"
+        }
+    ]
+}

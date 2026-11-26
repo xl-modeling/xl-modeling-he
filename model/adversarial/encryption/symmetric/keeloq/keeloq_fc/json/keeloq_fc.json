@@ -1,0 +1,111 @@
+{
+    "name": {
+        "type": "string",
+        "value": "keeloq_fc",
+        "editable": false
+    },
+    "version": {
+        "type": "float",
+        "value": 0.1,
+        "editable": false
+    },
+    "category": {
+        "type": "string",
+        "value": "对抗-加解密",
+        "editable": false
+    },
+    "algorithm": {
+        "type": "string",
+        "value": "KeeLoq NLF 分组密码（528 轮，NLF = 0x3A5C742E）",
+        "editable": false
+    },
+    "modes": {
+        "type": "string",
+        "value": "分组加解密（逐分组独立，ECB 式）；encrypt / decrypt",
+        "editable": false
+    },
+    "block_bits": {
+        "type": "int",
+        "value": 32,
+        "unit": "bit",
+        "editable": false
+    },
+    "key_bits": {
+        "type": "int",
+        "value": 64,
+        "unit": "bit",
+        "editable": false,
+        "source": "64 位密钥，全部位参与轮密钥"
+    },
+    "rounds": {
+        "type": "int",
+        "value": 528,
+        "unit": "round",
+        "editable": false,
+        "source": "528 轮非线性反馈移位寄存器"
+    },
+    "max_message_bytes": {
+        "type": "int",
+        "value": 4096,
+        "unit": "byte",
+        "editable": true,
+        "valid_range": [
+            4,
+            65536
+        ]
+    },
+    "clock_frequency": {
+        "type": "float",
+        "value": 100.0,
+        "unit": "MHz",
+        "editable": true
+    },
+    "cycles_per_block": {
+        "type": "int",
+        "value": 529,
+        "unit": "cycle",
+        "editable": false,
+        "source": "逐轮 1 拍：528 轮 + 1 拍装载，每分组 529 拍"
+    },
+    "access_latency": {
+        "type": "float",
+        "value": 5.0,
+        "unit": "ns",
+        "editable": true
+    },
+    "latency": {
+        "type": "float",
+        "value": 5290.0,
+        "unit": "ns",
+        "editable": false,
+        "source": "单个 32 位分组：cycles_per_block / clock_frequency = 529 / 100MHz"
+    },
+    "area": {
+        "type": "float",
+        "value": 0.3,
+        "unit": "mm²",
+        "editable": false,
+        "source": "虚拟芯粒给定值：1 位串行数据通路与 64 位密钥寄存器，面积极小，取 0.3mm²（含焊盘与缓冲区）"
+    },
+    "power": {
+        "type": "float",
+        "value": 0.5,
+        "unit": "mW",
+        "editable": false,
+        "source": "虚拟芯粒给定值：28nm、0.9V、100MHz 下串行移位与 64 位密钥寄存器翻转的估算值"
+    },
+    "dimensions": {
+        "type": "float",
+        "unit": "mm",
+        "x": 5,
+        "y": 5
+    },
+    "ports": [
+        {
+            "name": "target_socket",
+            "x": 0,
+            "y": 2.5,
+            "io_type": "tlm_target_socket"
+        }
+    ]
+}

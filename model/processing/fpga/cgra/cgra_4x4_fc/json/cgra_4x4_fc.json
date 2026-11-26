@@ -1,0 +1,115 @@
+{
+    "name": {
+        "type": "string",
+        "value": "cgra_4x4_fc",
+        "editable": false
+    },
+    "version": {
+        "type": "float",
+        "value": 0.1,
+        "editable": false
+    },
+    "category": {
+        "type": "string",
+        "value": "处理-可重构计算器FPGA",
+        "editable": false
+    },
+    "algorithm": {
+        "type": "string",
+        "value": "4x4 粗粒度可重构阵列，PE 由 32 位配置字决定，同步逐拍执行，32 位整数补码回绕",
+        "editable": false
+    },
+    "pe_rows": {
+        "type": "int",
+        "value": 4,
+        "editable": false
+    },
+    "pe_cols": {
+        "type": "int",
+        "value": 4,
+        "editable": false
+    },
+    "config_words": {
+        "type": "int",
+        "value": 16,
+        "unit": "word",
+        "editable": false,
+        "source": "每个 PE 一个 32 位配置字（操作码 + 两个操作数来源）"
+    },
+    "max_run_cycles": {
+        "type": "int",
+        "value": 64,
+        "unit": "cycle",
+        "editable": true,
+        "valid_range": [1, 1024],
+        "source": "一次运行的最大拍数，决定输入/输出缓冲区容量"
+    },
+    "input_buffer_bytes": {
+        "type": "int",
+        "value": 2048,
+        "unit": "byte",
+        "editable": false,
+        "source": "每拍 8 个 32 位输入（4 行西侧 + 4 列北侧），64 拍需 8 × 4 × 64 = 2048 字节"
+    },
+    "output_buffer_bytes": {
+        "type": "int",
+        "value": 1024,
+        "unit": "byte",
+        "editable": false,
+        "source": "每拍 4 个 32 位输出（东侧 4 行），64 拍需 4 × 4 × 64 = 1024 字节"
+    },
+    "clock_frequency": {
+        "type": "float",
+        "value": 500.0,
+        "unit": "MHz",
+        "editable": true
+    },
+    "config_overhead_cycles": {
+        "type": "int",
+        "value": 4,
+        "unit": "cycle",
+        "editable": false,
+        "source": "每次启动的配置开销：16 个 PE 配置字经 4 个写端口加载，需 4 拍"
+    },
+    "access_latency": {
+        "type": "float",
+        "value": 5.0,
+        "unit": "ns",
+        "editable": true
+    },
+    "latency": {
+        "type": "float",
+        "value": 2.0,
+        "unit": "ns",
+        "editable": false,
+        "source": "每拍（一个阵列时钟周期）：1 / 500MHz = 2 ns；运行 N 拍总耗时 (N + 4) × 2 ns"
+    },
+    "area": {
+        "type": "float",
+        "value": 1.5,
+        "unit": "mm²",
+        "editable": false,
+        "source": "虚拟芯粒估算值：16 个 32 位 ALU+MAC 约 0.6 mm²，配置存储与 2 KB 输入、1 KB 输出缓冲约 0.5 mm²，互连与控制约 0.4 mm²"
+    },
+    "power": {
+        "type": "float",
+        "value": 60.0,
+        "unit": "mW",
+        "editable": false,
+        "source": "虚拟芯粒估算值：28nm、0.9V、500MHz 满阵列活动时的估算值"
+    },
+    "dimensions": {
+        "type": "float",
+        "unit": "mm",
+        "x": 5,
+        "y": 5
+    },
+    "ports": [
+        {
+            "name": "target_socket",
+            "x": 0,
+            "y": 2.5,
+            "io_type": "tlm_target_socket"
+        }
+    ]
+}

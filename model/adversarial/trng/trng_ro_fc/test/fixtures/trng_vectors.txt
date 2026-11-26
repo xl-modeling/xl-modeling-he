@@ -1,0 +1,6 @@
+# trng_ro_fc 参考值
+rct_cutoff(H=0.8, alpha=2^-20) = 26
+apt_cutoff(W=1024, H=0.8, alpha=2^-20) = 664
+apt_cutoff(W=1024, H=1.0, alpha=2^-20) = 589  (对照：按公式计算的 H=1 结果，SP 800-90B 原表取值请人工核对)
+sha256(pattern 128 B) = 485a94e53eba9717a5d8b7b4489cad92a752f1c5722e7dfd29dd164b7c438d11
+sha256("abc") = ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad

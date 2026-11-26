@@ -1,0 +1,86 @@
+{
+    "name": {
+        "type": "string",
+        "value": "e203_p32_fc",
+        "editable": false
+    },
+    "version": {
+        "type": "float",
+        "value": 0.1,
+        "editable": false
+    },
+    "category": {
+        "type": "string",
+        "value": "处理-通用计算器CPU",
+        "editable": false
+    },
+    "isa": {
+        "type": "string",
+        "value": "RV32IMAC",
+        "editable": false
+    },
+    "memory_base": {
+        "type": "int",
+        "value": 2147483648,
+        "unit": "byte address",
+        "editable": false,
+        "source": "复位向量 0x80000000，数据手册第 2 页"
+    },
+    "memory_bytes": {
+        "type": "int",
+        "value": 65536,
+        "unit": "byte",
+        "editable": false,
+        "source": "测试环境外部存储夹具容量，不是芯粒内置 SRAM"
+    },
+    "instruction_step_ns": {
+        "type": "int",
+        "value": 1,
+        "unit": "ns",
+        "editable": true,
+        "valid_range": [1, 1000],
+        "source": "SystemC 调度步长，不是硬件周期，见 doc/CONTRACT.md"
+    },
+    "instruction_budget": {
+        "type": "int",
+        "value": 200000,
+        "unit": "instruction",
+        "editable": true,
+        "valid_range": [1, 1000000]
+    },
+    "latency": {
+        "type": "float",
+        "value": 25.0,
+        "unit": "ns",
+        "editable": false,
+        "source": "每条指令的时延取一个系统时钟周期：25 ns / 40 MHz（数据手册第 3、4 页，系统时钟约束）。数据手册未给出 CPI，多周期指令实际更长，此值为近似"
+    },
+    "area": {
+        "type": "float",
+        "value": 3.17,
+        "unit": "mm²",
+        "editable": false,
+        "source": "数据手册第 5 页：含 IO 倒装顶层芯片设计边长 1780 µm，取正方形外接面积 1.78 mm × 1.78 mm = 3.17 mm²"
+    },
+    "power": {
+        "type": "float",
+        "value": 4.0,
+        "unit": "mW",
+        "editable": false,
+        "source": "虚拟估算：数据手册第 4 页写明功耗未表征、不填写推测数值；按 28 nm、0.9 V、40 MHz 约 0.1 mW/MHz 的小核经验量级取 4.0 mW，未经功耗分析验证"
+    },
+    "dimensions": {
+        "type": "float",
+        "unit": "mm",
+        "x": 5,
+        "y": 5
+    },
+    "ports": [
+        {
+            "name": "target_socket",
+            "x": 0,
+            "y": 2.5,
+            "io_type": "tlm_target_socket"
+        }
+    ]
+}

@@ -1,0 +1,117 @@
+{
+    "name": {
+        "type": "string",
+        "value": "ecc_p256_fc",
+        "editable": false
+    },
+    "version": {
+        "type": "float",
+        "value": 0.1,
+        "editable": false
+    },
+    "category": {
+        "type": "string",
+        "value": "对抗-加解密",
+        "editable": false
+    },
+    "algorithm": {
+        "type": "string",
+        "value": "ECC NIST P-256 (secp256r1)，FIPS 186-5 / SEC 2",
+        "editable": false
+    },
+    "operand_bits": {
+        "type": "int",
+        "value": 256,
+        "unit": "bit",
+        "editable": false
+    },
+    "limb_bits": {
+        "type": "int",
+        "value": 32,
+        "unit": "bit",
+        "editable": false,
+        "source": "大整数内部采用 32 位 limb（8 个 limb 表示 256 位）"
+    },
+    "clock_frequency": {
+        "type": "float",
+        "value": 200.0,
+        "unit": "MHz",
+        "editable": true
+    },
+    "cycles_point_check": {
+        "type": "int",
+        "value": 300,
+        "unit": "cycle",
+        "editable": true,
+        "source": "点在曲线上校验：约 4 次模 p 乘法加少量加减，估算值"
+    },
+    "cycles_pubkey": {
+        "type": "int",
+        "value": 60000,
+        "unit": "cycle",
+        "editable": true,
+        "source": "一次标量乘 d·G（约 256 次倍点与 128 次点加，含仿射化）。参照公开 P-256 协处理器标量乘约 3e4~1e5 拍的量级估算，取 6e4 拍"
+    },
+    "cycles_ecdh": {
+        "type": "int",
+        "value": 60300,
+        "unit": "cycle",
+        "editable": true,
+        "source": "对端公钥校验 cycles_point_check + 标量乘 d·Q_peer（cycles_pubkey）"
+    },
+    "cycles_sign": {
+        "type": "int",
+        "value": 72000,
+        "unit": "cycle",
+        "editable": true,
+        "source": "标量乘 k·G（cycles_pubkey）+ 模 n 求逆 k^-1（费马小定理，约 12000 拍）+ 少量模乘"
+    },
+    "cycles_verify": {
+        "type": "int",
+        "value": 132000,
+        "unit": "cycle",
+        "editable": true,
+        "source": "两次标量乘 u1·G 与 u2·Q（2 × cycles_pubkey）+ 模 n 求逆 s^-1（约 12000 拍）+ 一次点加"
+    },
+    "access_latency": {
+        "type": "float",
+        "value": 5.0,
+        "unit": "ns",
+        "editable": true
+    },
+    "latency": {
+        "type": "float",
+        "value": 300000.0,
+        "unit": "ns",
+        "editable": false,
+        "source": "单次标量乘（PUBKEY 操作）耗时：cycles_pubkey / clock_frequency = 60000 / 200MHz"
+    },
+    "area": {
+        "type": "float",
+        "value": 0.5,
+        "unit": "mm²",
+        "editable": false,
+        "source": "虚拟芯粒估算：28nm 下 32 位数据通路的 P-256 协处理器（含约 2 KB 操作数窗口）公开报道量级约 0.1~0.5 mm²，取 0.5 mm²"
+    },
+    "power": {
+        "type": "float",
+        "value": 12.0,
+        "unit": "mW",
+        "editable": false,
+        "source": "虚拟芯粒估算：28nm、0.9V、200MHz 连续标量乘时的平均功耗，量级约 5~20 mW，取 12 mW（单次标量乘能量约 3.6 µJ）"
+    },
+    "dimensions": {
+        "type": "float",
+        "unit": "mm",
+        "x": 5,
+        "y": 5
+    },
+    "ports": [
+        {
+            "name": "target_socket",
+            "x": 0,
+            "y": 2.5,
+            "io_type": "tlm_target_socket"
+        }
+    ]
+}

@@ -1,0 +1,114 @@
+{
+    "name": {
+        "type": "string",
+        "value": "gemmini_spi16_fc",
+        "editable": false
+    },
+    "version": {
+        "type": "float",
+        "value": 0.1,
+        "editable": false
+    },
+    "category": {
+        "type": "string",
+        "value": "处理-AI专用处理器",
+        "editable": false
+    },
+    "array_rows": {
+        "type": "int",
+        "value": 16,
+        "unit": "PE",
+        "editable": false,
+        "source": "数据手册第 1 页：16×16 INT8 矩阵阵列"
+    },
+    "array_columns": {
+        "type": "int",
+        "value": 16,
+        "unit": "PE",
+        "editable": false,
+        "source": "数据手册第 1 页：16×16 INT8 矩阵阵列"
+    },
+    "input_bits": {
+        "type": "int",
+        "value": 8,
+        "unit": "bit",
+        "editable": false,
+        "source": "数据手册第 1 页：INT8 输入与权重"
+    },
+    "accumulator_bits": {
+        "type": "int",
+        "value": 32,
+        "unit": "bit",
+        "editable": false,
+        "source": "数据手册第 1 页：INT32 累加与写回"
+    },
+    "scratch_bytes": {
+        "type": "int",
+        "value": 4096,
+        "unit": "byte",
+        "editable": false,
+        "source": "数据手册第 1 页：4 KiB 暂存区（256 行 × 16 字节）"
+    },
+    "accumulator_bytes": {
+        "type": "int",
+        "value": 4096,
+        "unit": "byte",
+        "editable": false,
+        "source": "数据手册第 1 页：4 KiB INT32 累加区（64 行 × 16 个 INT32）"
+    },
+    "worker_step_ns": {
+        "type": "int",
+        "value": 25,
+        "unit": "ns",
+        "editable": false,
+        "source": "数据手册第 4 页：系统时钟 25 ns / 40 MHz；模型内部 25 ns 调度步长"
+    },
+    "access_latency": {
+        "type": "float",
+        "value": 25.0,
+        "unit": "ns",
+        "editable": true,
+        "source": "估算值：每次寄存器事务按一个 40 MHz 系统时钟周期计入总线访问延迟；SPI 位级时序不在功能模型范围内"
+    },
+    "latency": {
+        "type": "float",
+        "value": 25.0,
+        "unit": "ns",
+        "editable": false,
+        "source": "数据手册第 4 页：系统时钟 25 ns / 40 MHz，即单个调度步 25 ns。命令总时延依赖矩阵规模与外存延迟，手册第 4 页称未表征，此处仅给出单步值"
+    },
+    "power": {
+        "type": "float",
+        "value": 35.0,
+        "unit": "mW",
+        "editable": false,
+        "source": "估算值（非手册数据）：数据手册第 4 页称电流、功耗未表征，不采用推测数值。依据 28 nm、0.9 V、40 MHz 下 256 个 INT8 乘加单元、4 KiB 暂存区与 4 KiB 累加区的典型量级"
+    },
+    "area": {
+        "type": "float",
+        "value": 2.4649,
+        "unit": "mm²",
+        "editable": false,
+        "source": "数据手册第 5 页：含 IO 倒装顶层芯片设计边长 1570 µm，方形面积 1.57 mm × 1.57 mm"
+    },
+    "dimensions": {
+        "type": "float",
+        "unit": "mm",
+        "x": 5,
+        "y": 5
+    },
+    "ports": [
+        {
+            "name": "target_socket",
+            "x": 0,
+            "y": 2.5,
+            "io_type": "tlm_target_socket"
+        },
+        {
+            "name": "memory_socket",
+            "x": 5,
+            "y": 2.5,
+            "io_type": "tlm_initiator_socket"
+        }
+    ]
+}

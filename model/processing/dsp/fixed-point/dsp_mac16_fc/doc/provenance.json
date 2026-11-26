@@ -1,0 +1,19 @@
+{
+  "model": "dsp",
+  "product": "DSP-MAC16-FC",
+  "original_project": "<original-project>/04_DSP",
+  "upstream_project": "verilog-dsp",
+  "upstream_commit": "67c3ed7be5dc88c375780257caa0fffdd27a63dd",
+  "upstream_notices": [
+    "licenses/verilog-dsp/COPYING"
+  ],
+  "reference_generator": "<original-project>/scripts/build_stream_tests.py",
+  "copied_files": [
+    "licenses/verilog-dsp/COPYING",
+    "models/systemc/CONTRACT.md",
+    "models/systemc/main.cpp",
+    "models/systemc/model.hpp",
+    "tests/vector_metadata.json",
+    "tests/vectors.txt"
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "seed": 20261019,
+  "cycles": 18000,
+  "accepted": 2430,
+  "completed": 2427,
+  "reset_edges": 7,
+  "scope": "逐周期ready/valid及所有有效输出数据；复位中止的在途事务不计作完成"
+}

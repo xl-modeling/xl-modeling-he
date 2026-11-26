@@ -1,0 +1,158 @@
+{
+    "name": {
+        "type": "string",
+        "value": "npu_conv8_fc",
+        "editable": false
+    },
+    "version": {
+        "type": "float",
+        "value": 0.1,
+        "editable": false
+    },
+    "category": {
+        "type": "string",
+        "value": "处理-AI专用处理器",
+        "editable": false
+    },
+    "algorithm": {
+        "type": "string",
+        "value": "INT8 单层卷积 + 重量化（HWC 布局，可选 ReLU 与 2x2 最大池化）",
+        "editable": false
+    },
+    "max_h": {
+        "type": "int",
+        "value": 32,
+        "unit": "pixel",
+        "editable": false,
+        "source": "IFM 缓冲区 16 KB 按 H×W×Cin 容量限定：32×32×16 = 16384 字节"
+    },
+    "max_w": {
+        "type": "int",
+        "value": 32,
+        "unit": "pixel",
+        "editable": false,
+        "source": "同 max_h"
+    },
+    "max_cin": {
+        "type": "int",
+        "value": 16,
+        "unit": "channel",
+        "editable": false,
+        "source": "PE 阵列输入通道维度为 16"
+    },
+    "max_cout": {
+        "type": "int",
+        "value": 16,
+        "unit": "channel",
+        "editable": false,
+        "source": "PE 阵列输出通道维度为 16，WGT 缓冲区 4 KB 容纳 16×3×3×16 = 2304 字节"
+    },
+    "max_kernel": {
+        "type": "int",
+        "value": 3,
+        "unit": "pixel",
+        "editable": false,
+        "source": "支持 K = 1 或 3（奇数，且不超过 max_kernel）"
+    },
+    "max_stride": {
+        "type": "int",
+        "value": 2,
+        "editable": false,
+        "source": "支持 stride = 1 或 2"
+    },
+    "max_pad": {
+        "type": "int",
+        "value": 1,
+        "editable": false,
+        "source": "支持 padding = 0 或 1（补零值为输入 zero-point，即真实值 0）"
+    },
+    "ifm_buffer_bytes": {
+        "type": "int",
+        "value": 16384,
+        "unit": "byte",
+        "editable": false,
+        "source": "32×32×16 INT8，HWC 布局"
+    },
+    "wgt_buffer_bytes": {
+        "type": "int",
+        "value": 4096,
+        "unit": "byte",
+        "editable": false,
+        "source": "16 输出通道 × 3×3 × 16 输入通道 = 2304 字节，取 4 KB"
+    },
+    "bias_buffer_bytes": {
+        "type": "int",
+        "value": 256,
+        "unit": "byte",
+        "editable": false,
+        "source": "16 个 int32 偏置，取 256 字节"
+    },
+    "ofm_buffer_bytes": {
+        "type": "int",
+        "value": 16384,
+        "unit": "byte",
+        "editable": false,
+        "source": "最大输出 32×32×16 INT8"
+    },
+    "clock_frequency": {
+        "type": "float",
+        "value": 400.0,
+        "unit": "MHz",
+        "editable": true
+    },
+    "pe_macs_per_cycle": {
+        "type": "int",
+        "value": 256,
+        "unit": "MAC/cycle",
+        "editable": false,
+        "source": "16×16 个 INT8 MAC 单元，每拍完成 256 次乘加"
+    },
+    "fixed_overhead_cycles": {
+        "type": "int",
+        "value": 64,
+        "unit": "cycle",
+        "editable": false,
+        "source": "估算：层描述加载、数据流流水线填充与排空、重量化及池化收尾，合计 64 拍"
+    },
+    "access_latency": {
+        "type": "float",
+        "value": 5.0,
+        "unit": "ns",
+        "editable": true
+    },
+    "latency": {
+        "type": "float",
+        "value": 23200.0,
+        "unit": "ns",
+        "editable": false,
+        "source": "每次运算（典型层 H=W=32, Cin=16, Cout=16, K=3, stride=1, pad=1）：MAC 2359296 / 256 + 64 = 9280 拍，9280 / 400MHz = 23.2 us"
+    },
+    "area": {
+        "type": "float",
+        "value": 2.5,
+        "unit": "mm²",
+        "editable": false,
+        "source": "虚拟芯粒估算值：28nm 下 256 个 INT8 MAC 约 0.8 mm²，36 KB 片上 SRAM 约 1.2 mm²，控制与接口约 0.5 mm²"
+    },
+    "power": {
+        "type": "float",
+        "value": 45.0,
+        "unit": "mW",
+        "editable": false,
+        "source": "虚拟芯粒估算值：28nm、0.9V、400MHz 满负荷，MAC 阵列约 25 mW，SRAM 访问与时钟树约 20 mW"
+    },
+    "dimensions": {
+        "type": "float",
+        "unit": "mm",
+        "x": 5,
+        "y": 5
+    },
+    "ports": [
+        {
+            "name": "target_socket",
+            "x": 0,
+            "y": 2.5,
+            "io_type": "tlm_target_socket"
+        }
+    ]
+}

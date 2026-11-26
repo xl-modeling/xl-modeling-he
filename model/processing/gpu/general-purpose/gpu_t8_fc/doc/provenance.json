@@ -1,0 +1,16 @@
+{
+  "model": "gpu",
+  "product": "GPU-T8-FC",
+  "original_project": "processing_chiplets_20261015/02_GPU (archived delivery, path omitted)",
+  "upstream_project": "tiny-gpu",
+  "upstream_commit": "02b6c2ce223f606051a6d3a35ca942fbb1dffde2",
+  "upstream_notices": [],
+  "reference_generator": "processing_chiplets_20261015/scripts/build_gpu_tests.py (path omitted)",
+  "copied_files": [
+    "models/systemc/CONTRACT.md",
+    "models/systemc/gpu_model.hpp",
+    "models/systemc/main.cpp",
+    "tests/cases.json",
+    "tests/kernels.txt"
+  ]
+}

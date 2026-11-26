@@ -1,0 +1,213 @@
+{
+  "description": "aes_spi256 测试台的 20 项 NIST 标准向量（AES-128 与 AES-256 各 10 项，加密与解密各半）。expected 为标准文件公布的结果，原样抄录；gen_fixtures.py 用 OpenSSL 复核抄录无误。",
+  "sources": {
+    "FIPS197-C.1": "NIST FIPS 197 附录C.1 AES-128（Nk=4, Nr=10）示例",
+    "FIPS197-C.3": "NIST FIPS 197 附录C.3 AES-256（Nk=8, Nr=14）示例",
+    "SP800-38A-F.1.1": "NIST SP 800-38A 附录F.1.1 ECB-AES128.Encrypt",
+    "SP800-38A-F.1.2": "NIST SP 800-38A 附录F.1.2 ECB-AES128.Decrypt",
+    "SP800-38A-F.1.5": "NIST SP 800-38A 附录F.1.5 ECB-AES256.Encrypt",
+    "SP800-38A-F.1.6": "NIST SP 800-38A 附录F.1.6 ECB-AES256.Decrypt"
+  },
+  "vectors": [
+    {
+      "id": "STD-01",
+      "source": "FIPS197-C.1",
+      "bits": 128,
+      "enc": 1,
+      "key": "000102030405060708090a0b0c0d0e0f",
+      "input": "00112233445566778899aabbccddeeff",
+      "expected": "69c4e0d86a7b0430d8cdb78070b4c55a",
+      "datasheet_6_2": "AES-128，加密"
+    },
+    {
+      "id": "STD-02",
+      "source": "FIPS197-C.1",
+      "bits": 128,
+      "enc": 0,
+      "key": "000102030405060708090a0b0c0d0e0f",
+      "input": "69c4e0d86a7b0430d8cdb78070b4c55a",
+      "expected": "00112233445566778899aabbccddeeff",
+      "datasheet_6_2": "AES-128，解密"
+    },
+    {
+      "id": "STD-03",
+      "source": "FIPS197-C.3",
+      "bits": 256,
+      "enc": 1,
+      "key": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "input": "00112233445566778899aabbccddeeff",
+      "expected": "8ea2b7ca516745bfeafc49904b496089",
+      "datasheet_6_2": "AES-256，加密"
+    },
+    {
+      "id": "STD-04",
+      "source": "FIPS197-C.3",
+      "bits": 256,
+      "enc": 0,
+      "key": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "input": "8ea2b7ca516745bfeafc49904b496089",
+      "expected": "00112233445566778899aabbccddeeff",
+      "datasheet_6_2": "AES-256，解密"
+    },
+    {
+      "id": "STD-05",
+      "source": "SP800-38A-F.1.1",
+      "block": 1,
+      "bits": 128,
+      "enc": 1,
+      "key": "2b7e151628aed2a6abf7158809cf4f3c",
+      "input": "6bc1bee22e409f96e93d7e117393172a",
+      "expected": "3ad77bb40d7a3660a89ecaf32466ef97"
+    },
+    {
+      "id": "STD-06",
+      "source": "SP800-38A-F.1.1",
+      "block": 2,
+      "bits": 128,
+      "enc": 1,
+      "key": "2b7e151628aed2a6abf7158809cf4f3c",
+      "input": "ae2d8a571e03ac9c9eb76fac45af8e51",
+      "expected": "f5d3d58503b9699de785895a96fdbaaf"
+    },
+    {
+      "id": "STD-07",
+      "source": "SP800-38A-F.1.1",
+      "block": 3,
+      "bits": 128,
+      "enc": 1,
+      "key": "2b7e151628aed2a6abf7158809cf4f3c",
+      "input": "30c81c46a35ce411e5fbc1191a0a52ef",
+      "expected": "43b1cd7f598ece23881b00e3ed030688"
+    },
+    {
+      "id": "STD-08",
+      "source": "SP800-38A-F.1.1",
+      "block": 4,
+      "bits": 128,
+      "enc": 1,
+      "key": "2b7e151628aed2a6abf7158809cf4f3c",
+      "input": "f69f2445df4f9b17ad2b417be66c3710",
+      "expected": "7b0c785e27e8ad3f8223207104725dd4"
+    },
+    {
+      "id": "STD-09",
+      "source": "SP800-38A-F.1.2",
+      "block": 1,
+      "bits": 128,
+      "enc": 0,
+      "key": "2b7e151628aed2a6abf7158809cf4f3c",
+      "input": "3ad77bb40d7a3660a89ecaf32466ef97",
+      "expected": "6bc1bee22e409f96e93d7e117393172a"
+    },
+    {
+      "id": "STD-10",
+      "source": "SP800-38A-F.1.2",
+      "block": 2,
+      "bits": 128,
+      "enc": 0,
+      "key": "2b7e151628aed2a6abf7158809cf4f3c",
+      "input": "f5d3d58503b9699de785895a96fdbaaf",
+      "expected": "ae2d8a571e03ac9c9eb76fac45af8e51"
+    },
+    {
+      "id": "STD-11",
+      "source": "SP800-38A-F.1.2",
+      "block": 3,
+      "bits": 128,
+      "enc": 0,
+      "key": "2b7e151628aed2a6abf7158809cf4f3c",
+      "input": "43b1cd7f598ece23881b00e3ed030688",
+      "expected": "30c81c46a35ce411e5fbc1191a0a52ef"
+    },
+    {
+      "id": "STD-12",
+      "source": "SP800-38A-F.1.2",
+      "block": 4,
+      "bits": 128,
+      "enc": 0,
+      "key": "2b7e151628aed2a6abf7158809cf4f3c",
+      "input": "7b0c785e27e8ad3f8223207104725dd4",
+      "expected": "f69f2445df4f9b17ad2b417be66c3710"
+    },
+    {
+      "id": "STD-13",
+      "source": "SP800-38A-F.1.5",
+      "block": 1,
+      "bits": 256,
+      "enc": 1,
+      "key": "603deb1015ca71be2b73aef0857d77811f352c073b6108d72d9810a30914dff4",
+      "input": "6bc1bee22e409f96e93d7e117393172a",
+      "expected": "f3eed1bdb5d2a03c064b5a7e3db181f8"
+    },
+    {
+      "id": "STD-14",
+      "source": "SP800-38A-F.1.5",
+      "block": 2,
+      "bits": 256,
+      "enc": 1,
+      "key": "603deb1015ca71be2b73aef0857d77811f352c073b6108d72d9810a30914dff4",
+      "input": "ae2d8a571e03ac9c9eb76fac45af8e51",
+      "expected": "591ccb10d410ed26dc5ba74a31362870"
+    },
+    {
+      "id": "STD-15",
+      "source": "SP800-38A-F.1.5",
+      "block": 3,
+      "bits": 256,
+      "enc": 1,
+      "key": "603deb1015ca71be2b73aef0857d77811f352c073b6108d72d9810a30914dff4",
+      "input": "30c81c46a35ce411e5fbc1191a0a52ef",
+      "expected": "b6ed21b99ca6f4f9f153e7b1beafed1d"
+    },
+    {
+      "id": "STD-16",
+      "source": "SP800-38A-F.1.5",
+      "block": 4,
+      "bits": 256,
+      "enc": 1,
+      "key": "603deb1015ca71be2b73aef0857d77811f352c073b6108d72d9810a30914dff4",
+      "input": "f69f2445df4f9b17ad2b417be66c3710",
+      "expected": "23304b7a39f9f3ff067d8d8f9e24ecc7"
+    },
+    {
+      "id": "STD-17",
+      "source": "SP800-38A-F.1.6",
+      "block": 1,
+      "bits": 256,
+      "enc": 0,
+      "key": "603deb1015ca71be2b73aef0857d77811f352c073b6108d72d9810a30914dff4",
+      "input": "f3eed1bdb5d2a03c064b5a7e3db181f8",
+      "expected": "6bc1bee22e409f96e93d7e117393172a"
+    },
+    {
+      "id": "STD-18",
+      "source": "SP800-38A-F.1.6",
+      "block": 2,
+      "bits": 256,
+      "enc": 0,
+      "key": "603deb1015ca71be2b73aef0857d77811f352c073b6108d72d9810a30914dff4",
+      "input": "591ccb10d410ed26dc5ba74a31362870",
+      "expected": "ae2d8a571e03ac9c9eb76fac45af8e51"
+    },
+    {
+      "id": "STD-19",
+      "source": "SP800-38A-F.1.6",
+      "block": 3,
+      "bits": 256,
+      "enc": 0,
+      "key": "603deb1015ca71be2b73aef0857d77811f352c073b6108d72d9810a30914dff4",
+      "input": "b6ed21b99ca6f4f9f153e7b1beafed1d",
+      "expected": "30c81c46a35ce411e5fbc1191a0a52ef"
+    },
+    {
+      "id": "STD-20",
+      "source": "SP800-38A-F.1.6",
+      "block": 4,
+      "bits": 256,
+      "enc": 0,
+      "key": "603deb1015ca71be2b73aef0857d77811f352c073b6108d72d9810a30914dff4",
+      "input": "23304b7a39f9f3ff067d8d8f9e24ecc7",
+      "expected": "f69f2445df4f9b17ad2b417be66c3710"
+    }
+  ]
+}

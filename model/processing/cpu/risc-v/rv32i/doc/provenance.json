@@ -1,0 +1,57 @@
+{
+  "mid_test_commit": "fe9b11bd25a63b585989a317c9aa4746e5c34aaf",
+  "verilator_version": "Verilator 5.020 2024-01-01 rev (Debian 5.020-1)",
+  "generation_command": [
+    "verilator",
+    "--sc",
+    "--pins-sc-uint",
+    "--top-module",
+    "rv32i_cpu_bench_soc",
+    "-GIMEM_WORDS=16384",
+    "-GDMEM_WORDS=16384",
+    "--Mdir",
+    "source/generated",
+    "suites/cpu/architecture/rtl/rv32i_core.sv",
+    "suites/cpu/benchmarks/rtl/rv32i_cpu_bench_soc.sv"
+  ],
+  "source_inputs": [
+    "architecture/rtl/rv32i_core.sv",
+    "benchmarks/rtl/rv32i_cpu_bench_soc.sv"
+  ],
+  "note": "输入路径相对于 mid_test 仓库根目录，来源版本见 mid_test_commit。生成目录为交付目录的 source/generated。",
+  "generated_files": [
+    "source/generated/Vrv32i_cpu_bench_soc.cpp",
+    "source/generated/Vrv32i_cpu_bench_soc.h",
+    "source/generated/Vrv32i_cpu_bench_soc__Syms.cpp",
+    "source/generated/Vrv32i_cpu_bench_soc__Syms.h",
+    "source/generated/Vrv32i_cpu_bench_soc___024root.h",
+    "source/generated/Vrv32i_cpu_bench_soc___024root__DepSet_ha12f6b7d__0.cpp",
+    "source/generated/Vrv32i_cpu_bench_soc___024root__DepSet_ha12f6b7d__0__Slow.cpp",
+    "source/generated/Vrv32i_cpu_bench_soc___024root__DepSet_hbc104256__0.cpp",
+    "source/generated/Vrv32i_cpu_bench_soc___024root__DepSet_hbc104256__0__Slow.cpp",
+    "source/generated/Vrv32i_cpu_bench_soc___024root__Slow.cpp",
+    "source/generated/Vrv32i_cpu_bench_soc__pch.h"
+  ],
+  "upstream_harness_files": [
+    "architecture/cpu_tlm_model.hpp",
+    "architecture/config.json",
+    "architecture/tlm_protocol_test.cpp",
+    "benchmarks/systemc/systemc_main.cpp",
+    "benchmarks/systemc/make_arch_tests.py"
+  ],
+  "vendored_runtime_files": [
+    "source/verilator/verilated.cpp",
+    "source/verilator/verilated.h",
+    "source/verilator/verilated_config.h",
+    "source/verilator/verilated_funcs.h",
+    "source/verilator/verilated_imp.h",
+    "source/verilator/verilated_sc.h",
+    "source/verilator/verilated_sym_props.h",
+    "source/verilator/verilated_syms.h",
+    "source/verilator/verilated_threads.cpp",
+    "source/verilator/verilated_threads.h",
+    "source/verilator/verilated_trace.h",
+    "source/verilator/verilated_types.h",
+    "source/verilator/verilatedos.h"
+  ]
+}

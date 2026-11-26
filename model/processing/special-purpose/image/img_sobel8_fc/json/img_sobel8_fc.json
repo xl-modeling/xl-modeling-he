@@ -1,0 +1,100 @@
+{
+    "name": {
+        "type": "string",
+        "value": "img_sobel8_fc",
+        "editable": false
+    },
+    "version": {
+        "type": "float",
+        "value": 0.1,
+        "editable": false
+    },
+    "category": {
+        "type": "string",
+        "value": "处理-专用处理器",
+        "editable": false
+    },
+    "cycle_period_ns": {
+        "type": "float",
+        "value": 25.0,
+        "unit": "ns",
+        "editable": true,
+        "source": "数据手册第 1 页及第 4 页：系统时钟约束 25 ns / 40 MHz；仿真步长可改"
+    },
+    "pixel_bits": {
+        "type": "int",
+        "value": 8,
+        "unit": "bit",
+        "editable": false,
+        "source": "数据手册第 1 页：8 位灰度像素"
+    },
+    "window_width": {
+        "type": "int",
+        "value": 3,
+        "unit": "pixel",
+        "editable": false,
+        "source": "数据手册第 1 页：3×3 灰度窗口"
+    },
+    "window_height": {
+        "type": "int",
+        "value": 3,
+        "unit": "pixel",
+        "editable": false,
+        "source": "数据手册第 1 页：3×3 灰度窗口"
+    },
+    "result_bits": {
+        "type": "int",
+        "value": 8,
+        "unit": "bit",
+        "editable": false,
+        "source": "数据手册第 1 页：8 位边缘强度输出，min(255, |Gx|+|Gy|)"
+    },
+    "pipeline_cycles": {
+        "type": "int",
+        "value": 1,
+        "unit": "cycle",
+        "editable": false,
+        "source": "数据手册第 4 页：窗口接受后输出寄存器下一拍有效，持续 ready 时每周期一个窗口"
+    },
+    "tlm_bus_width_bits": {
+        "type": "int",
+        "value": 32,
+        "unit": "bit",
+        "editable": false
+    },
+    "latency": {
+        "type": "float",
+        "value": 25.0,
+        "unit": "ns",
+        "editable": false,
+        "source": "数据手册第 4 页：窗口接受后 1 个核心周期输出有效，1 × 25 ns（40 MHz 约束），不含 IO 与互连传播时延"
+    },
+    "power": {
+        "type": "float",
+        "value": 3.0,
+        "unit": "mW",
+        "editable": false,
+        "source": "估算值（非手册数据）：数据手册第 4 页功耗未表征，不采用推测数值。依据 28 nm、0.9 V、40 MHz 下 9 个 8 位像素输入、两路 3×3 卷积加绝对值求和及一级结果寄存器的典型量级"
+    },
+    "area": {
+        "type": "float",
+        "value": 3.1684,
+        "unit": "mm²",
+        "editable": false,
+        "source": "数据手册第 5 页：含 IO 倒装顶层芯片设计边长 1780 µm，方形面积 1.78 mm × 1.78 mm"
+    },
+    "dimensions": {
+        "type": "float",
+        "unit": "mm",
+        "x": 5,
+        "y": 5
+    },
+    "ports": [
+        {
+            "name": "target_socket",
+            "x": 0,
+            "y": 2.5,
+            "io_type": "tlm_target_socket"
+        }
+    ]
+}

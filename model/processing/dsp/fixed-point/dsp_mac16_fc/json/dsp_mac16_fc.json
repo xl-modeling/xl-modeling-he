@@ -1,0 +1,93 @@
+{
+    "name": {
+        "type": "string",
+        "value": "dsp_mac16_fc",
+        "editable": false
+    },
+    "version": {
+        "type": "float",
+        "value": 0.1,
+        "editable": false
+    },
+    "category": {
+        "type": "string",
+        "value": "处理-数字信号处理器DSP",
+        "editable": false
+    },
+    "cycle_period_ns": {
+        "type": "float",
+        "value": 25.0,
+        "unit": "ns",
+        "editable": true,
+        "source": "数据手册第 1 页及第 4 页：系统时钟约束 25 ns / 40 MHz；仿真步长可改"
+    },
+    "operand_bits": {
+        "type": "int",
+        "value": 16,
+        "unit": "bit",
+        "editable": false,
+        "source": "数据手册第 1 页：16 位二补码输入"
+    },
+    "product_bits": {
+        "type": "int",
+        "value": 32,
+        "unit": "bit",
+        "editable": false,
+        "source": "数据手册第 1 页：32 位乘积"
+    },
+    "result_bits": {
+        "type": "int",
+        "value": 40,
+        "unit": "bit",
+        "editable": false,
+        "source": "数据手册第 1 页：40 位二补码累加，结果按模 2^40 截断"
+    },
+    "pipeline_cycles": {
+        "type": "int",
+        "value": 5,
+        "unit": "cycle",
+        "editable": false,
+        "source": "数据手册第 4 页：命令接受到结果有效为 5 个核心周期"
+    },
+    "tlm_bus_width_bits": {
+        "type": "int",
+        "value": 32,
+        "unit": "bit",
+        "editable": false
+    },
+    "latency": {
+        "type": "float",
+        "value": 125.0,
+        "unit": "ns",
+        "editable": false,
+        "source": "数据手册第 4 页：命令接受到结果有效 5 个核心周期，5 × 25 ns = 125 ns（不含 IO 与互连传播时延）"
+    },
+    "power": {
+        "type": "float",
+        "value": 5.0,
+        "unit": "mW",
+        "editable": false,
+        "source": "估算值（非手册数据）：数据手册第 4 页称电流与功耗未表征，故不采用手册数值。依据 28 nm、0.9 V、40 MHz 下一个 16×16 有符号乘法器加 40 位累加器及控制逻辑的典型量级估算"
+    },
+    "area": {
+        "type": "float",
+        "value": 3.1684,
+        "unit": "mm²",
+        "editable": false,
+        "source": "数据手册第 5 页：含 IO 倒装顶层芯片设计边长 1780 µm，方形面积 1.78 mm × 1.78 mm"
+    },
+    "dimensions": {
+        "type": "float",
+        "unit": "mm",
+        "x": 5,
+        "y": 5
+    },
+    "ports": [
+        {
+            "name": "target_socket",
+            "x": 0,
+            "y": 2.5,
+            "io_type": "tlm_target_socket"
+        }
+    ]
+}

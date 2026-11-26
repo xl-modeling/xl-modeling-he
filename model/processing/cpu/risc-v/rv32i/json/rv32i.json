@@ -1,0 +1,115 @@
+{
+    "name": {
+        "type": "string",
+        "value": "RV32I",
+        "editable": false
+    },
+    "version": {
+        "type": "float",
+        "value": 0.1,
+        "editable": false
+    },
+    "category": {
+        "type": "string",
+        "value": "处理-通用计算器CPU",
+        "editable": false
+    },
+    "isa": {
+        "type": "string",
+        "value": "RV32I",
+        "editable": false
+    },
+    "abi": {
+        "type": "string",
+        "value": "ILP32",
+        "editable": false
+    },
+    "cores": {
+        "type": "int",
+        "value": 1,
+        "editable": false
+    },
+    "hardware_threads": {
+        "type": "int",
+        "value": 1,
+        "editable": false
+    },
+    "imem_bytes": {
+        "type": "int",
+        "value": 65536,
+        "unit": "byte",
+        "editable": false
+    },
+    "dmem_bytes": {
+        "type": "int",
+        "value": 65536,
+        "unit": "byte",
+        "editable": false
+    },
+    "cache_bytes": {
+        "type": "int",
+        "value": 0,
+        "unit": "byte",
+        "editable": false
+    },
+    "instruction_read_alias": {
+        "type": "int",
+        "value": 536870912,
+        "unit": "byte address",
+        "editable": false
+    },
+    "data_base": {
+        "type": "int",
+        "value": 65536,
+        "unit": "byte address",
+        "editable": false
+    },
+    "tlm_bus_width_bits": {
+        "type": "int",
+        "value": 32,
+        "unit": "bit",
+        "editable": false
+    },
+    "clock_hz": {
+        "type": "int",
+        "value": 10000000,
+        "unit": "Hz",
+        "editable": false,
+        "source": "仿真参考时钟 10 MHz，与原 mid_test 架构配置 config.json 的 performance.clock_hz 一致；虚拟芯粒，无流片时钟数据"
+    },
+    "latency": {
+        "type": "float",
+        "value": 100.0,
+        "unit": "ns",
+        "editable": false,
+        "source": "单周期时延，即 1 / clock_hz = 1 / 10 MHz = 100 ns（每个时钟周期）。原核心每条指令的周期数未经标定，此值为虚拟芯粒估算"
+    },
+    "area": {
+        "type": "float",
+        "value": 0.5,
+        "unit": "mm²",
+        "editable": false,
+        "source": "虚拟芯粒估算：28 nm 下 RV32I 核心约 0.05 mm²，128 KiB 片上 SRAM 约 0.4 mm²，合计取 0.5 mm²；未经物理实现验证"
+    },
+    "power": {
+        "type": "float",
+        "value": 2.0,
+        "unit": "mW",
+        "editable": false,
+        "source": "虚拟芯粒估算：28 nm、0.9 V、10 MHz 下单核及 128 KiB 存储的平均功耗量级；无数据手册，未经功耗分析验证"
+    },
+    "dimensions": {
+        "type": "float",
+        "unit": "mm",
+        "x": 5,
+        "y": 5
+    },
+    "ports": [
+        {
+            "name": "control",
+            "x": 0,
+            "y": 2.5,
+            "io_type": "tlm_target_socket"
+        }
+    ]
+}

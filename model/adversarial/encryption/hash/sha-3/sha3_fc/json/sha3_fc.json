@@ -1,0 +1,117 @@
+{
+    "name": {
+        "type": "string",
+        "value": "sha3_fc",
+        "editable": false
+    },
+    "version": {
+        "type": "float",
+        "value": 0.1,
+        "editable": false
+    },
+    "category": {
+        "type": "string",
+        "value": "对抗-加解密",
+        "editable": false
+    },
+    "algorithm": {
+        "type": "string",
+        "value": "SHA-3 (FIPS 202): SHA3-224/256/384/512, SHAKE128/256",
+        "editable": false
+    },
+    "keccak_state_bits": {
+        "type": "int",
+        "value": 1600,
+        "unit": "bit",
+        "editable": false
+    },
+    "rounds": {
+        "type": "int",
+        "value": 24,
+        "unit": "round",
+        "editable": false,
+        "source": "Keccak-f[1600] 固定 24 轮"
+    },
+    "rate_bytes_sha3_256": {
+        "type": "int",
+        "value": 136,
+        "unit": "byte",
+        "editable": false,
+        "source": "FIPS 202 表 3：SHA3-224/256/384/512 的 rate 分别为 144/136/104/72 字节，SHAKE128/256 为 168/136 字节"
+    },
+    "max_message_bytes": {
+        "type": "int",
+        "value": 4096,
+        "unit": "byte",
+        "editable": true,
+        "valid_range": [
+            0,
+            1048576
+        ]
+    },
+    "max_output_bytes": {
+        "type": "int",
+        "value": 256,
+        "unit": "byte",
+        "editable": true,
+        "valid_range": [
+            1,
+            256
+        ],
+        "source": "SHAKE 输出上限，受 DIGEST 寄存器窗口（256 字节）约束"
+    },
+    "clock_frequency": {
+        "type": "float",
+        "value": 200.0,
+        "unit": "MHz",
+        "editable": true
+    },
+    "cycles_per_block": {
+        "type": "int",
+        "value": 26,
+        "unit": "cycle",
+        "editable": false,
+        "source": "每个 rate 分组 = 24 轮 Keccak-f 逐轮 1 拍 + 2 拍开销（吸收异或与输出锁存）"
+    },
+    "access_latency": {
+        "type": "float",
+        "value": 5.0,
+        "unit": "ns",
+        "editable": true
+    },
+    "latency": {
+        "type": "float",
+        "value": 130.0,
+        "unit": "ns",
+        "editable": false,
+        "source": "单个 rate 分组（一次 Keccak-f[1600] 置换）：cycles_per_block / clock_frequency = 26 / 200MHz"
+    },
+    "area": {
+        "type": "float",
+        "value": 1.0,
+        "unit": "mm²",
+        "editable": false,
+        "source": "虚拟芯粒给定值：1600 位状态寄存器与 θ/ρ/π/χ/ι 组合逻辑约 0.15mm²（28nm），芯粒面积受焊盘限制取 1.0mm²"
+    },
+    "power": {
+        "type": "float",
+        "value": 6.5,
+        "unit": "mW",
+        "editable": false,
+        "source": "虚拟芯粒给定值：28nm、0.9V、200MHz 连续置换时的估算值（1600 位状态翻转为主要功耗）"
+    },
+    "dimensions": {
+        "type": "float",
+        "unit": "mm",
+        "x": 5,
+        "y": 5
+    },
+    "ports": [
+        {
+            "name": "target_socket",
+            "x": 0,
+            "y": 2.5,
+            "io_type": "tlm_target_socket"
+        }
+    ]
+}

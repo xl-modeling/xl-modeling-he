@@ -1,0 +1,86 @@
+{
+    "name": {
+        "type": "string",
+        "value": "gpu_t8_fc",
+        "editable": false
+    },
+    "version": {
+        "type": "float",
+        "value": 0.1,
+        "editable": false
+    },
+    "category": {
+        "type": "string",
+        "value": "处理-图形处理器GPU",
+        "editable": false
+    },
+    "max_threads": {
+        "type": "int",
+        "value": 16,
+        "editable": true,
+        "valid_range": [4, 16],
+        "source": "线程数上限，须为 4 的倍数（数据手册第 1、2 页：2 核心 × 4 线程，验收 4/8/12/16 线程）"
+    },
+    "instruction_words": {
+        "type": "int",
+        "value": 256,
+        "unit": "word",
+        "editable": false,
+        "source": "数据手册第 1 页：256 条外部程序空间"
+    },
+    "data_bytes": {
+        "type": "int",
+        "value": 256,
+        "unit": "byte",
+        "editable": false,
+        "source": "数据手册第 1 页：256 字节外部数据空间"
+    },
+    "instruction_step_ns": {
+        "type": "float",
+        "value": 1.0,
+        "unit": "ns",
+        "editable": false,
+        "source": "每条指令的 SystemC 调度步长，不代表硬件周期（数据手册第 2 页：功能指令模型，不预测仲裁周期）"
+    },
+    "tlm_bus_width_bits": {
+        "type": "int",
+        "value": 32,
+        "unit": "bit",
+        "editable": false
+    },
+    "latency": {
+        "type": "float",
+        "value": 25.0,
+        "unit": "ns",
+        "editable": false,
+        "source": "数据手册第 1、4 页：系统时钟约束 25 ns / 40 MHz，取一个时钟周期作为时延参考值；数据手册未给出吞吐量或内核时延，并未表征线程并行与仲裁周期"
+    },
+    "area": {
+        "type": "float",
+        "value": 3.17,
+        "unit": "mm²",
+        "editable": false,
+        "source": "数据手册第 5 页：含 IO 倒装顶层芯片设计边长 1780 µm，取正方形外接面积 1.78 mm × 1.78 mm = 3.17 mm²"
+    },
+    "power": {
+        "type": "float",
+        "value": 12.0,
+        "unit": "mW",
+        "editable": false,
+        "source": "虚拟估算：数据手册第 4 页写明功耗未表征、不填写推测数值；按 28 nm、0.9 V、40 MHz、2 核心 × 4 线程的 8 位数据通路量级估算为 12 mW，未经功耗分析验证"
+    },
+    "dimensions": {
+        "type": "float",
+        "unit": "mm",
+        "x": 5,
+        "y": 5
+    },
+    "ports": [
+        {
+            "name": "target_socket",
+            "x": 0,
+            "y": 2.5,
+            "io_type": "tlm_target_socket"
+        }
+    ]
+}

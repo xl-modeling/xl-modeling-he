@@ -1,0 +1,72 @@
+{
+    "name": {
+        "type": "string",
+        "value": "rng90",
+        "editable": false
+    },
+    "version": {
+        "type": "float",
+        "value": 0.1,
+        "editable": false
+    },
+    "category": {
+        "type": "string",
+        "value": "对抗-真随机数发生器TRNG",
+        "editable": false
+    },
+    "reference_device": {
+        "type": "string",
+        "value": "Microchip RNG90",
+        "editable": false,
+        "source": "参考器件及数据手册：Microchip RNG90 CryptoAuthentication Data Sheet DS40002499A（doc/ 目录下附 PDF）"
+    },
+    "timing_profile": {
+        "type": "string",
+        "value": "maximum",
+        "editable": true,
+        "valid_values": ["typical", "maximum"],
+        "source": "执行时间档位：typical 取 DS40002499A 表 5-6 典型值（第21页）；maximum 见 test/fixtures/rng90_max.json"
+    },
+    "first_latency": {
+        "type": "float",
+        "value": 72000000.0,
+        "unit": "ns",
+        "editable": true,
+        "source": "首次 Random 执行时间（含上电后自检）：表 5-6 典型值 57.0 ms（第21页）；最大值 72.0 ms。仿真调度参数，不代表芯片实测时延"
+    },
+    "latency": {
+        "type": "float",
+        "value": 25300000.0,
+        "unit": "ns",
+        "editable": true,
+        "source": "后续 Random 执行时间（不含自检）：表 5-6 典型值 20.2 ms（第21页）；最大值 25.3 ms。忙状态持续时长，超时后结果可读"
+    },
+    "power": {
+        "type": "float",
+        "value": 4.125,
+        "unit": "mW",
+        "editable": false,
+        "source": "执行 Random 时的功耗：ICOMPUTE 最大值 0.75 mA（DS40002499A 表 4-3 第17页，During Command Execution）× VCC 最大值 5.5 V（表 4-3 第17页及第1页工作范围）。数据手册未给典型计算电流，取最大电流与最高电压，为保守估计"
+    },
+    "area": {
+        "type": "float",
+        "value": 6.0,
+        "unit": "mm²",
+        "editable": false,
+        "source": "封装占用面积：8-Pad UDFN 2 × 3 × 0.6 mm（DS40002499A 第1页及第34页订购信息）取 2 mm × 3 mm 足迹。未计入 SOIC 封装（3.90 mm 本体宽度）"
+    },
+    "dimensions": {
+        "type": "float",
+        "unit": "mm",
+        "x": 2,
+        "y": 3
+    },
+    "ports": [
+        {
+            "name": "target_socket",
+            "x": 0,
+            "y": 1.5,
+            "io_type": "tlm_target_socket"
+        }
+    ]
+}

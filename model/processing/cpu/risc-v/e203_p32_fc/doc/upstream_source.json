@@ -1,0 +1,18 @@
+{
+  "url": "https://github.com/riscv-mcu/e203_hbirdv2",
+  "commit": "9f3e34f337f5d0a1236a285871ffa2032491617a",
+  "license": "Apache-2.0",
+  "top": "E203_P32",
+  "core": "e203_cpu_top",
+  "configuration_changes": [
+    "E203_CFG_HAS_ITCM",
+    "E203_CFG_HAS_DTCM",
+    "E203_CFG_HAS_NICE",
+    "E203_CFG_HAS_ECC",
+    "E203_CFG_DEBUG_HAS_JTAG"
+  ],
+  "clock_target_ns": 25,
+  "internal_tcm": false,
+  "external_memory_bus": "ICB 32-bit",
+  "note": "No FPGA_SOURCE define; original ASIC clock gating retained"
+}

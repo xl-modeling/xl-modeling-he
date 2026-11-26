@@ -1,0 +1,90 @@
+[
+  {
+    "name": "integer_control",
+    "trap": 0,
+    "result_hex": "0",
+    "pause": 1,
+    "repeats": 2,
+    "scope": "33 directed integer/control-flow checks, x0 and FENCE"
+  },
+  {
+    "name": "memory_width_capacity",
+    "trap": 0,
+    "result_hex": "0",
+    "pause": 1,
+    "repeats": 2,
+    "scope": "16384 distinct DMEM words, byte/halfword/word semantics, both ends, GPIO and high ROM alias"
+  },
+  {
+    "name": "imem_last_word",
+    "trap": 0,
+    "result_hex": "0",
+    "pause": 0,
+    "repeats": 1,
+    "scope": "execute instruction at last valid IMEM word 0xfffc"
+  },
+  {
+    "name": "trap_dmem_below",
+    "trap": 1,
+    "result_hex": "ffffffff",
+    "pause": 0,
+    "repeats": 1,
+    "scope": "read immediately below DMEM must trap"
+  },
+  {
+    "name": "trap_dmem_above",
+    "trap": 1,
+    "result_hex": "ffffffff",
+    "pause": 0,
+    "repeats": 1,
+    "scope": "write immediately above DMEM must trap"
+  },
+  {
+    "name": "trap_load_unaligned",
+    "trap": 1,
+    "result_hex": "ffffffff",
+    "pause": 0,
+    "repeats": 1,
+    "scope": "misaligned word load must trap"
+  },
+  {
+    "name": "trap_store_unaligned",
+    "trap": 1,
+    "result_hex": "ffffffff",
+    "pause": 0,
+    "repeats": 1,
+    "scope": "misaligned halfword store must trap"
+  },
+  {
+    "name": "trap_imem_above",
+    "trap": 1,
+    "result_hex": "ffffffff",
+    "pause": 0,
+    "repeats": 1,
+    "scope": "fetch immediately above IMEM must trap, not wrap"
+  },
+  {
+    "name": "trap_jalr_unaligned",
+    "trap": 1,
+    "result_hex": "ffffffff",
+    "pause": 0,
+    "repeats": 1,
+    "scope": "JALR clears bit0 but target bit1 must still trap"
+  },
+  {
+    "name": "trap_unsupported_m",
+    "trap": 1,
+    "result_hex": "ffffffff",
+    "pause": 0,
+    "repeats": 1,
+    "scope": "M-extension MUL encoding must trap on declared RV32I core"
+  },
+  {
+    "name": "trap_rom_write",
+    "trap": 1,
+    "result_hex": "ffffffff",
+    "pause": 0,
+    "repeats": 1,
+    "scope": "write to read-only ROM data alias must trap"
+  }
+]

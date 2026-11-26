@@ -1,0 +1,19 @@
+{
+  "model": "image",
+  "product": "IMG-SOBEL8-FC",
+  "original_project": "<original-project>/05_IMAGE",
+  "upstream_project": "sobel-pipeline-fpga",
+  "upstream_commit": "c765b9d058ce489f9b262e9c5e83a99599a91e4a",
+  "upstream_notices": [
+    "licenses/sobel-pipeline-fpga/LICENSE"
+  ],
+  "reference_generator": "<original-project>/scripts/build_stream_tests.py",
+  "copied_files": [
+    "licenses/sobel-pipeline-fpga/LICENSE",
+    "models/systemc/CONTRACT.md",
+    "models/systemc/main.cpp",
+    "models/systemc/model.hpp",
+    "tests/vector_metadata.json",
+    "tests/vectors.txt"
+  ]
+}

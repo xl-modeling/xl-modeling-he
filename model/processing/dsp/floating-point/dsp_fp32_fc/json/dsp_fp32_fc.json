@@ -1,0 +1,111 @@
+{
+    "name": {
+        "type": "string",
+        "value": "dsp_fp32_fc",
+        "editable": false
+    },
+    "version": {
+        "type": "float",
+        "value": 0.1,
+        "editable": false
+    },
+    "category": {
+        "type": "string",
+        "value": "处理-数字信号处理器DSP",
+        "editable": false
+    },
+    "data_format": {
+        "type": "string",
+        "value": "FP32 (IEEE 754 binary32)",
+        "editable": false
+    },
+    "mem_words": {
+        "type": "int",
+        "value": 16384,
+        "unit": "word",
+        "editable": true,
+        "valid_range": [
+            1024,
+            65536
+        ],
+        "source": "片上数据存储器容量，32 位字，16384 字即 64 KB"
+    },
+    "mac_units": {
+        "type": "int",
+        "value": 8,
+        "unit": "unit",
+        "editable": true,
+        "valid_range": [
+            1,
+            64
+        ]
+    },
+    "pipeline_cycles": {
+        "type": "int",
+        "value": 12,
+        "unit": "cycle",
+        "editable": false,
+        "source": "每次运算的启动与流水填充开销：乘加流水深度约 6 拍，加操作数读取与写回约 6 拍"
+    },
+    "max_taps": {
+        "type": "int",
+        "value": 64,
+        "unit": "tap",
+        "editable": false,
+        "source": "FIR 最大抽头数，见功能需求"
+    },
+    "max_fft_log2": {
+        "type": "int",
+        "value": 10,
+        "unit": "stage",
+        "editable": false,
+        "source": "FFT 最大点数 2^10 = 1024 复数点"
+    },
+    "clock_frequency": {
+        "type": "float",
+        "value": 500.0,
+        "unit": "MHz",
+        "editable": true
+    },
+    "access_latency": {
+        "type": "float",
+        "value": 5.0,
+        "unit": "ns",
+        "editable": true
+    },
+    "latency": {
+        "type": "float",
+        "value": 2.0,
+        "unit": "ns",
+        "editable": false,
+        "source": "每个时钟周期的时间 1 / clock_frequency = 1 / 500MHz；各运算周期数见 README 的时序公式"
+    },
+    "area": {
+        "type": "float",
+        "value": 1.2,
+        "unit": "mm²",
+        "editable": false,
+        "source": "虚拟芯粒给定值：28nm 下 8 个 FP32 乘加单元约 0.16 mm²，64 KB SRAM 约 0.3 mm²，控制与互连约 0.2 mm²，留余量后取 1.2 mm²"
+    },
+    "power": {
+        "type": "float",
+        "value": 65.0,
+        "unit": "mW",
+        "editable": false,
+        "source": "虚拟芯粒给定值：28nm、0.9V、500MHz 满负荷估算，8 个 FP32 乘加单元约 24 mW，SRAM 访问约 20 mW，时钟树与控制约 21 mW"
+    },
+    "dimensions": {
+        "type": "float",
+        "unit": "mm",
+        "x": 5,
+        "y": 5
+    },
+    "ports": [
+        {
+            "name": "target_socket",
+            "x": 0,
+            "y": 2.5,
+            "io_type": "tlm_target_socket"
+        }
+    ]
+}

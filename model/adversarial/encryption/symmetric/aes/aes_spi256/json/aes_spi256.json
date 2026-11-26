@@ -1,0 +1,190 @@
+{
+    "name": {
+        "type": "string",
+        "value": "aes_spi256",
+        "editable": false
+    },
+    "version": {
+        "type": "float",
+        "value": 1.1,
+        "editable": false,
+        "source": "模型版本 AES-SPI256-TLM-v1.1，与 model_revision 一致"
+    },
+    "category": {
+        "type": "string",
+        "value": "对抗-加解密",
+        "editable": false
+    },
+    "model_revision": {
+        "type": "string",
+        "value": "AES-SPI256-TLM-v1.1",
+        "editable": false
+    },
+    "algorithm": {
+        "type": "string",
+        "value": "AES-128 / AES-256 (FIPS 197)，加密与解密",
+        "editable": false
+    },
+    "block_bits": {
+        "type": "int",
+        "value": 128,
+        "unit": "bit",
+        "editable": false
+    },
+    "default_key_bits": {
+        "type": "int",
+        "value": 128,
+        "unit": "bit",
+        "editable": true,
+        "valid_values": [128, 256],
+        "source": "复位后默认密钥长度，对应寄存器 CONFIG bit1 的复位值"
+    },
+    "default_encrypt": {
+        "type": "int",
+        "value": 0,
+        "editable": true,
+        "valid_values": [0, 1],
+        "source": "复位后默认方向，1 为加密，0 为解密，对应寄存器 CONFIG bit0 的复位值"
+    },
+    "word_bytes": {
+        "type": "int",
+        "value": 4,
+        "unit": "byte",
+        "editable": false,
+        "source": "硬件固定：SPI 字为 32 位，TLM 字节地址 = SPI 字地址 × 4"
+    },
+    "ctrl_word": {
+        "type": "int",
+        "value": 8,
+        "editable": false,
+        "source": "硬件固定：CONTROL 寄存器字地址 0x08（TLM 字节地址 0x20）"
+    },
+    "status_word": {
+        "type": "int",
+        "value": 9,
+        "editable": false,
+        "source": "硬件固定：STATUS 寄存器字地址 0x09（TLM 字节地址 0x24）"
+    },
+    "config_word": {
+        "type": "int",
+        "value": 10,
+        "editable": false,
+        "source": "硬件固定：CONFIG 寄存器字地址 0x0A（TLM 字节地址 0x28）"
+    },
+    "key_word_base": {
+        "type": "int",
+        "value": 16,
+        "editable": false,
+        "source": "硬件固定：KEY0 字地址 0x10（TLM 字节地址 0x40），KEY0～KEY7 共 8 字"
+    },
+    "block_word_base": {
+        "type": "int",
+        "value": 32,
+        "editable": false,
+        "source": "硬件固定：BLOCK0 字地址 0x20（TLM 字节地址 0x80），BLOCK0～BLOCK3 共 4 字"
+    },
+    "result_word_base": {
+        "type": "int",
+        "value": 48,
+        "editable": false,
+        "source": "硬件固定：RESULT0 字地址 0x30（TLM 字节地址 0xC0），RESULT0～RESULT3 共 4 字"
+    },
+    "timing_scope": {
+        "type": "string",
+        "value": "event_order_only",
+        "editable": false,
+        "source": "事件延迟只保证运算完成的先后顺序，不作为硅片或 SPI 引脚时序，也不代表数据手册第8节的硬件周期数"
+    },
+    "init_latency": {
+        "type": "float",
+        "value": 100.0,
+        "unit": "ns",
+        "editable": true,
+        "valid_range": [1, 1000],
+        "source": "INIT 事件延迟：密钥扩展从写 CONTROL=1 到 STATUS.READY 置 1 的事件调度时间（模型配置值）。仅用于事件先后顺序，不等于硬件周期"
+    },
+    "latency": {
+        "type": "float",
+        "value": 200.0,
+        "unit": "ns",
+        "editable": true,
+        "valid_range": [1, 1000],
+        "source": "NEXT 事件延迟：每个 128 位分组从写 CONTROL=2 到 STATUS.VALID 置 1 的事件调度时间（模型配置值，即 get_latency 返回值）。数据手册第8节典型周期为 AES-128 53 周期、AES-256 73 周期（40 MHz 下 1.325 μs、1.825 μs），模型未采用硬件周期数"
+    },
+    "power": {
+        "type": "float",
+        "value": 0.976906,
+        "unit": "mW",
+        "editable": false,
+        "source": "典型工况功耗：布线后门级网表（core SDF TT/MAXIMUM）经 VCS 仿真 20 项 AES-128/256 SPI 加解密活动得到 VCD，再由 PrimePower 平均功耗分析，含核心与 IO 寄生。数据手册 Rev1.2 第3.4节标称 0.98 mW，偏差约 -0.3%。非硅片实测值"
+    },
+    "power_process_corner": {
+        "type": "string",
+        "value": "TT",
+        "editable": false,
+        "source": "功耗适用条件：工艺角 TT"
+    },
+    "power_temperature": {
+        "type": "float",
+        "value": 25.0,
+        "unit": "℃",
+        "editable": false,
+        "source": "功耗适用条件：环境温度 25 ℃"
+    },
+    "power_core_vdd": {
+        "type": "float",
+        "value": 0.9,
+        "unit": "V",
+        "editable": false,
+        "source": "功耗适用条件：核心电源 VDD 0.9 V"
+    },
+    "power_io_vddd": {
+        "type": "float",
+        "value": 3.3,
+        "unit": "V",
+        "editable": false,
+        "source": "功耗适用条件：IO 电源 VDDD 3.3 V（两供电域合计）"
+    },
+    "power_core_clock": {
+        "type": "float",
+        "value": 40.0,
+        "unit": "MHz",
+        "editable": false,
+        "source": "功耗适用条件：核心时钟 40 MHz"
+    },
+    "power_spi_clock": {
+        "type": "float",
+        "value": 4.0,
+        "unit": "MHz",
+        "editable": false,
+        "source": "功耗适用条件：SPI 时钟 4 MHz"
+    },
+    "power_miso_load": {
+        "type": "float",
+        "value": 10.0,
+        "unit": "pF",
+        "editable": false,
+        "source": "功耗分析负载：MISO 10 pF，仅用于功耗分析，不替代数据手册的交流条件"
+    },
+    "area": {
+        "type": "float",
+        "value": 0.3136,
+        "unit": "mm²",
+        "editable": false,
+        "source": "裸片面积：后端集成记录 inputs/integration.json die_side_um = 560 µm，即 0.56 mm × 0.56 mm，0.56² = 0.3136 mm²（与 modeling_parameters.json die_bbox_um [0,0]-[560,560] 一致）。数据手册 Rev1.2 第9节给出的 WLCSP-16 外形 0.235 mm × 0.235 mm 与该裸片尺寸不一致，此处未采用，见 README"
+    },
+    "dimensions": {
+        "type": "float",
+        "unit": "mm",
+        "x": 0.56,
+        "y": 0.56
+    },
+    "ports": [
+        {
+            "name": "target_socket",
+            "x": 0,
+            "y": 0.28,
+            "io_type": "tlm_target_socket"
+        }
+    ]
+}

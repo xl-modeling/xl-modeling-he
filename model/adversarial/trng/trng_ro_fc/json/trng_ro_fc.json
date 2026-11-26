@@ -1,0 +1,180 @@
+{
+    "name": {
+        "type": "string",
+        "value": "trng_ro_fc",
+        "editable": false
+    },
+    "version": {
+        "type": "float",
+        "value": 0.1,
+        "editable": false
+    },
+    "category": {
+        "type": "string",
+        "value": "对抗-真随机数发生器TRNG",
+        "editable": false
+    },
+    "architecture": {
+        "type": "string",
+        "value": "环形振荡器采样 + XOR 熵源，NIST SP 800-90B RCT/APT 健康测试，SHA-256 调理",
+        "editable": false
+    },
+    "ro_count": {
+        "type": "int",
+        "value": 8,
+        "unit": "个",
+        "editable": true,
+        "valid_range": [
+            1,
+            64
+        ],
+        "source": "环形振荡器个数，仿真参数"
+    },
+    "ro_base_frequency": {
+        "type": "float",
+        "value": 437.0,
+        "unit": "MHz",
+        "editable": true,
+        "source": "仿真给定值：28nm 下奇数级反相器环振的典型名义频率"
+    },
+    "ro_mismatch": {
+        "type": "float",
+        "value": 0.02,
+        "unit": "relative",
+        "editable": true,
+        "source": "环振频率失配幅度（均匀分布 ±2%），由 device_seed 确定"
+    },
+    "device_seed": {
+        "type": "int",
+        "value": 20261126,
+        "editable": false,
+        "source": "器件失配的确定性种子（仿真参数，不是熵源）"
+    },
+    "jitter_rms": {
+        "type": "float",
+        "value": 0.3,
+        "unit": "周期",
+        "editable": true,
+        "source": "仿真给定值：每个采样周期累积的相位抖动 RMS（以环振周期计），取值使相邻采样近似独立；未经实测"
+    },
+    "duty_bias": {
+        "type": "float",
+        "value": 0.01,
+        "unit": "relative",
+        "editable": true,
+        "source": "仿真给定值：单路环振占空比相对 50% 的偏移，异或后衰减"
+    },
+    "sample_clock": {
+        "type": "float",
+        "value": 100.0,
+        "unit": "MHz",
+        "editable": true,
+        "source": "采样时钟频率，每个周期产生 1 个原始比特"
+    },
+    "raw_bits_per_output": {
+        "type": "int",
+        "value": 1024,
+        "unit": "bit",
+        "editable": true,
+        "valid_range": [
+            256,
+            65536
+        ],
+        "source": "调理比例 1024:256（4:1）。按 H=0.8 估计输入熵 1024×0.8 = 819 bit，大于 2×256，满足 SP 800-90B 调理的保守要求"
+    },
+    "fifo_depth_words": {
+        "type": "int",
+        "value": 16,
+        "unit": "word",
+        "editable": true,
+        "source": "输出 FIFO 深度，两个 256 位输出"
+    },
+    "entropy_claim_h": {
+        "type": "float",
+        "value": 0.8,
+        "unit": "bit/bit",
+        "editable": true,
+        "source": "健康测试假定的每原始比特最小熵 H（设计声明值，仿真中未测量）"
+    },
+    "apt_window": {
+        "type": "int",
+        "value": 1024,
+        "unit": "bit",
+        "editable": false,
+        "source": "NIST SP 800-90B 4.4.2：二值源的 APT 窗口 W = 1024"
+    },
+    "alpha_exp": {
+        "type": "int",
+        "value": 20,
+        "editable": false,
+        "source": "健康测试误报率 alpha = 2^-20（RCT 与 APT 共用）"
+    },
+    "fault_bias_p1": {
+        "type": "float",
+        "value": 0.7,
+        "unit": "probability",
+        "editable": true,
+        "source": "故障注入 HIGH_BIAS 模式下输出 1 的概率，用于验证 APT 检出"
+    },
+    "default_seed": {
+        "type": "int",
+        "value": 24301,
+        "editable": true,
+        "source": "RESET 后的默认噪声种子"
+    },
+    "conditioner_clock": {
+        "type": "float",
+        "value": 200.0,
+        "unit": "MHz",
+        "editable": false,
+        "source": "调理器（SHA-256）时钟"
+    },
+    "conditioner_cycles_per_block": {
+        "type": "int",
+        "value": 65,
+        "unit": "cycle",
+        "editable": false,
+        "source": "调理器每个 512 位分组模拟 65 拍"
+    },
+    "access_latency": {
+        "type": "float",
+        "value": 5.0,
+        "unit": "ns",
+        "editable": true
+    },
+    "latency": {
+        "type": "float",
+        "value": 11215.0,
+        "unit": "ns",
+        "editable": false,
+        "source": "1024 × 10 ns 采样 + 3 × 65 拍 / 200 MHz 调理 = 11215 ns"
+    },
+    "area": {
+        "type": "float",
+        "value": 0.8,
+        "unit": "mm²",
+        "editable": false,
+        "source": "虚拟芯粒给定值：8 路环振、采样与健康测试逻辑、1024 位采样缓冲与 SHA-256 核心估算核心面积小于 0.1mm²，芯粒面积受焊盘限制取 0.8mm²"
+    },
+    "power": {
+        "type": "float",
+        "value": 4.2,
+        "unit": "mW",
+        "editable": false,
+        "source": "虚拟芯粒给定值：28nm、0.9V 下环振持续振荡与 100MHz 采样、SHA-256 间歇工作的估算值"
+    },
+    "dimensions": {
+        "type": "float",
+        "unit": "mm",
+        "x": 5,
+        "y": 5
+    },
+    "ports": [
+        {
+            "name": "target_socket",
+            "x": 0,
+            "y": 2.5,
+            "io_type": "tlm_target_socket"
+        }
+    ]
+}
