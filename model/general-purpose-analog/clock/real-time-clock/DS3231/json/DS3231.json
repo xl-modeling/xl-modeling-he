@@ -1,0 +1,167 @@
+{
+    "name": {
+        "type": "string",
+        "value": "DS3231",
+        "editable": false
+    },
+    "version": {
+        "type": "float",
+        "value": 0.1,
+        "editable": false
+    },
+    "category": {
+        "type": "string",
+        "value": "通用模拟-时钟",
+        "editable": false
+    },
+    "part_number": {
+        "type": "string",
+        "value": "DS3231",
+        "editable": false
+    },
+    "manufacturer": {
+        "type": "string",
+        "value": "Maxim Integrated",
+        "editable": false
+    },
+    "VCC": {
+        "type": "float",
+        "value": 3.3,
+        "unit": "V",
+        "editable": false
+    },
+    "VBAT": {
+        "type": "float",
+        "value": 3.0,
+        "unit": "V",
+        "editable": false
+    },
+    "TA": {
+        "type": "float",
+        "value": 25,
+        "unit": "℃",
+        "editable": false
+    },
+    "oscillator": {
+        "type": "string",
+        "value": "片内 32.768kHz TCXO（无外接晶振）",
+        "editable": false
+    },
+    "frequency-stability": {
+        "type": "string",
+        "value": "±2ppm（0°C ~ +40°C），±3.5ppm（-40°C ~ +85°C）",
+        "editable": false
+    },
+    "SQW": {
+        "type": "string",
+        "value": "1Hz / 1.024kHz / 4.096kHz / 8.192kHz（INTCN = 0）",
+        "editable": false
+    },
+    "alarms": {
+        "type": "string",
+        "value": "2 路闹钟，INT 输出（INTCN = 1）",
+        "editable": false
+    },
+    "calendar": {
+        "type": "string",
+        "value": "BCD，12/24 小时制，Century 位，闰年补偿至 2100 年",
+        "editable": false
+    },
+    "temperature-accuracy": {
+        "type": "float",
+        "value": 3,
+        "unit": "℃",
+        "editable": false
+    },
+    "i2c_scl_frequency_hz": {
+        "type": "float",
+        "value": 400000,
+        "unit": "Hz",
+        "editable": false
+    },
+    "osc_frequency_hz": {
+        "type": "float",
+        "value": 32768,
+        "unit": "Hz",
+        "editable": false
+    },
+    "ICCA": {
+        "type": "float",
+        "value": 200,
+        "unit": "µA",
+        "editable": false
+    },
+    "ICCS": {
+        "type": "float",
+        "value": 110,
+        "unit": "µA",
+        "editable": false
+    },
+    "IBATT": {
+        "type": "float",
+        "value": 0.84,
+        "unit": "µA",
+        "editable": false
+    },
+    "package": {
+        "type": "string",
+        "value": "16-pin SO（300mil）",
+        "editable": false
+    },
+    "package-length": {
+        "type": "float",
+        "value": 10.3,
+        "unit": "mm",
+        "editable": false
+    },
+    "package-width": {
+        "type": "float",
+        "value": 7.5,
+        "unit": "mm",
+        "editable": false
+    },
+    "latency": {
+        "type": "float",
+        "value": 22.5,
+        "unit": "us",
+        "editable": false
+    },
+    "power": {
+        "type": "float",
+        "value": 0.66,
+        "unit": "mW",
+        "editable": false
+    },
+    "area": {
+        "type": "float",
+        "value": 77.25,
+        "unit": "mm²",
+        "editable": false
+    },
+    "dimensions": {
+        "type": "float",
+        "unit": "mm",
+        "x": 5,
+        "y": 5
+    },
+    "ports": [
+        {
+            "name": "i2c_slave",
+            "x": 0,
+            "y": 2.5,
+            "io_type": "tlm_target_socket"
+        },
+        {
+            "name": "int_sqw",
+            "x": 5,
+            "y": 1.5,
+            "io_type": "sc_out"
+        },
+        {
+            "name": "out32k",
+            "x": 5,
+            "y": 3.5,
+            "io_type": "sc_out"
+        }
+    ]
+}

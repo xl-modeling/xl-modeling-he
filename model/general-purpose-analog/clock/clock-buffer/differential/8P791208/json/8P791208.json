@@ -1,0 +1,246 @@
+{
+    "name": {
+        "type": "string",
+        "value": "8P791208",
+        "editable": false
+    },
+    "version": {
+        "type": "float",
+        "value": 1.0,
+        "editable": false
+    },
+    "category": {
+        "type": "string",
+        "value": "通用模拟-时钟",
+        "editable": false
+    },
+    "part_number": {
+        "type": "string",
+        "value": "8P791208",
+        "editable": false
+    },
+    "manufacturer": {
+        "type": "string",
+        "value": "Renesas",
+        "editable": false
+    },
+    "device-type": {
+        "type": "string",
+        "value": "2:8",
+        "editable": false
+    },
+    "output-skew": {
+        "type": "float",
+        "value": 45,
+        "unit": "ps",
+        "editable": false
+    },
+    "additive-jitter": {
+        "type": "float",
+        "value": 0.07,
+        "unit": "ps",
+        "editable": false
+    },
+    "propagation-delay": {
+        "type": "float",
+        "value": 2000,
+        "unit": "ps",
+        "editable": false
+    },
+    "VDD": {
+        "type": "float",
+        "value": 3.3,
+        "unit": "V",
+        "editable": false
+    },
+    "output-common-mode-voltage": {
+        "type": "float",
+        "value": 1.2375,
+        "unit": "V",
+        "editable": false
+    },
+    "package-size": {
+        "type": "float",
+        "value": 25,
+        "unit": "mm²",
+        "editable": false
+    },
+    "IDD_100M": {
+        "type": "float",
+        "value": 158,
+        "unit": "mA",
+        "editable": false
+    },
+    "IDD_power-down": {
+        "type": "float",
+        "value": null,
+        "unit": "mA",
+        "editable": false
+    },
+    "PWd": {
+        "type": "float",
+        "value": 521.4,
+        "unit": "mW",
+        "editable": false
+    },
+    "die-length": {
+        "type": "float",
+        "value": 0,
+        "unit": "µm",
+        "editable": false
+    },
+    "die-width": {
+        "type": "float",
+        "value": 0,
+        "unit": "µm",
+        "editable": false
+    },
+    "die-height": {
+        "type": "float",
+        "value": 0,
+        "unit": "µm",
+        "editable": false
+    },
+    "bump-count": {
+        "type": "int",
+        "value": 0,
+        "editable": false
+    },
+    "bump-pitch": {
+        "type": "float",
+        "value": 0,
+        "unit": "µm",
+        "editable": false
+    },
+    "Vd_I3": {
+        "type": "float",
+        "value": null,
+        "unit": "V",
+        "editable": false
+    },
+    "VIH": {
+        "type": "float",
+        "value": null,
+        "unit": "V",
+        "editable": false
+    },
+    "VIL": {
+        "type": "float",
+        "value": null,
+        "unit": "V",
+        "editable": false
+    },
+    "LVTTL-clock-input": {
+        "type": "float",
+        "value": null,
+        "unit": "MHz",
+        "editable": false
+    },
+    "differential-clock-input": {
+        "type": "float",
+        "value": 0.7,
+        "unit": "GHz",
+        "editable": false,
+        "valid_range": [
+            0,
+            0.7
+        ]
+    },
+    "VOD": {
+        "type": "float",
+        "value": 356.0,
+        "unit": "mV",
+        "editable": false
+    },
+    "VOS": {
+        "type": "float",
+        "value": 1.2375,
+        "unit": "V",
+        "editable": false
+    },
+    "clock-input": {
+        "type": "string",
+        "value": "差分（LVPECL/LVDS/LVHSTL/HCSL/LVCMOS）",
+        "editable": false
+    },
+    "tr_tf_ns": {
+        "type": "float",
+        "value": 0.55,
+        "unit": "ns",
+        "editable": false
+    },
+    "jitter_ps": {
+        "type": "float",
+        "value": 0.07,
+        "unit": "ps",
+        "editable": false
+    },
+    "propagation_delay_ps": {
+        "type": "float",
+        "value": 2000,
+        "unit": "ps",
+        "editable": false
+    },
+    "voh_v": {
+        "type": "float",
+        "value": 1.4155,
+        "unit": "V",
+        "editable": false
+    },
+    "vol_v": {
+        "type": "float",
+        "value": 1.0595,
+        "unit": "V",
+        "editable": false
+    },
+    "latency": {
+        "type": "float",
+        "value": 2000,
+        "unit": "ps",
+        "editable": false
+    },
+    "power": {
+        "type": "float",
+        "value": 521.4,
+        "unit": "mW",
+        "editable": false
+    },
+    "area": {
+        "type": "float",
+        "value": 25,
+        "unit": "mm²",
+        "editable": false
+    },
+    "dimensions": {
+        "type": "float",
+        "unit": "mm",
+        "x": 5,
+        "y": 5
+    },
+    "ports": [
+        {
+            "name": "di",
+            "x": 0,
+            "y": 1.5,
+            "io_type": "sca_in"
+        },
+        {
+            "name": "dn",
+            "x": 0,
+            "y": 3.5,
+            "io_type": "sca_in"
+        },
+        {
+            "name": "q",
+            "x": 5,
+            "y": 1.5,
+            "io_type": "sca_out"
+        },
+        {
+            "name": "qn",
+            "x": 5,
+            "y": 3.5,
+            "io_type": "sca_out"
+        }
+    ]
+}

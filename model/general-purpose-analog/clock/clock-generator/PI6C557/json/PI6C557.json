@@ -1,0 +1,209 @@
+{
+    "name": {
+        "type": "string",
+        "value": "PI6C557",
+        "editable": false
+    },
+    "version": {
+        "type": "float",
+        "value": 1.0,
+        "editable": false
+    },
+    "category": {
+        "type": "string",
+        "value": "通用模拟-时钟",
+        "editable": false
+    },
+    "part_number": {
+        "type": "string",
+        "value": "PI6C557-05B",
+        "editable": false
+    },
+    "manufacturer": {
+        "type": "string",
+        "value": "Diodes Incorporated（Pericom）",
+        "editable": false
+    },
+    "clock-input": {
+        "type": "string",
+        "value": "25MHz 晶体或时钟输入",
+        "editable": false
+    },
+    "output-type": {
+        "type": "string",
+        "value": "HCSL 差分（可配置为 LVDS 兼容电平）",
+        "editable": false
+    },
+    "output-count": {
+        "type": "int",
+        "value": 4,
+        "editable": false
+    },
+    "input-frequency": {
+        "type": "float",
+        "value": 25,
+        "unit": "MHz",
+        "editable": false
+    },
+    "output-frequency": {
+        "type": "float",
+        "value": 100,
+        "unit": "MHz",
+        "editable": false
+    },
+    "spread-spectrum": {
+        "type": "string",
+        "value": "无扩频（S[2:0] = 011）；可选 -0.5% / -1.0% / -1.5% 下扩频",
+        "editable": false
+    },
+    "cycle-to-cycle-jitter": {
+        "type": "float",
+        "value": 40,
+        "unit": "ps",
+        "editable": false
+    },
+    "PCIe3-RMS-jitter": {
+        "type": "float",
+        "value": 0.48,
+        "unit": "ps",
+        "editable": false
+    },
+    "rise-time-25-75": {
+        "type": "float",
+        "value": 332,
+        "unit": "ps",
+        "editable": false
+    },
+    "fall-time-75-25": {
+        "type": "float",
+        "value": 344,
+        "unit": "ps",
+        "editable": false
+    },
+    "output-skew": {
+        "type": "float",
+        "value": 50,
+        "unit": "ps",
+        "editable": false
+    },
+    "VOH": {
+        "type": "float",
+        "value": 0.7,
+        "unit": "V",
+        "editable": false
+    },
+    "VOL": {
+        "type": "float",
+        "value": 0.0,
+        "unit": "V",
+        "editable": false
+    },
+    "VDD": {
+        "type": "float",
+        "value": 3.3,
+        "unit": "V",
+        "editable": false
+    },
+    "IDD": {
+        "type": "float",
+        "value": 105,
+        "unit": "mA",
+        "editable": false
+    },
+    "startup-time": {
+        "type": "float",
+        "value": 3.0,
+        "unit": "ms",
+        "editable": false
+    },
+    "package": {
+        "type": "string",
+        "value": "TSSOP-20（173mil 宽）",
+        "editable": false
+    },
+    "package-length": {
+        "type": "float",
+        "value": 6.5,
+        "unit": "mm",
+        "editable": false
+    },
+    "package-width": {
+        "type": "float",
+        "value": 4.4,
+        "unit": "mm",
+        "editable": false
+    },
+    "freq_hz": {
+        "type": "float",
+        "value": 100000000.0,
+        "unit": "Hz",
+        "editable": false
+    },
+    "duty_cycle": {
+        "type": "float",
+        "value": 0.5,
+        "editable": false
+    },
+    "skew_ps": {
+        "type": "float",
+        "value": 50,
+        "unit": "ps",
+        "editable": false
+    },
+    "jitter_ps": {
+        "type": "float",
+        "value": 16.33,
+        "unit": "ps",
+        "editable": false
+    },
+    "tr_tf_ps": {
+        "type": "float",
+        "value": 676,
+        "unit": "ps",
+        "editable": false
+    },
+    "voh_v": {
+        "type": "float",
+        "value": 0.7,
+        "unit": "V",
+        "editable": false
+    },
+    "vol_v": {
+        "type": "float",
+        "value": 0.0,
+        "unit": "V",
+        "editable": false
+    },
+    "latency": {
+        "type": "float",
+        "value": 3.0,
+        "unit": "ms",
+        "editable": false
+    },
+    "power": {
+        "type": "float",
+        "value": 346.5,
+        "unit": "mW",
+        "editable": false
+    },
+    "area": {
+        "type": "float",
+        "value": 28.6,
+        "unit": "mm²",
+        "editable": false
+    },
+    "dimensions": {
+        "type": "float",
+        "unit": "mm",
+        "x": 5,
+        "y": 5
+    },
+    "ports": [
+        {
+            "name": "clk",
+            "x": 5,
+            "y": 2.5,
+            "io_type": "sca_out"
+        }
+    ]
+}

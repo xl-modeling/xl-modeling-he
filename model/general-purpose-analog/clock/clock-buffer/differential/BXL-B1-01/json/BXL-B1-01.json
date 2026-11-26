@@ -1,0 +1,191 @@
+{
+    "name": {
+        "type": "string",
+        "value": "BXL-B1-01",
+        "editable": false
+    },
+    "version": {
+        "type": "float",
+        "value": 0.1,
+        "editable": false
+    },
+    "category": {
+        "type": "string",
+        "value": "通用模拟-时钟",
+        "editable": false
+    },
+    "part_number": {
+        "type": "string",
+        "value": "BXL-B1-01",
+        "editable": false
+    },
+    "manufacturer": {
+        "type": "string",
+        "value": "北京微电子技术研究所",
+        "editable": false
+    },
+    "device-type": {
+        "type": "string",
+        "value": "1:1，单路差分输入、差分输出（Q / QN）",
+        "editable": false
+    },
+    "VCC": {
+        "type": "float",
+        "value": 3.3,
+        "unit": "V",
+        "editable": false
+    },
+    "fmax": {
+        "type": "float",
+        "value": 4.99,
+        "unit": "GHz",
+        "editable": false,
+        "valid_range": [
+            0,
+            4.99
+        ]
+    },
+    "tr-tf-20-80": {
+        "type": "float",
+        "value": 0.99,
+        "unit": "ns",
+        "editable": false
+    },
+    "additive-jitter": {
+        "type": "float",
+        "value": 0.98,
+        "unit": "ps",
+        "editable": false
+    },
+    "IDD": {
+        "type": "float",
+        "value": 0.98,
+        "unit": "A",
+        "editable": false
+    },
+    "PWd": {
+        "type": "float",
+        "value": 3.26,
+        "unit": "W",
+        "editable": false
+    },
+    "input-termination": {
+        "type": "string",
+        "value": "D、DN 间 100Ω 片上端接，中心抽头 VT；VREF 用于交流耦合输入偏置",
+        "editable": false
+    },
+    "die-length": {
+        "type": "float",
+        "value": 1352,
+        "unit": "µm",
+        "editable": false
+    },
+    "die-width": {
+        "type": "float",
+        "value": 1243,
+        "unit": "µm",
+        "editable": false
+    },
+    "die-height": {
+        "type": "float",
+        "value": 758,
+        "unit": "µm",
+        "editable": false
+    },
+    "bump-count": {
+        "type": "int",
+        "value": 16,
+        "editable": false
+    },
+    "bump-pitch": {
+        "type": "float",
+        "value": 210,
+        "unit": "µm",
+        "editable": false
+    },
+    "clock-input": {
+        "type": "string",
+        "value": "差分（D / DN）",
+        "editable": false
+    },
+    "tr_tf_ns": {
+        "type": "float",
+        "value": 0.08,
+        "unit": "ns",
+        "editable": false
+    },
+    "jitter_ps": {
+        "type": "float",
+        "value": 0.98,
+        "unit": "ps",
+        "editable": false
+    },
+    "propagation_delay_ps": {
+        "type": "float",
+        "value": 100,
+        "unit": "ps",
+        "editable": false
+    },
+    "voh_v": {
+        "type": "float",
+        "value": 3.3,
+        "unit": "V",
+        "editable": false
+    },
+    "vol_v": {
+        "type": "float",
+        "value": 0.4,
+        "unit": "V",
+        "editable": false
+    },
+    "latency": {
+        "type": "float",
+        "value": 100,
+        "unit": "ps",
+        "editable": false
+    },
+    "power": {
+        "type": "float",
+        "value": 3260.0,
+        "unit": "mW",
+        "editable": false
+    },
+    "area": {
+        "type": "float",
+        "value": 1.6805,
+        "unit": "mm²",
+        "editable": false
+    },
+    "dimensions": {
+        "type": "float",
+        "unit": "mm",
+        "x": 5,
+        "y": 5
+    },
+    "ports": [
+        {
+            "name": "di",
+            "x": 0,
+            "y": 1.5,
+            "io_type": "sca_in"
+        },
+        {
+            "name": "dn",
+            "x": 0,
+            "y": 3.5,
+            "io_type": "sca_in"
+        },
+        {
+            "name": "q",
+            "x": 5,
+            "y": 1.5,
+            "io_type": "sca_out"
+        },
+        {
+            "name": "qn",
+            "x": 5,
+            "y": 3.5,
+            "io_type": "sca_out"
+        }
+    ]
+}

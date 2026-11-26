@@ -1,0 +1,211 @@
+{
+    "name": {
+        "type": "string",
+        "value": "JXLLM3880",
+        "editable": false
+    },
+    "version": {
+        "type": "float",
+        "value": 1.0,
+        "editable": false
+    },
+    "category": {
+        "type": "string",
+        "value": "通用模拟-时钟",
+        "editable": false
+    },
+    "part_number": {
+        "type": "string",
+        "value": "JXLLM3880",
+        "editable": false
+    },
+    "manufacturer": {
+        "type": "string",
+        "value": "中国电子科技集团公司第五十八研究所",
+        "editable": false
+    },
+    "function": {
+        "type": "string",
+        "value": "电源时序控制：EN 上升后 FLAG1→FLAG2→FLAG3 依次释放，EN 下降后 FLAG3→FLAG2→FLAG1 依次拉低",
+        "editable": false
+    },
+    "outputs": {
+        "type": "string",
+        "value": "3 路开漏输出 FLAG1 ~ FLAG3",
+        "editable": false
+    },
+    "typical-delay": {
+        "type": "float",
+        "value": 30,
+        "unit": "ms",
+        "editable": false
+    },
+    "td_ms": {
+        "type": "float",
+        "value": [
+            30.4,
+            30.0,
+            30.0,
+            30.4,
+            30.0,
+            30.0
+        ],
+        "unit": "ms",
+        "editable": false
+    },
+    "delay-tolerance-td2356": {
+        "type": "float",
+        "value": 20,
+        "unit": "%",
+        "editable": false
+    },
+    "delay-tolerance-td14": {
+        "type": "float",
+        "value": 25,
+        "unit": "%",
+        "editable": false
+    },
+    "VCC": {
+        "type": "float",
+        "value": 3.3,
+        "unit": "V",
+        "editable": false
+    },
+    "VCC-range": {
+        "type": "string",
+        "value": "2.7V ~ 5.0V",
+        "editable": false
+    },
+    "IQ": {
+        "type": "float",
+        "value": 80,
+        "unit": "µA",
+        "editable": false
+    },
+    "VEN": {
+        "type": "string",
+        "value": "1.0V ~ 1.4V",
+        "editable": false
+    },
+    "IEN": {
+        "type": "string",
+        "value": "-9µA ~ -4.5µA（VEN = 0V）",
+        "editable": false
+    },
+    "VOL": {
+        "type": "float",
+        "value": 0.4,
+        "unit": "V",
+        "editable": false
+    },
+    "IFLAG": {
+        "type": "float",
+        "value": 20,
+        "unit": "nA",
+        "editable": false
+    },
+    "TA": {
+        "type": "string",
+        "value": "-55℃ ~ 125℃",
+        "editable": false
+    },
+    "die-length": {
+        "type": "float",
+        "value": 2000,
+        "unit": "µm",
+        "editable": false
+    },
+    "die-width": {
+        "type": "float",
+        "value": 2000,
+        "unit": "µm",
+        "editable": false
+    },
+    "die-height": {
+        "type": "float",
+        "value": 475,
+        "unit": "µm",
+        "editable": false
+    },
+    "bump-count": {
+        "type": "int",
+        "value": 9,
+        "editable": false
+    },
+    "bump-pitch": {
+        "type": "float",
+        "value": 500,
+        "unit": "µm",
+        "editable": false
+    },
+    "rise_delays_ms": {
+        "type": "float",
+        "value": [
+            30.4,
+            60.4,
+            90.4
+        ],
+        "unit": "ms",
+        "editable": false
+    },
+    "fall_delays_ms": {
+        "type": "float",
+        "value": [
+            90.4,
+            60.4,
+            30.4
+        ],
+        "unit": "ms",
+        "editable": false
+    },
+    "latency": {
+        "type": "float",
+        "value": 90.4,
+        "unit": "ms",
+        "editable": false
+    },
+    "power": {
+        "type": "float",
+        "value": 0.264,
+        "unit": "mW",
+        "editable": false
+    },
+    "area": {
+        "type": "float",
+        "value": 4.0,
+        "unit": "mm²",
+        "editable": false
+    },
+    "dimensions": {
+        "type": "float",
+        "unit": "mm",
+        "x": 5,
+        "y": 5
+    },
+    "ports": [
+        {
+            "name": "in",
+            "x": 0,
+            "y": 2.5,
+            "io_type": "sc_in"
+        },
+        {
+            "name": "tap_0",
+            "x": 5,
+            "y": 1.25,
+            "io_type": "sc_out"
+        },
+        {
+            "name": "tap_1",
+            "x": 5,
+            "y": 2.5,
+            "io_type": "sc_out"
+        },
+        {
+            "name": "tap_2",
+            "x": 5,
+            "y": 3.75,
+            "io_type": "sc_out"
+        }
+    ]
+}

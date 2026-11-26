@@ -1,0 +1,241 @@
+{
+    "name": {
+        "type": "string",
+        "value": "AD9508",
+        "editable": false
+    },
+    "version": {
+        "type": "float",
+        "value": 1.0,
+        "editable": false
+    },
+    "category": {
+        "type": "string",
+        "value": "通用模拟-时钟",
+        "editable": false
+    },
+    "part_number": {
+        "type": "string",
+        "value": "AD9508",
+        "editable": false
+    },
+    "manufacturer": {
+        "type": "string",
+        "value": "Analog Devices",
+        "editable": false
+    },
+    "fanout": {
+        "type": "string",
+        "value": "1:4",
+        "editable": false
+    },
+    "clock-input": {
+        "type": "string",
+        "value": "差分时钟输入（1.65GHz），亦可单端 CMOS 输入（250MHz）",
+        "editable": false
+    },
+    "VDD": {
+        "type": "float",
+        "value": 3.3,
+        "unit": "V",
+        "editable": false
+    },
+    "fMAX": {
+        "type": "float",
+        "value": 1.65,
+        "unit": "GHz",
+        "editable": false
+    },
+    "tPD-LVDS": {
+        "type": "float",
+        "value": 2010,
+        "unit": "ps",
+        "editable": false
+    },
+    "within-device-skew": {
+        "type": "float",
+        "value": 48,
+        "unit": "ps",
+        "editable": false
+    },
+    "part-to-part-skew": {
+        "type": "float",
+        "value": 781,
+        "unit": "ps",
+        "editable": false
+    },
+    "jitter-rms": {
+        "type": "float",
+        "value": 0.041,
+        "unit": "ps",
+        "editable": false
+    },
+    "tr-tf-20-80": {
+        "type": "float",
+        "value": 152,
+        "unit": "ps",
+        "editable": false
+    },
+    "VOD": {
+        "type": "float",
+        "value": 375,
+        "unit": "mV",
+        "editable": false
+    },
+    "VOS": {
+        "type": "float",
+        "value": 1.18,
+        "unit": "V",
+        "editable": false
+    },
+    "VOH": {
+        "type": "float",
+        "value": 1.3675,
+        "unit": "V",
+        "editable": false
+    },
+    "VOL": {
+        "type": "float",
+        "value": 0.9925,
+        "unit": "V",
+        "editable": false
+    },
+    "VICM": {
+        "type": "float",
+        "value": 1.05,
+        "unit": "V",
+        "editable": false
+    },
+    "input-sensitivity": {
+        "type": "float",
+        "value": 360,
+        "unit": "mV",
+        "editable": false
+    },
+    "IDD": {
+        "type": "float",
+        "value": 152,
+        "unit": "mA",
+        "editable": false
+    },
+    "package": {
+        "type": "string",
+        "value": "LFCSP-24（CP-24-7）",
+        "editable": false
+    },
+    "package-length": {
+        "type": "float",
+        "value": 4.0,
+        "unit": "mm",
+        "editable": false
+    },
+    "package-width": {
+        "type": "float",
+        "value": 4.0,
+        "unit": "mm",
+        "editable": false
+    },
+    "output_n": {
+        "type": "int",
+        "value": 4,
+        "editable": false
+    },
+    "skew_ps": {
+        "type": "float",
+        "value": 48,
+        "unit": "ps",
+        "editable": false
+    },
+    "jitter_ps": {
+        "type": "float",
+        "value": 0.041,
+        "unit": "ps",
+        "editable": false
+    },
+    "propagation_delay_ps": {
+        "type": "float",
+        "value": 2010,
+        "unit": "ps",
+        "editable": false
+    },
+    "tr_tf_ps": {
+        "type": "float",
+        "value": 253.33,
+        "unit": "ps",
+        "editable": false
+    },
+    "voh_v": {
+        "type": "float",
+        "value": 1.3675,
+        "unit": "V",
+        "editable": false
+    },
+    "vol_v": {
+        "type": "float",
+        "value": 0.9925,
+        "unit": "V",
+        "editable": false
+    },
+    "vth_v": {
+        "type": "float",
+        "value": 1.05,
+        "unit": "V",
+        "editable": false
+    },
+    "latency": {
+        "type": "float",
+        "value": 2010,
+        "unit": "ps",
+        "editable": false
+    },
+    "power": {
+        "type": "float",
+        "value": 501.6,
+        "unit": "mW",
+        "editable": false
+    },
+    "area": {
+        "type": "float",
+        "value": 16.0,
+        "unit": "mm²",
+        "editable": false
+    },
+    "dimensions": {
+        "type": "float",
+        "unit": "mm",
+        "x": 5,
+        "y": 5
+    },
+    "ports": [
+        {
+            "name": "iclk",
+            "x": 0,
+            "y": 2.5,
+            "io_type": "sca_in"
+        },
+        {
+            "name": "oclk_0",
+            "x": 5,
+            "y": 1.0,
+            "io_type": "sca_out"
+        },
+        {
+            "name": "oclk_1",
+            "x": 5,
+            "y": 2.0,
+            "io_type": "sca_out"
+        },
+        {
+            "name": "oclk_2",
+            "x": 5,
+            "y": 3.0,
+            "io_type": "sca_out"
+        },
+        {
+            "name": "oclk_3",
+            "x": 5,
+            "y": 4.0,
+            "io_type": "sca_out"
+        }
+    ]
+}
