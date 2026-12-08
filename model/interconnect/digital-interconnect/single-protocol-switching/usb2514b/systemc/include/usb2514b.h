@@ -30,6 +30,7 @@
 #include <string>
 #include <systemc>
 #include <tlm.h>
+#include "../../../../protocols/usb.h"
 #include <tlm_utils/simple_initiator_socket.h>
 #include <tlm_utils/simple_target_socket.h>
 
@@ -37,34 +38,15 @@ class USB2514B : public sc_core::sc_module {
 public:
     static const unsigned kPorts = 4;  // 下游口数量，USB2514B为4口，数据手册p.1、图3-3；其他USB251xB型号不在本模型范围
 
-    enum class TransferType { control, bulk, interrupt };  // 传输类型：控制含SETUP、数据（可空）、状态；批量／中断只有数据阶段
-    enum class Speed { high, full, low };                  // 设备速率，USB 2.0
-    enum class Handshake { none, ack, nak, stall };        // 握手结果：none无设备应答；nak表示设备或集线器暂无数据；stall为协议STALL
-    enum class BusEvent { none, reset, suspend, resume };  // 总线事件（仅TLM_IGNORE_COMMAND使用）：none＝探测；reset＝总线复位；suspend／resume＝挂起／恢复
+    using TransferType = interconnect::usb::TransferType;
+    using Speed = interconnect::usb::Speed;
+    using Handshake = interconnect::usb::Handshake;
+    using BusEvent = interconnect::usb::BusEvent;
 
-    struct SetupPacket {                  // USB SETUP包的8个字段，USB 2.0 §9.3
-        uint8_t bmRequestType = 0;        // 请求类型；bit7为数据方向，bit6:5为类型（0标准、1类），bit4:0为接收者（0设备、3其他即端口）
-        uint8_t bRequest = 0;             // 请求号
-        uint16_t wValue = 0;              // 参数；特性请求中为特性选择符，描述符请求中高字节为描述符类型、低字节为索引
-        uint16_t wIndex = 0;              // 参数；端口请求中为逻辑端口号（从1开始）
-        uint16_t wLength = 0;             // 数据阶段长度，字节
-    };
+    using SetupPacket = interconnect::usb::SetupPacket;
 
     // 每次USB传输附带的信息。输入字段由主机填写；输出字段由认领传输的设备或集线器回写
-    struct UsbExtension : tlm::tlm_extension<UsbExtension> {
-        uint8_t device_address = 0;                 // 输入：目标设备地址，0–127；0为默认地址（未分配）
-        uint8_t endpoint = 0;                       // 输入：端点号；控制传输为0，集线器状态变化端点为1
-        TransferType type = TransferType::control;  // 输入：传输类型
-        bool in = false;                            // 输入：数据方向，true=设备到主机；设备据此决定读写，集线器只用传输类型
-        SetupPacket setup;                          // 输入：仅控制传输使用
-        BusEvent bus_event = BusEvent::none;        // 输入：仅TLM_IGNORE_COMMAND使用，见BusEvent
-        Speed speed = Speed::high;                  // 上游总线复位事件时为输入（主机能力，决定集线器工作为高速或全速集线器）；下游探测时为输出（设备回写速率）
-        Handshake handshake = Handshake::none;      // 输出：握手结果，ack、nak或stall时有设备应答
-        unsigned actual_length = 0;                 // 输出：实际传输的数据字节数；IN时为设备返回字节数，短包时小于数据长度
-
-        tlm::tlm_extension_base* clone() const override { return new UsbExtension(*this); }
-        void copy_from(const tlm::tlm_extension_base& e) override { *this = static_cast<const UsbExtension&>(e); }
-    };
+    using UsbExtension = interconnect::usb::UsbExtension;
 
     tlm_utils::simple_target_socket<USB2514B> upstream;                       // 上游口，接主机；一次b_transport=一次完整USB传输，须在SC_THREAD中调用（内部会wait）
     tlm_utils::simple_initiator_socket_optional<USB2514B> downstream[kPorts]; // 下游口1–4（下标0–3，物理口）；未绑定的口视为无设备
@@ -81,7 +63,7 @@ public:
     SC_HAS_PROCESS(USB2514B);
     USB2514B(sc_core::sc_module_name name, const std::string& config_file);  // 构造时读取并检查json，失败抛异常
 
-    void b_transport(tlm::tlm_generic_payload& trans, sc_core::sc_time& delay);        // 上游口入口；delay参数不使用，时间由内部wait体现
+    void b_transport(tlm::tlm_generic_payload& trans, sc_core::sc_time& delay);        // 上游USB入口；先消耗并清零传入delay，再处理总线事件或完整传输
     void smbus_b_transport(tlm::tlm_generic_payload& trans, sc_core::sc_time& delay);  // SMBus口入口；不加时间
     void start_of_simulation() override;  // 仿真开始前探测已绑定的下游口，相当于上电后的连接检测
 
@@ -204,6 +186,7 @@ private:
     sc_core::sc_time upstream_free_;      // 上游口占用至此时刻
     sc_core::sc_time downstream_free_[kPorts + 1] = {};  // 各下游口（中继）占用至此时刻，下标1–4
     sc_core::sc_time tt_free_[kPorts + 1] = {};          // 各TT占用至此时刻，下标1–4；单TT时只用下标1
+    sc_core::sc_signal<bool> upstream_attached_{"upstream_attached"}; // Driven by drive_pins.
     sc_core::sc_event pins_ev_;           // 状态改变，通知drive_pins更新输出引脚
     sc_core::sc_event attach_ev_;         // SMBus写入了USB_ATTACH
     sc_core::sc_event oc_ev_;             // OC_TIMER到时
@@ -226,8 +209,8 @@ private:
     void port_proc(unsigned p);                        // 端口后台线程（sc_spawn启动）：执行端口复位和恢复
     void notify_pins() { pins_ev_.notify(sc_core::SC_ZERO_TIME); }  // 请求更新输出引脚
     void bus_event(UsbExtension& e);                   // 上游口收到的总线事件
-    void probe(unsigned p, BusEvent ev);               // 向下游口p发TLM_IGNORE_COMMAND；none／reset时设备回写速率并刷新连接状态，reset时设备恢复默认地址0；suspend／resume只通知设备
-    void answer(tlm::tlm_generic_payload& trans, UsbExtension& e, Handshake h);  // 按握手结果设置握手字段与TLM响应
+    void probe(unsigned p, BusEvent ev, bool watch = false);               // 向下游口p发TLM_IGNORE_COMMAND；none／reset时设备回写速率并刷新连接状态，reset时设备恢复默认地址0；suspend／resume只通知设备
+
     Handshake hub_request(tlm::tlm_generic_payload& trans, UsbExtension& e);     // 集线器自身的控制请求：标准请求与集线器类请求
     Handshake hub_standard(tlm::tlm_generic_payload& trans, UsbExtension& e);    // 标准请求：地址、配置、描述符、状态、特性、接口
     Handshake hub_class(tlm::tlm_generic_payload& trans, UsbExtension& e);       // 集线器类请求：集线器与端口的状态、特性、描述符、TT请求
@@ -247,8 +230,8 @@ private:
     unsigned max_packet(TransferType t, Speed s) const;  // 每包最大数据字节：控制HS／FS 64、LS 8；批量HS 512、FS 64；中断HS 1024、FS 64、LS 8
     double bps_of(Speed s) const;                      // 速率对应的线速，bit/s
     unsigned overhead_of(Speed s) const;               // 速率对应的每包协议开销，字节
-    void direct_transfer(unsigned n, TransferType t, sc_core::sc_time* down_free, Speed s);  // 直接传输：占用上游，经中继时同时占用下游口；速率s为线上速率（高速集线器的高速设备或集线器自身为高速，全速集线器下为全速／低速）
-    void tt_transfer(unsigned n, TransferType t, unsigned p, Speed s);                      // 全速／低速设备经高速集线器：上游start-split、该口TT、上游complete-split
+    void direct_transfer(UsbExtension& e, unsigned n, TransferType t, sc_core::sc_time* down_free, Speed s);  // 直接传输：占用上游，经中继时同时占用下游口；速率s为线上速率（高速集线器的高速设备或集线器自身为高速，全速集线器下为全速／低速）
+    void tt_transfer(UsbExtension& e, unsigned n, TransferType t, unsigned p, Speed s);                      // 全速／低速设备经高速集线器：上游start-split、该口TT、上游complete-split
     void occupy(sc_core::sc_time& free_at, sc_core::sc_time duration);          // 占用资源直到free_at，等待时间计入
     void spend(sc_core::sc_time t);                    // 推进仿真时间t；timing_enabled为false时不推进
     void set_power();                                  // 按状态（复位／挂起／未配置／已配置口数）查表，更新当前功率

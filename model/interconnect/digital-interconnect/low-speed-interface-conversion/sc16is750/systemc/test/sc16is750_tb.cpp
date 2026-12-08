@@ -8,6 +8,7 @@
 //   --spi：在配置副本中把spi_mode改为true后，运行SPI子集
 // UART对端（UartPeer）模拟另一端的UART：向DUT发送字符，并记录DUT发出的字符及时刻。
 #include "sc16is750.h"
+#include "../../../../protocols/i2c.h"
 
 #include <cmath>
 #include <cstdio>
@@ -115,7 +116,7 @@ public:
 
     // ---- I2C/SPI事务 ----
     tlm_response_status xfer(tlm_command cmd, std::vector<uint8_t>& b, SC16IS750::I2cReadExtension* ext = nullptr,
-                             uint8_t addr = 0x48) {
+                             uint8_t addr = 0x48, interconnect::i2c::Extension* frame = nullptr) {
         tlm_generic_payload t;
         sc_time delay = SC_ZERO_TIME;
         t.set_command(cmd);
@@ -124,7 +125,9 @@ public:
         t.set_data_length(unsigned(b.size()));
         t.set_response_status(TLM_INCOMPLETE_RESPONSE);
         if (ext) t.set_extension(new SC16IS750::I2cReadExtension(*ext));  // 载荷持有副本，析构时释放
+        if (frame) t.set_extension(frame);
         wave::transport(std::string(this->name()) + ".i2c", i2c, t, delay);
+        if (frame) t.clear_extension(frame);
         settle();  // 让收发线程在访问之间运行（untimed时也一样）
         return t.get_response_status();
     }
@@ -154,13 +157,15 @@ public:
         wr(R::EFR, v);
         wr(R::LCR, lcr_);
     }
-    tlm_response_status spi_xfer(std::vector<uint8_t>& b, double sclk, std::vector<uint8_t>& miso) {
+    tlm_response_status spi_xfer(std::vector<uint8_t>& b, double sclk, std::vector<uint8_t>& miso,
+                                 bool wire_time_elapsed = false) {
         SC16IS750::SpiExtension* ext = new SC16IS750::SpiExtension;  // 载荷持有，析构时释放
         ext->sclk_hz = sclk;
+        ext->wire_time_elapsed = wire_time_elapsed;
         tlm_generic_payload t;
         sc_time delay = SC_ZERO_TIME;
         t.set_command(TLM_WRITE_COMMAND);
-        t.set_address(0);
+        t.set_address(1);  // CS0 is selected.
         t.set_data_ptr(b.data());
         t.set_data_length(unsigned(b.size()));
         t.set_streaming_width(unsigned(b.size()));
@@ -751,7 +756,11 @@ public:
         // 20. 软件复位：IOControl[3]写1，器件回NACK，寄存器复位，SPR与除数保持（表30注8、p.31）
         wr(R::SPR, 0x33);
         wr(R::IER, 0x0F);
-        CHECK(wst(R::IOCONTROL, {0x08}) == TLM_GENERIC_ERROR_RESPONSE);
+        std::vector<uint8_t> soft_reset{uint8_t(R::IOCONTROL << 3), 0x08, 0, 0, 0};
+        interconnect::i2c::Extension reset_result;
+        CHECK(xfer(TLM_WRITE_COMMAND, soft_reset, nullptr, 0x48, &reset_result) == TLM_GENERIC_ERROR_RESPONSE);
+        CHECK(reset_result.nack_at == 2); // Address=0, subaddress=1, reset byte=2.
+
         CHECK(rd(R::IER) == 0x00 && rd(R::SPR) == 0x33);
         CHECK(rd(R::IOCONTROL) == 0x00);
 
@@ -789,6 +798,16 @@ public:
         CHECK(spi_xfer(f, 1e6, miso) == TLM_OK_RESPONSE);
         std::vector<uint8_t> ii = {0x90, 0x00};        // 读IIR（R/W=1，A=0010）：FIFO使能时无中断为0xC1
         CHECK(spi_xfer(ii, 4e6, miso) == TLM_OK_RESPONSE && miso[1] == NONE_FIFO);
+
+        // A software reset ends the frame at byte two in either delivery mode.
+        std::vector<uint8_t> soft_reset = {0x70, 0x08, 0x01};
+        std::vector<uint8_t> read_ioctl = {0xf0, 0};
+        for (bool at_frame_end : {false, true}) {
+            const sc_time start = sc_time_stamp();
+            CHECK(spi_xfer(soft_reset, 4e6, miso, at_frame_end) == TLM_GENERIC_ERROR_RESPONSE);
+            if (timed) CHECK(sc_time_stamp() - start == (at_frame_end ? SC_ZERO_TIME : sc_time(4, SC_US)));
+            CHECK(spi_xfer(read_ioctl, 4e6, miso) == TLM_OK_RESPONSE && miso[1] == 0);
+        }
     }
 
     void finish() {

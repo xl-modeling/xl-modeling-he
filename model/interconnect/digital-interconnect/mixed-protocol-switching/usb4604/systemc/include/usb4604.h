@@ -10,8 +10,8 @@
 // I2C：一次b_transport = 一条I2C报文（START…STOP），约定与pca9555／sc18is606相同：
 //      address = 7位器件地址；写时data[0]为第一个字节；地址未应答 → TLM_ADDRESS_ERROR_RESPONSE；
 //      数据未应答 → TLM_GENERIC_ERROR_RESPONSE。
-//      I2C字节时间由从机模型按自己的i2c_clock计算，本模型只加HFC固件时间，不重复计算。
-//      系统中从机的i2c_clock须设为hfc_i2c_clock（62.5 kHz，AN1941 p.3）。
+//      从机已计字节时间时须置target_clocked；否则HFC按每字节9个SCL补足至最后一个应答或NACK。
+//      公共I2C扩展携带hfc_i2c_clock（62.5 kHz，AN1941 p.3）；从机的伸钟与延迟注释另计。
 // 时间：本模型在b_transport内用wait()计时，因此须在SC_THREAD中调用。
 //       json中timing_enabled为false时，所有时间与能耗为0（功能运行）。
 // 参数：全部来自json/usb4604.json。
@@ -24,6 +24,8 @@
 #include <string>
 #include <systemc>
 #include <tlm.h>
+#include "../../../../protocols/usb.h"
+#include "../../../../protocols/i2c.h"
 #include <tlm_utils/simple_initiator_socket.h>
 #include <tlm_utils/simple_target_socket.h>
 
@@ -32,33 +34,15 @@ public:
     static const unsigned kPorts = 4;    // 下游口数量，接USB设备，USB4604 p.1
     static const unsigned kHfcPort = 5;  // 内部第5口，接HFC，AN1941 p.2
 
-    enum class TransferType { control, bulk };  // 传输类型：控制传输含SETUP、数据（可空）、状态；批量传输只有数据阶段
-    enum class Speed { high, full };            // 设备速率；低速设备未建模
-    enum class Handshake { none, ack, stall };  // 握手结果：none表示无设备应答；stall为设备或集线器拒绝（协议STALL）
+    using TransferType = interconnect::usb::TransferType;
+    using Speed = interconnect::usb::Speed;
+    using Handshake = interconnect::usb::Handshake;
+    using BusEvent = interconnect::usb::BusEvent;
 
-    struct SetupPacket {                  // USB SETUP包的8个字段，USB 2.0 §9.3
-        uint8_t bmRequestType = 0;        // 请求类型；bit7为数据方向，1=设备到主机
-        uint8_t bRequest = 0;             // 请求号；厂商请求0x70–0x72，见AN1941
-        uint16_t wValue = 0;              // 参数；I2C命令中高字节为控制标志，低字节为7位地址左移一位后的字节（含R/W位）
-        uint16_t wIndex = 0;              // 参数；端口特性请求中为端口号
-        uint16_t wLength = 0;             // 数据阶段长度，字节
-    };
+    using SetupPacket = interconnect::usb::SetupPacket;
 
     // 每次USB传输附带的信息。输入字段由主机填写；输出字段由认领传输的设备或集线器回写
-    struct UsbExtension : tlm::tlm_extension<UsbExtension> {
-        uint8_t device_address = 0;                 // 输入：目标设备地址，0–127；0为默认地址（未分配）
-        uint8_t endpoint = 0;                       // 输入：端点号；控制传输为0
-        TransferType type = TransferType::control;  // 输入：传输类型
-        bool in = false;                            // 输入：数据方向，true=设备到主机；设备据此决定读写，集线器只用传输类型
-        SetupPacket setup;                          // 输入：仅控制传输使用
-        bool bus_reset = false;                     // 输入：仅探测（TLM_IGNORE_COMMAND）时使用；true表示总线复位，设备恢复默认地址0
-        Speed speed = Speed::high;                  // 输出：探测时设备回写其速率；集线器据此建立端口速率
-        Handshake handshake = Handshake::none;      // 输出：握手结果，ack或stall时有设备应答
-        unsigned actual_length = 0;                 // 输出：实际传输的数据字节数；IN时为设备返回字节数，短包时小于数据长度
-
-        tlm::tlm_extension_base* clone() const override { return new UsbExtension(*this); }
-        void copy_from(const tlm::tlm_extension_base& e) override { *this = static_cast<const UsbExtension&>(e); }
-    };
+    using UsbExtension = interconnect::usb::UsbExtension;
 
     tlm_utils::simple_target_socket<USB4604> upstream;                             // 上游口，接主机；一次b_transport=一次完整USB传输，须在SC_THREAD中调用（内部会wait）
     tlm_utils::simple_initiator_socket_optional<USB4604> downstream[kPorts];       // 下游口1–4（下标0–3）；未绑定的口视为无设备
@@ -67,7 +51,7 @@ public:
     SC_HAS_PROCESS(USB4604);
     USB4604(sc_core::sc_module_name name, const std::string& config_file);  // 构造时读取并检查json，失败抛异常
 
-    void b_transport(tlm::tlm_generic_payload& trans, sc_core::sc_time& delay);  // 上游口入口；delay参数不使用，时间由内部wait体现
+    void b_transport(tlm::tlm_generic_payload& trans, sc_core::sc_time& delay);  // 上游USB入口；先消耗并清零传入delay，再处理总线事件或完整传输
     void start_of_simulation() override;  // 仿真开始前探测已绑定的下游口，相当于上电后的连接检测
 
     // 外部可读信息（取自json，构造时缓存）
@@ -76,7 +60,7 @@ public:
     double get_latency() const { return latency_ns_; }         // 典型延迟，ns：高速事务经本集线器的往返中继（2×hub_delay），不含设备与I2C时间
     double get_power() const { return typical_power_mw_; }     // 典型工作功耗，mW：USB上游、1个高速设备
     double get_area() const { return area_mm2_; }              // 封装占板面积，mm²，48-SQFN 7×7，不是裸片面积
-    double get_i2c_clock() const { return hfc_i2c_hz_; }       // HFC的I2C时钟，Hz；系统中从机的i2c_clock须与此一致
+    double get_i2c_clock() const { return hfc_i2c_hz_; }       // HFC的I2C时钟，Hz；通过I2C扩展传给下游
 
     // 可测性接口
     uint8_t hub_address() const { return hub_addr_; }                 // 集线器当前地址
@@ -99,7 +83,7 @@ private:
     uint16_t hfc_vid_ = 0;         // HFC的VID，0x0424，AN1941 p.2
     uint16_t hfc_pid_ = 0;         // HFC的PID，0x2530，AN1941 p.2
     unsigned i2c_max_bytes_ = 0;   // 一条I2C命令最多字节数，255，AN1941 p.3
-    double hfc_i2c_hz_ = 0;        // HFC的I2C时钟，Hz，62.5 kHz，AN1941 p.3；只作为系统约定，本模型不用它计时
+    double hfc_i2c_hz_ = 0;        // HFC的I2C时钟，Hz，62.5 kHz，AN1941 p.3；用于未计时目标的线上时间
 
     // ---- 性能参数（json）----
     double hs_bps_ = 0;                     // 高速线速，bit/s
@@ -120,6 +104,7 @@ private:
 
     // ---- 器件状态 ----
     struct PortState {                      // 下游口状态，下标1–5（5为HFC）
+        unsigned generation = 0; // Changes on detach, upstream reset or loss of port power.
         bool attached = false;              // 有设备：绑定了TLM连接且设备应答探测；HFC口恒为真
         Speed speed = Speed::high;          // 设备速率，探测时由设备回写；HFC为高速
         bool power = false;                 // PORT_POWER
@@ -136,6 +121,11 @@ private:
     sc_core::sc_time upstream_free_;        // 上游口占用至此时刻
     sc_core::sc_time downstream_free_[kPorts + 1] = {};  // 各下游口（高速中继）占用至此时刻，下标1–4
     sc_core::sc_time tt_free_[kPorts + 1] = {};          // 各TT占用至此时刻，下标1–4；单TT时只用下标1
+    std::shared_ptr<interconnect::i2c::ControllerSession> i2c_session_ =
+        std::make_shared<interconnect::i2c::ControllerSession>();
+    void reset_hfc();
+    // Active wire sequence. Aborting it does not reset the HFC or its other USB requests.
+    std::shared_ptr<interconnect::i2c::ControllerSession> i2c_transfer_;
     sc_core::sc_mutex hfc_lock_;            // HFC一次只执行一条I2C命令，对应单一I2C主控
     double power_now_mw_ = 0;               // 当前状态的功率，mW；状态改变时先按旧功率结算再更新
     double energy_nj_ = 0;                  // 累计能耗，nJ
@@ -143,15 +133,15 @@ private:
 
     // ---- 内部函数 ----
     void load_config(const std::string& config_file);  // 读json并检查valid_range，缺字段或越界抛异常
-    void probe(unsigned p, bool bus_reset);            // 探测下游口p：TLM_IGNORE_COMMAND，设备回写速率；bus_reset时设备恢复默认地址
-    void answer(tlm::tlm_generic_payload& trans, UsbExtension& e, Handshake h);  // 按握手结果设置握手字段与TLM响应
+    void probe(unsigned p, bool bus_reset, bool watch = false);            // 探测下游口p：TLM_IGNORE_COMMAND，设备回写速率；bus_reset时设备恢复默认地址
+
     Handshake hub_request(tlm::tlm_generic_payload& trans, UsbExtension& e);     // 集线器自身的控制请求：地址、配置、端口特性
     Handshake hfc_request(tlm::tlm_generic_payload& trans, UsbExtension& e);     // HFC的标准请求与I2C直通厂商请求
-    void port_reset(unsigned p);                       // SET_FEATURE(PORT_RESET)：TDRST期间不使能，结束后使能并探测
+    bool port_reset(unsigned p);                       // SET_FEATURE(PORT_RESET)：TDRST期间不使能，结束后使能并探测
     Handshake i2c_command(tlm::tlm_generic_payload& trans, UsbExtension& e, bool read, uint8_t addr7, uint8_t flags);  // 一条I2C直通命令，返回握手结果
     sc_core::sc_time wire_time(unsigned n, bool control, double bps, unsigned mps, unsigned overhead) const;  // 一次传输的线上时间
-    void hs_transfer(unsigned n, bool control, sc_core::sc_time* down_free);  // 高速传输：占用上游，中继时同时占用下游口
-    void tt_transfer(unsigned n, bool control, unsigned p);                   // 全速传输：上游start-split、TT、上游complete-split
+    void hs_transfer(UsbExtension& e, unsigned n, bool control, sc_core::sc_time* down_free);  // 高速传输：占用上游，中继时同时占用下游口
+    void tt_transfer(UsbExtension& e, unsigned n, bool control, unsigned p);                   // 全速传输：上游start-split、TT、上游complete-split
     void occupy(sc_core::sc_time& free_at, sc_core::sc_time duration);        // 占用资源直到free_at，等待时间计入
     void spend(sc_core::sc_time t);                    // 推进仿真时间t；timing_enabled为false时不推进
     static double row_value(const double* v, unsigned devices);  // 功耗表查行：1、2、4个设备为下标0–2，3个设备取2与4的平均

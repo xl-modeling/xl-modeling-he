@@ -1,4 +1,6 @@
+#include "../../../../protocols/i2c.h"
 #include "convertchip.h"
+#include "../../../../protocols/spi.h"
 #include <algorithm>
 #include <cmath>
 #include <fstream>
@@ -120,8 +122,14 @@ void ConvertChip::reset_assert() {
     state_.spi_ready = true; state_.spi_phase = "idle";
     csb_ = (1u << u("num_cs")) - 1;
     irq_set_ = irq_clear_ = false;
-    bus_open_ = read_active_ = read_complete_ = false; clear_frame();
+    discard_bus_session();
     outputs_event_.notify(SC_ZERO_TIME);
+}
+// Abandon an incomplete transport without a STOP or a device reset.
+void ConvertChip::discard_bus_session() {
+    open_session_.reset();
+    bus_open_ = read_active_ = read_complete_ = false;
+    clear_frame();
 }
 // R02/R03: measured relative release/latch/ready times for the fixed input phase.
 void ConvertChip::reset_release() {
@@ -166,13 +174,44 @@ void ConvertChip::end_read() {
 
 // R03-R16/R25-R31: bytewise frontend. Length controls iteration/truncation only.
 void ConvertChip::transport(tlm::tlm_generic_payload& tx, sc_time& delay) {
-    convertchip::I2cExt fallback; auto* e = tx.get_extension<convertchip::I2cExt>(); if (!e) e = &fallback;
+    auto* shared = tx.get_extension<interconnect::i2c::Extension>();
+    if (shared) interconnect::i2c::consume_delay(delay);
+    if (!interconnect::i2c::valid(tx, true)) return;
+    if (open_session_ && open_session_->is_cancelled()) discard_bus_session();
+    if (shared && shared->session && shared->session->is_cancelled()) {
+        tx.set_response_status(tlm::TLM_GENERIC_ERROR_RESPONSE);
+        return;
+    }
+    // RTL calibration applies to the model's selected 100 or 400 kHz clock only.
+    if (shared && timed_ && shared->clock_hz && shared->clock_hz != p("i2c_clock")) {
+        tx.set_response_status(tlm::TLM_COMMAND_ERROR_RESPONSE);
+        return;
+    }
+    if (shared && interconnect::i2c::split_write_read(tx, delay, [this](auto& phase, auto& time) {
+        transport(phase, time);
+    })) return;
+    convertchip::I2cExt fallback;
+    auto* e = tx.get_extension<convertchip::I2cExt>();
+    if (!e) {
+        e = &fallback;
+        if (shared) {
+            e->stop = shared->stop;
+            e->repeated_start = shared->repeated_start;
+            e->last_ack = shared->last_ack;
+            e->bits_in_last_byte = shared->bits_in_last_byte;
+        }
+    }
+    if (shared) shared->target_clocked = timed_; // RTL frontend advances its own calibrated timeline.
     e->addr_acked = false; e->data_acked = 0;
     tx.set_response_status(tlm::TLM_ADDRESS_ERROR_RESPONSE);
     unsigned g = generation_, bits = u("bits_per_byte");
     if (!tx.is_read() && !tx.is_write()) { tx.set_response_status(tlm::TLM_COMMAND_ERROR_RESPONSE); return; }
     if (e->bits_in_last_byte < 1 || e->bits_in_last_byte > bits || (tx.get_data_length() && !tx.get_data_ptr())) {
         tx.set_response_status(tlm::TLM_GENERIC_ERROR_RESPONSE); return;
+    }
+    if (shared && e->repeated_start != bus_open_) {
+        tx.set_response_status(tlm::TLM_COMMAND_ERROR_RESPONSE);
+        return;
     }
     if (e->repeated_start != bus_open_) throw std::invalid_argument("I2cExt repeated_start does not match previous STOP");
     if (delay != SC_ZERO_TIME && timed_) { wait(delay, reset_event_); delay = SC_ZERO_TIME; if (g != generation_ || !rst_n.read()) return; }
@@ -225,8 +264,13 @@ void ConvertChip::transport(tlm::tlm_generic_payload& tx, sc_time& delay) {
         }
     }
     if (g != generation_ || !rst_n.read()) { tx.set_response_status(tlm::TLM_GENERIC_ERROR_RESPONSE); return; }
+    if (e->stop && !pause(scl_cycles_, g)) { tx.set_response_status(tlm::TLM_GENERIC_ERROR_RESPONSE); return; }
+    if (shared && shared->session && shared->session->is_cancelled()) {
+        discard_bus_session();
+        tx.set_response_status(tlm::TLM_GENERIC_ERROR_RESPONSE);
+        return;
+    }
     if (e->stop) {
-        if (!pause(scl_cycles_, g)) { tx.set_response_status(tlm::TLM_GENERIC_ERROR_RESPONSE); return; }
         // Return at physical STOP. Synchronization/validation happen independently.
         bool submit = receiving_ && have_id_;
         if (submit) {
@@ -239,7 +283,11 @@ void ConvertChip::transport(tlm::tlm_generic_payload& tx, sc_time& delay) {
         if (read_active_) submit_event_.notify(SC_ZERO_TIME);
         clear_frame();
     }
+    // NACK is a byte response, not a STOP. A different device may have ACKed
+    // the same physical segment. The master owns the next START/STOP or abort.
     bus_open_ = !e->stop;
+    open_session_ = bus_open_ && shared ? shared->session : nullptr;
+    if (shared && (!e->addr_acked || failed)) shared->nack_at = e->addr_acked ? int(e->data_acked + 1) : 0;
     tx.set_response_status(!e->addr_acked ? tlm::TLM_ADDRESS_ERROR_RESPONSE : failed ? tlm::TLM_GENERIC_ERROR_RESPONSE : tlm::TLM_OK_RESPONSE);
 }
 
@@ -307,10 +355,18 @@ void ConvertChip::spi_thread() {
         tlm::tlm_generic_payload tx;
         tx.set_command(tlm::TLM_WRITE_COMMAND); tx.set_address(r.function);
         tx.set_data_ptr(tx_bytes.data()); tx.set_data_length(tx_bytes.size()); tx.set_streaming_width(tx_bytes.size());
-        tx.set_extension(&ext); sc_time delay = SC_ZERO_TIME;
-        spi->b_transport(tx, delay); tx.clear_extension(&ext);
+        // Keep the frozen RTL-facing extension for existing targets. New
+        // protocol targets receive the same transfer at CS release.
+        interconnect::spi::Frame frame;
+        frame.mode = ext.mode; frame.lsb_first = ext.lsb_first;
+        frame.sclk_hz = ext.sclk_hz; frame.wire_time_elapsed = true;
+        interconnect::spi::BorrowedExtension protocol_extension(tx, frame);
+        interconnect::spi::BorrowedExtension rtl_extension(tx, ext);
+        sc_time delay = SC_ZERO_TIME;
+        spi->b_transport(tx, delay);
         if (g != generation_ || !rst_n.read()) continue;
-        if (tx.is_response_ok() && ext.miso.size() == r.length) std::copy(ext.miso.begin(), ext.miso.end(), ram_.begin());
+        const auto& miso = frame.miso.empty() ? ext.miso : frame.miso;
+        if (tx.is_response_ok() && miso.size() == r.length) std::copy(miso.begin(), miso.end(), ram_.begin());
         else std::fill_n(ram_.begin(), r.length, uint8_t((1u << u("bits_per_byte")) - 1)); // Interface fallback, not an RTL fault path.
         if (!pause(p("publish_cycles"), g)) continue;
         state_.result_valid = true; state_.result_length = r.length;

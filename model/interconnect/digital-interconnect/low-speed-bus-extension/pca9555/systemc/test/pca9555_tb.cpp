@@ -36,9 +36,8 @@ public:
     }
 
     // 一条I2C写报文：bytes[0]为命令字节
-    tlm_response_status write(uint8_t addr7, std::vector<uint8_t> bytes) {
+    tlm_response_status write(uint8_t addr7, std::vector<uint8_t> bytes, sc_time delay = SC_ZERO_TIME) {
         tlm_generic_payload t;
-        sc_time delay = SC_ZERO_TIME;
         t.set_command(TLM_WRITE_COMMAND);
         t.set_address(addr7);
         t.set_data_ptr(bytes.data());
@@ -83,7 +82,10 @@ public:
         // 1. 上电默认：全部输入，输出锁存FF，极性0，无中断
         CHECK(io_oe.read() == 0 && int_n.read());
         CHECK(read_reg(a, 0) == 0xFF && read_reg(a, 2) == 0xFF && read_reg(a, 4) == 0x00 && read_reg(a, 7) == 0xFF);
-        CHECK(write(0x20, {0x02, 0x00}) == TLM_ADDRESS_ERROR_RESPONSE);  // 地址不符不应答
+        // The initiator arrives 7 us later. A timed address NACK costs another 9 SCL.
+        const sc_time arrival_start = sc_time_stamp();
+        CHECK(write(0x20, {0x02, 0x00}, sc_time(7, SC_US)) == TLM_ADDRESS_ERROR_RESPONSE);
+        CHECK(sc_time_stamp() - arrival_start == sc_time(timed ? 97 : 7, SC_US));
 
         // 2. 端口0设为输出并写0x55：输出在数据ACK后tv(Q)生效
         CHECK(write(a, {0x06, 0x00}) == TLM_OK_RESPONSE);

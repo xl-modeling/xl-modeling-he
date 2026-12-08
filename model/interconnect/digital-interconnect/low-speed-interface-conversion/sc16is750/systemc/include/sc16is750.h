@@ -28,6 +28,7 @@
 #include <string>
 #include <systemc>
 #include <tlm.h>
+#include "../../../../protocols/spi.h"
 #include <tlm_utils/simple_initiator_socket.h>
 #include <tlm_utils/simple_target_socket.h>
 #include <vector>
@@ -55,13 +56,7 @@ public:
     };
 
     // SPI帧的时钟与回读数据，p.39、表39
-    struct SpiExtension : tlm::tlm_extension<SpiExtension> {
-        double sclk_hz = 0;              // 主机给出的SCLK频率，Hz；本器件最高4 MHz（表39，tCP≥250 ns），模型不检查上限
-        std::vector<uint8_t> miso;       // 目标填写：与data等长的SO字节；data[0]（命令字节）对应的SO无效，填0
-
-        tlm::tlm_extension_base* clone() const override { return new SpiExtension(*this); }  // 扩展复制
-        void copy_from(const tlm::tlm_extension_base& e) override { *this = static_cast<const SpiExtension&>(e); }  // 扩展赋值
-    };
+    using SpiExtension = interconnect::spi::Frame;
 
     tlm_utils::simple_target_socket<SC16IS750> i2c;          // I2C从机接口；一次b_transport=一条报文；SPI模式下不应答，p.33
     tlm_utils::simple_target_socket<SC16IS750> spi;          // SPI从机接口；一次b_transport=一次CS帧；I2C模式下不响应，p.39
@@ -107,6 +102,7 @@ private:
     bool spi_mode_ = false;            // true：I2C/SPI引脚选择为SPI（I2C/SPI脚为低），I2C接口不应答，p.9
     bool timing_enabled_ = true;       // false时帧时间、I2C/SPI字节时间、RX超时和能耗全部为0
     double xtal_hz_ = 0;               // XTAL1频率，Hz；晶振最高24 MHz（表38脚注1），p.18、p.44
+    int i2c_subaddress_ = -1; // Register selected by the preceding I2C write.
     double i2c_hz_ = 0;                // I2C总线时钟，Hz；每字节按9个SCL计时（8位数据+应答），p.37、表37
     unsigned fifo_size_ = 64;          // TX与RX FIFO深度，字节，p.10、p.22
     double vdd_ = 0;                   // 供电电压，V；与下面两个电流的测试条件一致，表36
@@ -220,8 +216,8 @@ private:
     void set_power();                  // 按睡眠状态切换功率，并先对旧功率积分，p.41
     void account();                    // 把当前功率对经过时间积分进energy_nj_
     bool bus_wait(double clocks, double hz, unsigned epoch);  // 等待clocks个时钟；期间复位则返回false
-    tlm::tlm_response_status i2c_write(const unsigned char* d, unsigned n, unsigned epoch);  // 写报文的数据阶段，p.37
-    tlm::tlm_response_status i2c_read(tlm::tlm_generic_payload& t, unsigned epoch);          // 读报文的数据阶段，p.38
+    tlm::tlm_response_status i2c_write(tlm::tlm_generic_payload& tx, unsigned epoch, double hz);  // 写报文的数据阶段，p.37
+    tlm::tlm_response_status i2c_read(tlm::tlm_generic_payload& t, unsigned epoch, double hz);          // 读报文的数据阶段，p.38
     void i2c_transport(tlm::tlm_generic_payload& t, sc_core::sc_time& delay);   // I2C从机入口，p.33–38
     void spi_transport(tlm::tlm_generic_payload& t, sc_core::sc_time& delay);   // SPI从机入口，p.39
     void uart_rx_transport(tlm::tlm_generic_payload& t, sc_core::sc_time& delay);  // UART接收入口，p.13、p.24

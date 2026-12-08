@@ -7,6 +7,7 @@
 //   能耗      空载功耗按时间积分；每帧收发另计动态能耗
 // 手册页码均指KSZ9477S Data Sheet DS00002392C（印刷页码与PDF页码一致），见doc/KSZ9477S.pdf。
 #include "ksz9477.h"
+#include "../../../../protocols/ethernet.h"
 
 #include <algorithm>
 #include <fstream>
@@ -134,13 +135,15 @@ double KSZ9477::get_area() const { return area_mm2_; }
 //   2. forward()做判决、学习、入缓存和入队，结果在帧末位时刻即已确定；
 //   3. 等待一个帧间隔后返回，对端在此之后才发送下一帧。
 // 端口不做背压：缓存不足只计数丢弃，响应仍为TLM_OK_RESPONSE（手册PAUSE流控未建模，见说明文档）。
-// delay参数不使用，时间由wait()体现，因此调用方须在SC_THREAD中。
-void KSZ9477::ingress_b_transport(int port, tlm_generic_payload& trans, sc_time&) {
+// 帧首注入在入口计时；FrameEnd 表示发送方已计时。非零 delay 先在入口消费。
+void KSZ9477::ingress_b_transport(int port, tlm_generic_payload& trans, sc_time& delay) {
+    if (!interconnect::ethernet::begin_frame(trans, delay)) return;
+    const bool frame_end = interconnect::ethernet::at_frame_end(trans);
     const std::size_t len = trans.get_data_length();
-    line_wait(wire_time(len));
+    if (!frame_end) line_wait(wire_time(len));
     auto frame = std::make_shared<std::vector<uint8_t>>(trans.get_data_ptr(), trans.get_data_ptr() + len);
     forward(unsigned(port), frame);
-    line_wait(ifg_time());
+    if (!frame_end) line_wait(ifg_time());
     trans.set_response_status(TLM_OK_RESPONSE);
 }
 
@@ -250,14 +253,7 @@ void KSZ9477::egress_thread(unsigned port) {
         const std::size_t len = e.frame->size();
 
         line_wait(wire_time(len));  // 帧末位离开端口
-        tlm_generic_payload t;
-        sc_time delay = SC_ZERO_TIME;
-        t.set_command(TLM_WRITE_COMMAND);
-        t.set_address(port);
-        t.set_data_ptr(e.frame->data());
-        t.set_data_length(unsigned(len));
-        t.set_response_status(TLM_INCOMPLETE_RESPONSE);
-        egress[port]->b_transport(t, delay);
+        interconnect::ethernet::deliver_at_frame_end(egress[port], port, *e.frame);
         ++stats_.tx_frames;
         account_frame(len);
         if (--e.slot->copies == 0) buffer_used_ -= e.slot->bytes;

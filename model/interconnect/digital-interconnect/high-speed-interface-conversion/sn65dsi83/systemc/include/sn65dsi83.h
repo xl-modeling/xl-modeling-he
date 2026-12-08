@@ -191,7 +191,7 @@ private:
     void reset_csr();                   // CSR、指针和状态回到复位值（p.24–29），EN低时调用
     void dsi_transport(tlm::tlm_generic_payload& t, sc_core::sc_time& delay);  // dsi入口
     void i2c_transport(tlm::tlm_generic_payload& t, sc_core::sc_time& delay);  // i2c入口
-    void bus_wait(unsigned scl_cycles); // 推进I2C时间；timing_enabled为false时不推进
+    void bus_wait(unsigned scl_cycles, double hz); // 推进I2C时间；timing_enabled为false时不推进
     void write_csr(uint8_t a, uint8_t v);  // 写一个CSR，处理W1C、SOFT_RESET、PLL_EN等副作用
     void soft_reset();                  // SOFT_RESET：清视频通路，允许通路在锁定后运行（p.24）
     bool pll_config(double& f_hz) const;  // 按CSR算LVDS像素时钟并检查范围（p.14、p.24）

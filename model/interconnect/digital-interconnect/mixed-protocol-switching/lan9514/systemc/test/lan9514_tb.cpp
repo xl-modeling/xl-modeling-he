@@ -431,6 +431,11 @@ struct Rig : sc_module {
         CHECK(ctrl(ea, 0x02, 1, 0, 0x81, 0).hs == Hs::ack);                              // CLEAR_FEATURE(ENDPOINT_HALT)
         CHECK(bulk_out(ea, 3, Bytes(8)).status == TLM_ADDRESS_ERROR_RESPONSE);           // 没有这个端点
         CHECK(bulk_in(ea, 2, 64).status == TLM_ADDRESS_ERROR_RESPONSE);                  // 方向不符
+        const sc_time absent_start = sc_time_stamp();
+        const auto absent = bulk_in(126, 1, 1024);
+        CHECK(absent.status == TLM_ADDRESS_ERROR_RESPONSE && absent.hs == Hs::none && absent.actual == 0);
+        const sc_time empty_slot = timed ? sc_time(40 * 8 / 480e6, SC_SEC) : SC_ZERO_TIME;
+        CHECK(sc_time_stamp() - absent_start == empty_slot);
         // 7. 寄存器复位值、读写、只读、非法偏移
         CHECK(reg_read(LAN9514::ID_REV) == 0xEC000001u && reg_read(LAN9514::MAC_CR) == 0 && reg_read(LAN9514::TX_CFG) == 0);
         CHECK(reg_read(LAN9514::PM_CTRL) == 0x40 && reg_read(LAN9514::HW_CFG) == 0 && reg_read(LAN9514::INT_STS) == 0);
@@ -447,7 +452,9 @@ struct Rig : sc_module {
         CHECK(ctrl(ea, 0x80, 6, 0x0100, 0, 18).hs == Hs::ack);
         // 8. TX路径（USB→以太网）：TX_ON未使能时NAK
         const Bytes f1 = make_frame(kBcast, 34, 1);  // 34字节，补零到60，加FCS = 64字节
+        const auto disabled_tx = sc_time_stamp();
         CHECK(tx(f1).hs == Hs::nak && hub.stats().tx_fifo_naks == 1);
+        CHECK(near((sc_time_stamp() - disabled_tx).to_seconds(), timed ? usb_bulk_s(8 + f1.size()) : 0.0));
         reg_write(LAN9514::TX_CFG, LAN9514::TXCFG_ON);
         CHECK(tx(f1).hs == Hs::ack && hub.tx_fifo_used() == 64);                         // TXEN未使能：帧留在FIFO
         wait(1, SC_MS);
@@ -505,7 +512,9 @@ struct Rig : sc_module {
         const Bytes f1k = make_frame(kOther, 1000, 13);
         for (int i = 0; i < 4; ++i) CHECK(tx(f1k).hs == Hs::ack);
         const unsigned naks = unsigned(hub.stats().tx_fifo_naks);
+        const auto full_fifo = sc_time_stamp();
         CHECK(hub.tx_fifo_used() == 4016 && tx(f1k).hs == Hs::nak && hub.stats().tx_fifo_naks == naks + 1);
+        CHECK(near((sc_time_stamp() - full_fifo).to_seconds(), timed ? usb_bulk_s(512) : 0.0));
         reg_write(LAN9514::TX_CFG, LAN9514::TXCFG_ON | LAN9514::TXCFG_FLUSH);            // 清空TX FIFO
         CHECK(hub.tx_fifo_used() == 0 && (reg_read(LAN9514::TX_CFG) & 1) == 0);
         for (int i = 0; i < 4; ++i) CHECK(tx(f1k).hs == Hs::ack);
@@ -768,7 +777,9 @@ struct Rig : sc_module {
         reg_write(LAN9514::MAC_CR, LAN9514::MAC_RXEN);
         const Bytes f1k = make_frame(kOther, 1000, 13);
         CHECK(tx(f1k).hs == Hs::ack && tx(f1k).hs == Hs::ack);
+        const auto full_fifo = sc_time_stamp();
         CHECK(hub.tx_fifo_used() == 2008 && tx(f1k).hs == Hs::nak);
+        CHECK(near((sc_time_stamp() - full_fifo).to_seconds(), timed ? usb_bulk_s(64) : 0.0));
         const Bytes rbig = with_fcs(make_frame(kMac, 1514, 51));
         peer.send(rbig);
         peer.send(rbig);

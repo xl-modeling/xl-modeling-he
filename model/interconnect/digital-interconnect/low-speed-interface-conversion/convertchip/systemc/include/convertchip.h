@@ -8,6 +8,7 @@
 #ifndef CONVERTCHIP_H
 #define CONVERTCHIP_H
 #include "convertchip_ext.h"
+#include "../../../../protocols/i2c.h"
 #include <systemc>
 #include <tlm_utils/simple_target_socket.h>
 #include <tlm_utils/simple_initiator_socket.h>
@@ -55,6 +56,7 @@ private:
     bool irq_set_ = false; // R30: pending IRQ set, wins over clear in the same update.
     bool irq_clear_ = false; // R29/R30: pending read/F1 clear request.
     std::vector<uint8_t> ram_; // R09/R20/R33: single buffer, not cleared on reset.
+    std::shared_ptr<const interconnect::i2c::ControllerSession> open_session_;
     bool bus_open_ = false; // R13: next message must begin with repeated START.
     bool receiving_ = false; // R06/R12: active write frame.
     bool have_id_ = false; // R06: accepted Function ID exists.
@@ -85,6 +87,7 @@ private:
     void reset_assert(); // R02/R31: cancel both engines and clear visible state, preserve RAM.
     void reset_release(); // R02/R03: independent reset synchronizer and address initialization.
     void drive_outputs(); // R17/R30/R34: sole SystemC writer of output ports.
+    void discard_bus_session();
     void clear_frame(); // R13/R31: discard staging without rolling back RAM/result invalidation.
     bool receive_byte(uint8_t byte); // R06-R11: decide ACK from received prefix only.
     void end_read(); // R27-R30: only a completed byte can clear IRQ.

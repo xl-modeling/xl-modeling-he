@@ -66,3 +66,36 @@ cd digital-interconnect/<细分类别>/<芯粒>/systemc
 - 名称、版本、延迟、功耗、面积由 `get_name()`、`get_version()`、`get_latency()`、`get_power()`、`get_area()` 提供。
 - 同一份代码有两种运行方式：定时运行（数据手册时间参数）和功能运行（`--untimed`，所有器件延迟与能耗为 0）。
 - 不依赖 SystemC 以外的库；`test/CMakeLists.txt` 以仓库 `template/CMakeLists.txt` 为基础（C++17、`-Wall -Werror`、gold 链接器），不要求 SystemC-AMS 与 Boost。
+
+## 同协议模型的连接
+
+同协议的端点共用 `digital-interconnect/protocols/` 中相应的 C++ 类型。协议头约定传输的起止点、返回数据与线路计时，各器件继续实现自己的寄存器、FIFO、队列、复位和中断。已有 `sc_in`、`sc_out` 控制引脚仍按各模型说明连接。单独分发模型时，请一并分发公共头并保留 `digital-interconnect/<类别>/<器件>/systemc/` 与 `digital-interconnect/protocols/` 的相对位置。
+
+| 协议 | 主控、目标和转发器之间的约定 |
+| --- | --- |
+| [I²C](digital-interconnect/protocols/i2c.h) | 普通事务的地址为 7 位，命令给出读写方向。组合写后读使用一笔 WRITE，写数据放在载荷中，公共扩展中的 `read_len` 请求重复 START 后的读取，`rx` 返回读数据。转发器传递两个阶段及其应答。接收方记录是否已计入 SCL 时间，发起方仅补未计时的区间。SMBus 块配置仍按 USB2514B 的专用格式处理。 |
+| [SPI](digital-interconnect/protocols/spi.h) | 一笔 WRITE 跨越一个片选区间。地址为有效片选位掩码，载荷为 MOSI，公共扩展携带模式、位序、SCLK 频率并返回等长的 MISO。帧首注入由目标按字节计时；在片选释放时交付已发送的帧，目标在该时刻执行并返回。帧尾交付提供整帧结果；需要观察帧内寄存器生效时刻的台架使用帧首注入。 |
+| [USB](digital-interconnect/protocols/usb.h) | 一次普通传输描述设备地址、端点、方向、类型及可选 SETUP。总线探测、复位等事件与普通数据传输分开处理。扩展携带握手结果与实际返回长度；设备速度、描述符、端点类型和厂商请求的支持范围见各器件说明。 |
+| [以太网](digital-interconnect/protocols/ethernet.h) | 一次 WRITE 传一帧，字节从目的地址至 FCS。普通载荷在帧首注入，由接收端计算线路与帧间隔。已完成串行发送的 MAC 附上 `FrameEnd`，在最后一位到达时交付，后继立即收帧，发送端自行维持下一帧的间隔。前导码、SFD 和帧间隔只参与计时。 |
+
+公共接口收到带非零 `delay` 的事务时，先推进到发起方指定的到达时刻，再访问器件。功能模式将器件自身延迟置零，发起方给出的到达偏移仍然有效。
+
+**I²C 应答与分段。** 对端实现组合写后读时，填满 `rx` 后设置 `combined_handled = true`。PCA9548A 每次转发都重新收集应答，按整笔事务的字节位置报告 NACK。显式分段由 `stop` 指示总线是否释放，地址或数据 NACK 后主控仍可发重复 START。主控可取消 `session` 放弃未发 STOP 的分段。完整写后读失败时自动结束其子会话。USB4604 在命令失败、上游复位或 HFC 端口复位时关闭会话，ConvertChip 丢弃暂存写入，下一笔从新 START 开始。ConvertChip 保留原 RTL 扩展，SPI 发起端同时提供公共帧。
+
+**USB 连接探测。** 启动时每个父集线器探测已绑定的端口。USB2514B 和 LAN9514 在探测应答中提供可选的 `attachment_changed` 事件。子设备随后上线或掉线时，父集线器重新探测并更新端口状态，主机通过原有枚举流程给端口复位和分配地址。
+
+**USB 转发计时。** USB4604、USB2514B 和 LAN9514 转发控制或批量 IN 时，ACK 按 `actual_length` 计数据时间，NAK 和 STALL 仅计协议开销。批量 IN 地址无人应答时，只有根集线器计一次空载荷的上游总线时间。失败的控制传输按零字节数据阶段近似计时。
+
+批量 OUT 收到 ACK 时计入整个载荷。普通 OUT 的 DATA 包先于握手上总线。公共事务只提供整笔传输的握手，模型假定 NAK 或 STALL 发生在首个 DATA 包，按该包长度计时（高速最多 512 字节、全速最多 64 字节）。级联各层沿用该长度，主机另发事务重试。[USB 2.0 规范 §8.5.2 图 8-30](https://www.usb.org/document-library/usb-20-specification)
+
+在本仓库根目录运行跨型号回归（C++17、SystemC 2.3.4），测试使用各模型随附的 JSON 配置：
+
+```bash
+cmake -S model/interconnect/digital-interconnect/protocols/tests -B /tmp/xl-protocol-tests
+cmake --build /tmp/xl-protocol-tests --parallel
+(cd /tmp/xl-protocol-tests && ctest --output-on-failure)
+```
+
+单个型号的定时和功能自测仍使用其 `systemc/run.sh`。
+
+SC18IS604 的超时中断受下游阻塞回调的返回时刻约束。若目标在一次 `b_transport` 内推进完整笔 I²C 事务，主控将在回调返回后报告超时状态 `F8` 并产生中断。

@@ -1,3 +1,4 @@
+#include "../../../../protocols/i2c.h"
 #include "sc16is750.h"
 
 #include <algorithm>
@@ -85,6 +86,7 @@ void SC16IS750::power_on() {
 
 // 表4、表5的复位值；DLL、DLH、SPR、XON1/2、XOFF1/2不复位（表4脚注1）。IOLATCH不在表4中，不复位，p.14–15
 void SC16IS750::reset_regs() {
+    i2c_subaddress_ = -1;
     ier_ = 0;
     fifo_en_ = false;
     fcr_rx_sel_ = fcr_tx_sel_ = 0;
@@ -491,62 +493,78 @@ bool SC16IS750::bus_wait(double clocks, double hz, unsigned epoch) {
 }
 
 // I2C从机入口：地址字节9个SCL，地址不符、复位中或td15内不应答，p.15、p.33–36
-void SC16IS750::i2c_transport(tlm_generic_payload& t, sc_time&) {
+void SC16IS750::i2c_transport(tlm_generic_payload& t, sc_time& delay) {
+    interconnect::i2c::consume_delay(delay);
+    if (!interconnect::i2c::valid(t)) return;
+    if (interconnect::i2c::split_write_read(t, delay, [this](auto& phase, auto& time) {
+        i2c_transport(phase, time);
+    })) return;
     if (spi_mode_) {
-        t.set_response_status(TLM_ADDRESS_ERROR_RESPONSE);
+        t.set_response_status(interconnect::i2c::nack(t, 0, TLM_ADDRESS_ERROR_RESPONSE));
         return;
     }
     const unsigned ep = epoch_;
+    const double hz = interconnect::i2c::target_clock(t, i2c_hz_, timing_enabled_);
     const bool ready = reset_n.read() && sc_time_stamp() >= ready_at_ && uint8_t(t.get_address()) == address();
-    if (!bus_wait(9, i2c_hz_, ep)) {
-        t.set_response_status(TLM_GENERIC_ERROR_RESPONSE);
+    if (!bus_wait(9, hz, ep)) {
+        t.set_response_status(interconnect::i2c::nack(t, 0));
         return;
     }
     if (!ready) {
-        t.set_response_status(TLM_ADDRESS_ERROR_RESPONSE);
+        t.set_response_status(interconnect::i2c::nack(t, 0, TLM_ADDRESS_ERROR_RESPONSE));
         return;
     }
     if (t.get_command() == TLM_WRITE_COMMAND)
-        t.set_response_status(i2c_write(t.get_data_ptr(), t.get_data_length(), ep));
+        t.set_response_status(i2c_write(t, ep, hz));
     else
-        t.set_response_status(i2c_read(t, ep));
+        t.set_response_status(i2c_read(t, ep, hz));
 }
 
 // 写报文：data[0]为子地址（位6:3），其后各字节依次写入同一寄存器，每字节9个SCL，p.37
-tlm_response_status SC16IS750::i2c_write(const unsigned char* d, unsigned n, unsigned epoch) {
+tlm_response_status SC16IS750::i2c_write(tlm_generic_payload& tx, unsigned epoch, double hz) {
+    const auto* d = tx.get_data_ptr();
+    const unsigned n = tx.get_data_length();
     unsigned reg = 0;
     for (unsigned i = 0; i < n; ++i) {
-        if (!bus_wait(9, i2c_hz_, epoch)) return TLM_GENERIC_ERROR_RESPONSE;  // 报文中途复位
+        if (!bus_wait(9, hz, epoch)) return interconnect::i2c::nack(tx, int(i + 1));  // 报文中途复位
         if (i == 0) {
+            i2c_subaddress_ = d[0];
             reg = (d[0] >> 3) & 0x0F;  // 子地址：位6:3为寄存器号，位2:1为通道，p.37–38
         } else {
             reg_write(reg, d[i]);
-            if (epoch != epoch_) return TLM_GENERIC_ERROR_RESPONSE;  // 写IOControl[3]软件复位：器件回NACK，表30注8，p.22
+            if (epoch != epoch_) return interconnect::i2c::nack(tx, int(i + 1));  // 写IOControl[3]软件复位：器件回NACK，表30注8，p.22
         }
     }
     return TLM_OK_RESPONSE;
 }
 
 // 读报文：写子地址阶段加重复START的地址字节共18个SCL（地址字节已在入口计算），之后每字节9个SCL，p.37–38
-tlm_response_status SC16IS750::i2c_read(tlm_generic_payload& t, unsigned epoch) {
+tlm_response_status SC16IS750::i2c_read(tlm_generic_payload& t, unsigned epoch, double hz) {
     const I2cReadExtension* ext = t.get_extension<I2cReadExtension>();
-    const unsigned reg = (ext->subaddress >> 3) & 0x0F;  // p.38
+    if (!ext && i2c_subaddress_ < 0) return interconnect::i2c::nack(t, 0, TLM_COMMAND_ERROR_RESPONSE);
+    const unsigned reg = ((ext ? ext->subaddress : i2c_subaddress_) >> 3) & 0x0F;  // p.38
     unsigned char* d = t.get_data_ptr();
-    if (!bus_wait(18, i2c_hz_, epoch)) return TLM_GENERIC_ERROR_RESPONSE;
+    if (ext && !bus_wait(9, hz, epoch)) return interconnect::i2c::nack(t, 1);
+    if (ext && !bus_wait(9, hz, epoch)) return interconnect::i2c::nack(t, 2);
     for (unsigned i = 0; i < t.get_data_length(); ++i) {
-        if (!bus_wait(9, i2c_hz_, epoch)) return TLM_GENERIC_ERROR_RESPONSE;
+        if (!bus_wait(9, hz, epoch)) return interconnect::i2c::nack(t, int(i + (ext ? 3 : 1)));
         d[i] = reg_read(reg);
     }
     return TLM_OK_RESPONSE;
 }
 
 // SPI从机入口：一次CS帧，命令字节（位7读写、位6:3寄存器）后每字节8个SCLK，p.39、表34
-void SC16IS750::spi_transport(tlm_generic_payload& t, sc_time&) {
+void SC16IS750::spi_transport(tlm_generic_payload& t, sc_time& delay) {
+    SpiExtension* ext = interconnect::spi::receive(t, delay);
+    if (!ext) return;
     if (!spi_mode_ || !reset_n.read() || sc_time_stamp() < ready_at_) {  // I2C模式或复位中不响应，p.9、p.15
         t.set_response_status(TLM_GENERIC_ERROR_RESPONSE);
         return;
     }
-    SpiExtension* ext = t.get_extension<SpiExtension>();
+    if (!t.get_data_length()) {
+        t.set_response_status(TLM_BURST_ERROR_RESPONSE);
+        return;
+    }
     const unsigned ep = epoch_;
     unsigned char* d = t.get_data_ptr();
     const unsigned n = t.get_data_length();
@@ -554,15 +572,21 @@ void SC16IS750::spi_transport(tlm_generic_payload& t, sc_time&) {
     const bool rd = (d[0] & 0x80) != 0;  // 位7：1=读，p.39
     const unsigned reg = (d[0] >> 3) & 0x0F;
     for (unsigned i = 0; i < n; ++i) {
-        if (!bus_wait(8, ext->sclk_hz, ep)) {
+        if (!ext->wire_time_elapsed && !bus_wait(8, ext->sclk_hz, ep)) {
             t.set_response_status(TLM_GENERIC_ERROR_RESPONSE);
             return;
         }
         if (i == 0) continue;  // 命令字节：SO无效
-        if (rd)
+        if (rd) {
             ext->miso[i] = reg_read(reg);
-        else
+        } else {
             reg_write(reg, d[i]);
+            // IOControl.SRESET terminates the current CS frame in both delivery modes.
+            if (ep != epoch_) {
+                t.set_response_status(TLM_GENERIC_ERROR_RESPONSE);
+                return;
+            }
+        }
     }
     t.set_response_status(TLM_OK_RESPONSE);
 }

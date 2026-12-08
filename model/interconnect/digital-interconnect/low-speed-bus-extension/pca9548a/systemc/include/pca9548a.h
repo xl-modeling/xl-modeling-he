@@ -63,6 +63,7 @@ private:
     sc_core::sc_time t_pd_;       // 穿通延迟tPD最大值，每个被转发的报文计一次；功能运行时为0
 
     // ---- 器件状态 ----
+    unsigned reset_generation_ = 0;
     uint8_t ctrl_ = 0;            // 控制寄存器，bit n为通道n使能；上电为0，全部通道取消选择（p.7）
     bool bus_active_ = false;     // 总线上正有报文；决定功耗取工作电流还是待机电流
     double power_now_mw_ = 0;     // 当前状态的功率，mW；状态改变时先按旧功率积分再更新
@@ -72,9 +73,9 @@ private:
     // ---- 内部函数 ----
     void load_config(const std::string& config_file);  // 读json并检查valid_range，缺字段或越界抛异常
     void on_reset();                                   // SC_METHOD：RESET#为低时清控制寄存器（p.7，6.3）
-    tlm::tlm_response_status device_access(tlm::tlm_command cmd, unsigned char* data, unsigned len);  // 器件地址的读写（p.6–7）
-    tlm::tlm_response_status forward(tlm::tlm_command cmd, uint8_t addr7, unsigned char* data, unsigned len);  // 转发给已使能的通道（p.6–7）
-    void bus_wait(unsigned scl_cycles);  // 按i2c_hz_推进总线时间；timing_enabled为false时不推进
+    tlm::tlm_response_status device_access(tlm::tlm_command cmd, unsigned char* data, unsigned len, double hz);  // 器件地址的读写（p.6–7）
+    tlm::tlm_response_status forward(tlm::tlm_generic_payload& trans, double hz);  // 转发给已使能的通道（p.6–7）
+    void bus_wait(unsigned scl_cycles, double hz);  // 按i2c_hz_推进总线时间；timing_enabled为false时不推进
     void set_power();                    // 按总线是否活动重新计算当前功率
     void account();                      // 把当前功率对经过的时间积分进energy_nj_
 };

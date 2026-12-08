@@ -1,3 +1,4 @@
+#include "../../../../protocols/i2c.h"
 // SN65DSI83 MIPI DSI 到单路 FlatLink LVDS 桥 —— 实现
 //
 // 结构：
@@ -393,22 +394,28 @@ void SN65DSI83::set_irq_status(uint8_t bits) {
 
 // ---- I2C ----
 // 推进I2C总线时间：每字节9个SCL；只计字节本身；timing_enabled为false时为0
-void SN65DSI83::bus_wait(unsigned scl_cycles) {
-    if (timing_enabled_) wait(sc_time(scl_cycles / i2c_hz_, SC_SEC));
+void SN65DSI83::bus_wait(unsigned scl_cycles, double hz) {
+    if (timing_enabled_) wait(sc_time(scl_cycles / hz, SC_SEC));
 }
 
 // 一次调用 = 一条I2C报文（p.22–23 7.5.1）：
 //   地址字节占9个SCL；地址不符或EN低不应答，返回TLM_ADDRESS_ERROR_RESPONSE；
 //   写：第1字节为子地址，其后各字节写入CSR，子地址自增（手册未明说写自增，模型假设）；
 //   读：从当前子地址起连续读，自增；子地址在报文之间保持，复位为0（p.23：未先写子地址则从0x00开始）。
-void SN65DSI83::i2c_transport(tlm_generic_payload& t, sc_time&) {
+void SN65DSI83::i2c_transport(tlm_generic_payload& t, sc_time& delay) {
+    interconnect::i2c::consume_delay(delay);
     if (t.get_command() == TLM_IGNORE_COMMAND) { t.set_response_status(TLM_OK_RESPONSE); return; }
-    bus_wait(9);
+    if (!interconnect::i2c::valid(t)) return;
+    if (interconnect::i2c::split_write_read(t, delay, [this](auto& phase, auto& time) {
+        i2c_transport(phase, time);
+    })) return;
+    const double hz = interconnect::i2c::target_clock(t, i2c_hz_, timing_enabled_);
+    bus_wait(9, hz);
     if (!en_ || t.get_address() != i2c_address()) { t.set_response_status(TLM_ADDRESS_ERROR_RESPONSE); return; }
     unsigned char* d = t.get_data_ptr();
     const unsigned n = t.get_data_length();
     for (unsigned i = 0; i < n; ++i) {
-        bus_wait(9);  // 每字节在其ACK时刻生效
+        bus_wait(9, hz);  // 每字节在其ACK时刻生效
         if (t.get_command() == TLM_WRITE_COMMAND) {
             if (i == 0) ptr_ = d[0];
             else write_csr(ptr_++, d[i]);

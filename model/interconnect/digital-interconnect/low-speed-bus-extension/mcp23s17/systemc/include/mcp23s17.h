@@ -1,14 +1,14 @@
 // MCP23S17 16位SPI GPIO扩展器 —— 寄存器／逻辑引脚级SystemC模型
 //
 // 依据：Microchip MCP23017/MCP23S17 Data Sheet DS20001952C（2016），doc/MCP23017_MCP23S17.pdf（SPI型MCP23S17）。
-// SPI目标侧：TLM-2.0目标套接字，一次b_transport = 一次片选有效期间的全部传输（CS低→CS高），在片选撤销时刻由总线调用。
+// SPI目标侧：TLM-2.0目标套接字，一次b_transport = 一次片选有效期间的全部传输（CS低→CS高），wire_time_elapsed 说明总线是否已完成帧计时。
 //   通用载荷：address = 片选掩码（本器件只有一个CS，总线选中后才调用，模型不比较）；command = 写（SPI数据总是在COTI上发出）；data = MOSI字节。
 //   字节约定：data[0] = 操作码 0100 A2A1A0 R/W（A2:A0与IOCON.HAEN配合决定是否应答）；data[1] = 寄存器地址（每次传输都带，设置指针）；
 //            data[2]起 = 写数据，或读时的哑字节（读出的数据在miso中）。
 //   扩展SpiExtension给出SPI模式（只支持0,0与1,1）、位序（只支持MSB先发）和SCK频率；目标把读出的字节写入扩展的miso。
 //   响应：操作码不符、模式或位序不支持、或RESET为低 → TLM_ADDRESS_ERROR_RESPONSE（不应答，miso留空，总线按全1处理）；否则 TLM_OK_RESPONSE。
 // GPIO与中断：sc_in/sc_out引脚，与MCP23017相同。
-// 时间：b_transport内用wait()计算SPI字节时间（每字节8个SCK），因此须在SC_THREAD中调用。
+// 时间：帧首交付时用wait()计算SPI字节时间（每字节8个SCK），因此须在SC_THREAD中调用。
 //       json中timing_enabled为false时，传输时间、器件延迟和能耗全部为0。
 // 参数：全部来自json/mcp23s17.json。
 #ifndef MCP23S17_H
@@ -19,20 +19,13 @@
 #include <vector>
 #include <systemc>
 #include <tlm.h>
+#include "../../../../protocols/spi.h"
 #include <tlm_utils/simple_target_socket.h>
 
 class MCP23S17 : public sc_core::sc_module {
 public:
     // SPI传输的附加信息（与sc18is606::SpiExtension同一约定）；目标从这里读取模式、位序、SCK，并把读出字节写回miso
-    struct SpiExtension : tlm::tlm_extension<SpiExtension> {
-        unsigned mode = 0;          // SPI模式，CPOL:CPHA编码0–3；本器件只接受0（0,0）与3（1,1）
-        bool lsb_first = false;     // true=先发最低位；本器件只支持MSB先发，为true时不应答
-        double sclk_hz = 0;         // 本次传输的SCK频率，Hz；每字节按8个SCK计时
-        std::vector<uint8_t> miso;  // 目标填写：与data等长；操作码与地址字节位置为0xFF（不驱动）；未应答时留空，总线按全1处理
-
-        tlm::tlm_extension_base* clone() const override { return new SpiExtension(*this); }
-        void copy_from(const tlm::tlm_extension_base& e) override { *this = static_cast<const SpiExtension&>(e); }
-    };
+    using SpiExtension = interconnect::spi::Frame;
 
     tlm_utils::simple_target_socket<MCP23S17> spi;  // SPI从机接口；一次b_transport=一次片选期间的传输，须在SC_THREAD中调用（内部会wait）
     sc_core::sc_in<sc_dt::sc_uint<16>> io_in;       // 引脚外部电平，bit0–7=GPA0–7，bit8–15=GPB0–7；输入位取此值，输出位不取（见port_value）
@@ -45,7 +38,7 @@ public:
     SC_HAS_PROCESS(MCP23S17);
     MCP23S17(sc_core::sc_module_name name, const std::string& config_file);  // 构造时读取并检查json，失败抛异常
 
-    void b_transport(tlm::tlm_generic_payload& trans, sc_core::sc_time& delay);  // 一次片选传输；delay不使用，时间由wait体现
+    void b_transport(tlm::tlm_generic_payload& trans, sc_core::sc_time& delay);  // 一次片选传输；先同步到达延迟，帧首交付时推进字节时间
 
     // 外部可读信息（取自json，构造时缓存，在.cpp中实现）
     std::string get_name() const;  // 器件名称

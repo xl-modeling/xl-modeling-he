@@ -142,9 +142,9 @@ private:
 
     // ---- 内部函数 ----
     void load_config(const std::string& config_file);  // 读json并检查valid_range，缺字段或越界抛异常
-    tlm::tlm_response_status do_write(const unsigned char* data, unsigned len);  // 写报文：命令码、参数、多余字节（p.9–14、p.17）
-    tlm::tlm_response_status do_read(unsigned char* data, unsigned len);         // 读报文：从读指针寄存器逐字节取值（p.17）
-    void bus_wait(double scl_cycles);                  // 按i2c_hz_推进I2C时间；timing_enabled为false时不推进
+    tlm::tlm_response_status do_write(tlm::tlm_generic_payload& tx, double hz);  // 写报文：命令码、参数、多余字节（p.9–14、p.17）
+    tlm::tlm_response_status do_read(unsigned char* data, unsigned len, double hz);         // 读报文：从读指针寄存器逐字节取值（p.17）
+    void bus_wait(double scl_cycles, double hz);                  // 按i2c_hz_推进I2C时间；timing_enabled为false时不推进
     void device_reset();                               // Device Reset的效果：状态、配置、读指针复位，终止1-Wire活动（p.9）
     void start_op(Op::Kind kind, uint8_t arg);         // 命令开始：结束旧强上拉，置1WB，交给引擎（或功能运行时同步执行）
     void ow_engine();                                  // SC_THREAD：执行1-Wire命令

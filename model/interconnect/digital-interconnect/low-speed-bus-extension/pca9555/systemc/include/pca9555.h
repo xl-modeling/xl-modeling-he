@@ -75,14 +75,14 @@ private:
 
     // ---- 内部函数 ----
     void load_config(const std::string& config_file);  // 读json并检查valid_range，缺字段或越界抛异常
-    tlm::tlm_response_status do_write(const unsigned char* data, unsigned len);  // 处理写报文：首字节设指针，其后写寄存器；每字节在其ACK时刻生效
-    tlm::tlm_response_status do_read(unsigned char* data, unsigned len);         // 处理读报文：从指针处连续读；读输入寄存器时更新该组中断基准
+    tlm::tlm_response_status do_write(const unsigned char* data, unsigned len, double hz);  // 处理写报文：首字节设指针，其后写寄存器；每字节在其ACK时刻生效
+    tlm::tlm_response_status do_read(unsigned char* data, unsigned len, double hz);         // 处理读报文：从指针处连续读；读输入寄存器时更新该组中断基准
     uint8_t pin_levels(unsigned bank) const;  // 一组8个引脚的实际电平：输入位取外部电平，输出位取输出锁存；bank=0/1
     uint8_t input_reg(unsigned bank) const { return uint8_t(pin_levels(bank) ^ regs_[4 + bank]); }  // 输入寄存器值=引脚电平异或极性反转
     void write_reg(unsigned r, uint8_t v);    // 写寄存器；0/1只读被忽略；输出或方向变化延迟t_out_后体现在引脚
-    bool address_phase(uint8_t addr7);        // 地址字节阶段：计9个SCL，匹配返回true；不匹配返回false且报文立即结束（不应答）
+    bool address_phase(uint8_t addr7, double hz);        // 地址字节阶段：计9个SCL，匹配返回true；不匹配返回false且报文立即结束（不应答）
     void end_access();                        // 报文结束（STOP），功耗回到待机
-    void bus_wait(unsigned scl_cycles);       // 按i2c_hz_推进总线时间；timing_enabled为false时不推进
+    void bus_wait(unsigned scl_cycles, double hz);       // 按i2c_hz_推进总线时间；timing_enabled为false时不推进
     void power_on();                          // 上电：中断基准取当前引脚值（避免上电即误报中断），并通知一次引脚与中断更新
     void drive_pins();                        // SC_METHOD：把输出锁存与方向寄存器写到io_out/io_oe
     void drive_int();                         // SC_METHOD：输入位与基准不同则int_n拉低；输出位不触发中断

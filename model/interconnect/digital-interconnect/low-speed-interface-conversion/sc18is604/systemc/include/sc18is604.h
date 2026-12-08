@@ -1,3 +1,4 @@
+#include "../../../../protocols/i2c.h"
 // SC18IS604 SPI→I2C总线桥 —— 事务级SystemC模型
 //
 // 依据：NXP SC18IS604 Rev.1.0（2021-09-22），doc/SC18IS604.pdf。
@@ -10,7 +11,7 @@
 // I2C总线：TLM-2.0发起套接字，一次b_transport = 一条完整报文（START…STOP）。
 //   写报文：TLM_WRITE_COMMAND，address = 7位地址（已去掉R/W位，p.9），data = 写阶段字节。
 //   读报文：TLM_READ_COMMAND，data = 目标填入的读字节。
-//   写后读：TLM_WRITE_COMMAND，data = 写阶段字节，扩展I2cExtension::read_len给出读字节数，目标填写rx。
+//   写后读：TLM_WRITE_COMMAND，data = 写阶段字节，扩展I2cExtension::read_len给出读字节数，目标填写rx并设置combined_handled。
 //   响应：地址未应答 → TLM_ADDRESS_ERROR_RESPONSE；写数据未应答 → TLM_GENERIC_ERROR_RESPONSE；其余 → TLM_OK_RESPONSE。
 //   扩展nack_at给出未应答字节的位置，决定主控占用的SCL数。
 // 时间：SPI帧时间、td、I2C每字节9个SCL、超时，都在模型内用wait()计算，因此b_transport须在SC_THREAD中调用。
@@ -24,32 +25,17 @@
 #include <vector>
 #include <systemc>
 #include <tlm.h>
+#include "../../../../protocols/spi.h"
 #include <tlm_utils/simple_initiator_socket.h>
 #include <tlm_utils/simple_target_socket.h>
 
 class SC18IS604 : public sc_core::sc_module {
 public:
     // SPI帧的附加信息。主机填写模式、位序、SCLK频率；目标把MISO字节写回miso
-    struct SpiExtension : tlm::tlm_extension<SpiExtension> {
-        unsigned mode = 3;          // SPI模式，器件只支持模式3（CPOL=1、CPHA=1，p.1）；模型不检查此字段
-        bool lsb_first = false;     // 主机发送位序：true=先发最低位；与器件0x18设置不同时，器件按位反转后解释（p.11）
-        double sclk_hz = 0;         // 主机SCLK频率，Hz，手册最高1.2 MHz（p.1）；每字节8个SCLK
-        std::vector<uint8_t> miso;  // 目标填写：与data等长，已按主机位序换算
+    using SpiExtension = interconnect::spi::Frame;
 
-        tlm::tlm_extension_base* clone() const override { return new SpiExtension(*this); }
-        void copy_from(const tlm::tlm_extension_base& e) override { *this = static_cast<const SpiExtension&>(e); }
-    };
-
-    // I2C报文的附加信息。主控填写read_len并预先给rx定长；目标填写rx、stretch_s、nack_at
-    struct I2cExtension : tlm::tlm_extension<I2cExtension> {
-        unsigned read_len = 0;      // 写后读：Sr之后要读的字节数（主控填写，p.10）；0表示报文没有读阶段
-        std::vector<uint8_t> rx;    // 写后读：目标填写read_len个读数据字节（主控预先定长）
-        double stretch_s = 0;       // 目标拉低SCL（时钟延展）的时间，s（目标填写）；计入报文时间，超过超时时间时产生超时（p.7）
-        int nack_at = -1;           // 未应答字节位置（目标填写）：0=第一个地址字节，1..N=第k个写数据字节，N+1=写后读的读地址；-1=全部应答
-
-        tlm::tlm_extension_base* clone() const override { return new I2cExtension(*this); }
-        void copy_from(const tlm::tlm_extension_base& e) override { *this = static_cast<const I2cExtension&>(e); }
-    };
+    // I2C报文的附加信息。主控填写read_len并预先给rx定长；目标填写rx、combined_handled、stretch_s、nack_at
+    using I2cExtension = interconnect::i2c::Extension;
 
     tlm_utils::simple_target_socket<SC18IS604> spi;      // SPI从机接口；一次b_transport=一帧，须在SC_THREAD中调用（内部会wait）
     tlm_utils::simple_initiator_socket<SC18IS604> i2c;   // I2C主控接口；一次b_transport=一条完整报文，须在SC_THREAD中调用
@@ -63,7 +49,7 @@ public:
     SC_HAS_PROCESS(SC18IS604);
     SC18IS604(sc_core::sc_module_name name, const std::string& config_file);  // 构造时读取并检查json，失败抛异常；上电寄存器为复位值，p.4–7
 
-    void spi_b_transport(tlm::tlm_generic_payload& trans, sc_core::sc_time& delay);  // SPI侧入口，一次=一帧，p.8–9；delay不使用，时间由内部wait体现
+    void spi_b_transport(tlm::tlm_generic_payload& trans, sc_core::sc_time& delay);  // SPI侧入口，一次=一帧，p.8–9；先同步到达延迟，帧首交付时推进帧时间
 
     // 外部可读信息（取自json，构造时缓存）
     std::string get_name() const;     // 器件名称，取自json

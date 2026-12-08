@@ -1,3 +1,4 @@
+#include "../../../../protocols/i2c.h"
 #include "sc18is606.h"
 
 #include <algorithm>
@@ -65,35 +66,44 @@ void SC18IS606::load_config(const std::string& config_file) {
 }
 
 // ---- I2C从机侧 ----
-void SC18IS606::b_transport(tlm_generic_payload& trans, sc_time&) {
+void SC18IS606::b_transport(tlm_generic_payload& trans, sc_time& delay) {
+    interconnect::i2c::consume_delay(delay);
+    if (trans.get_command() == TLM_IGNORE_COMMAND) { trans.set_response_status(TLM_OK_RESPONSE); return; }
+    if (!interconnect::i2c::valid(trans)) return;
+    const double hz = interconnect::i2c::target_clock(trans, i2c_hz_, timing_enabled_);
+    auto* frame = trans.get_extension<interconnect::i2c::Extension>();
     const tlm_command cmd = trans.get_command();
-    if (cmd == TLM_IGNORE_COMMAND) { trans.set_response_status(TLM_OK_RESPONSE); return; }
     const unsigned epoch = epoch_;
-    if (!address_phase(uint8_t(trans.get_address()))) {
-        trans.set_response_status(TLM_ADDRESS_ERROR_RESPONSE);
+    if (!address_phase(uint8_t(trans.get_address()), hz)) {
+        trans.set_response_status(interconnect::i2c::nack(trans, 0, TLM_ADDRESS_ERROR_RESPONSE));
+        return;
+    }
+    // Commands are committed on STOP. Do not execute a command on a repeated START.
+    if (frame && trans.is_write() && (!frame->stop || frame->read_len)) {
+        trans.set_response_status(interconnect::i2c::nack(trans, 0, TLM_COMMAND_ERROR_RESPONSE));
         return;
     }
     trans.set_response_status(cmd == TLM_WRITE_COMMAND
-                                  ? do_write(trans.get_data_ptr(), trans.get_data_length(), epoch)
-                                  : do_read(trans.get_data_ptr(), trans.get_data_length(), epoch));
+                                  ? do_write(trans.get_data_ptr(), trans.get_data_length(), epoch, hz)
+                                  : do_read(trans.get_data_ptr(), trans.get_data_length(), epoch, hz));
 }
 
 // 地址字节：复位中或SPI未完成时不应答，p.8；Idle下识别到本器件地址即退出Idle，p.10
-bool SC18IS606::address_phase(uint8_t addr7) {
+bool SC18IS606::address_phase(uint8_t addr7, double hz) {
     const unsigned epoch = epoch_;
-    if (!bus_wait(9, i2c_hz_, epoch)) return false;
+    if (!bus_wait(9, hz, epoch)) return false;
     if (addr7 != address() || !reset_n.read() || busy_) return false;
     if (idle_) { idle_ = false; set_power(); }
     return true;
 }
 
 // 写报文：Function ID加0–1024个数据字节，STOP后执行，p.8；超出缓冲的字节不应答，整条报文不执行（模型假设）
-tlm_response_status SC18IS606::do_write(const unsigned char* data, unsigned len, unsigned epoch) {
+tlm_response_status SC18IS606::do_write(const unsigned char* data, unsigned len, unsigned epoch, double hz) {
     if (len == 0) return TLM_OK_RESPONSE;  // 只有地址的报文
     const unsigned accepted = std::min<unsigned>(len, 1 + unsigned(buffer_.size()));
-    if (!bus_wait(9.0 * accepted, i2c_hz_, epoch)) return TLM_GENERIC_ERROR_RESPONSE;  // 报文中途被复位
+    if (!bus_wait(9.0 * accepted, hz, epoch)) return TLM_GENERIC_ERROR_RESPONSE;  // 报文中途被复位
     if (len > accepted) {
-        bus_wait(9, i2c_hz_, epoch);  // 第1025个数据字节：器件不应答，主控随即停止
+        bus_wait(9, hz, epoch);  // 第1025个数据字节：器件不应答，主控随即停止
         return TLM_GENERIC_ERROR_RESPONSE;
     }
     execute(data[0], data + 1, len - 1);  // STOP
@@ -101,8 +111,8 @@ tlm_response_status SC18IS606::do_write(const unsigned char* data, unsigned len,
 }
 
 // 读报文：从缓冲起始处读出，不改变缓冲内容，读后清中断，p.9；超过缓冲长度时回绕（模型假设）
-tlm_response_status SC18IS606::do_read(unsigned char* data, unsigned len, unsigned epoch) {
-    if (!bus_wait(9.0 * len, i2c_hz_, epoch)) return TLM_GENERIC_ERROR_RESPONSE;
+tlm_response_status SC18IS606::do_read(unsigned char* data, unsigned len, unsigned epoch, double hz) {
+    if (!bus_wait(9.0 * len, hz, epoch)) return TLM_GENERIC_ERROR_RESPONSE;
     for (unsigned i = 0; i < len; ++i) data[i] = buffer_[i % buffer_.size()];
     int_active_ = false;
     int_ev_.notify(SC_ZERO_TIME);
@@ -175,7 +185,8 @@ bool SC18IS606::bus_wait(double cycles, double hz, unsigned epoch) {
 // ---- SPI主控侧 ----
 void SC18IS606::spi_engine() {
     while (true) {
-        wait(start_ev_);
+        // A new request can arrive while an obsolete downstream call unwinds.
+        while (!busy_) wait(start_ev_);
         const unsigned epoch = epoch_;
         std::vector<uint8_t> data = pending_;  // 发给目标的副本，目标改动它不影响模型
         const unsigned cs = pending_cs_;
@@ -190,6 +201,7 @@ void SC18IS606::spi_engine() {
         ext.mode = (spi_config_ >> 2) & 3;
         ext.lsb_first = (spi_config_ & 0x20) != 0;
         ext.sclk_hz = hz;
+        ext.wire_time_elapsed = true;
         tlm_generic_payload t;
         sc_time delay = SC_ZERO_TIME;
         t.set_command(TLM_WRITE_COMMAND);
@@ -199,10 +211,13 @@ void SC18IS606::spi_engine() {
         t.set_streaming_width(unsigned(data.size()));
         t.set_byte_enable_ptr(nullptr);
         t.set_response_status(TLM_INCOMPLETE_RESPONSE);
-        t.set_extension(&ext);
+        interconnect::spi::BorrowedExtension attachment(t, ext);
         spi->b_transport(t, delay);
-        t.clear_extension(&ext);  // 扩展在栈上，载荷析构前必须摘下
-        if (timing_enabled_ && delay > SC_ZERO_TIME) wait(delay);
+        if (epoch != epoch_ || !reset_n.read()) continue;
+        if (timing_enabled_ && delay > SC_ZERO_TIME) {
+            wait(delay, reset_ev_);
+            if (epoch != epoch_ || !reset_n.read()) continue;
+        }
 
         // CITO字节写回缓冲；没有目标应答时CITO无驱动，按全1处理（模型假设）
         const bool ok = t.is_response_ok() && ext.miso.size() == data.size();

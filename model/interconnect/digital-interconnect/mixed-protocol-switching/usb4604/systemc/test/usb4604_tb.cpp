@@ -38,6 +38,7 @@ struct UsbDevice : sc_module {
     tlm_utils::simple_target_socket<UsbDevice> usb;
     Spd spd;
     uint8_t addr = 0;
+    Hs data_handshake = Hs::ack;
     std::vector<uint8_t> stored;  // 最近一次批量OUT的数据
 
     UsbDevice(sc_module_name n, Spd s) : sc_module(n), usb("usb"), spd(s) {
@@ -62,6 +63,12 @@ struct UsbDevice : sc_module {
         unsigned char* d = t.get_data_ptr();
         if (e.type == Ty::control) {
             if (e.setup.bmRequestType == 0x00 && e.setup.bRequest == 5) addr = uint8_t(e.setup.wValue);  // SET_ADDRESS
+            // Vendor request 0x51 exercises an IN/OUT control data stage.
+            if (e.setup.bRequest != 0x51) return;
+        }
+        e.handshake = data_handshake;
+        if (e.handshake != Hs::ack) {
+            e.actual_length = 0;
             return;
         }
         if (!e.in) {
@@ -79,26 +86,35 @@ struct UsbDevice : sc_module {
 struct I2cStub : sc_module {
     tlm_utils::simple_target_socket_optional<I2cStub> i2c;  // 可不绑定：nobus实例中I2C口未连接
     bool timed;
+    bool report_extra_delay = false;
     uint8_t regs[256] = {};
     uint8_t ptr = 0;
 
     I2cStub(sc_module_name n, bool t) : sc_module(n), i2c("i2c"), timed(t) {
         i2c.register_b_transport(this, &I2cStub::b_transport);
     }
-    void b_transport(tlm_generic_payload& t, sc_time&) {
+    void b_transport(tlm_generic_payload& t, sc_time& delay) {
         wave::Call wave_delivery(std::string(this->name()) + ".rx", t);
-        if (timed) wait(sc_time(9.0 / kI2cHz, SC_SEC));  // 地址字节，应答与否都计时
+        auto* segment = t.get_extension<interconnect::i2c::Extension>();
+        const double clock_hz = interconnect::i2c::target_clock(t, kI2cHz, timed);
+        if (report_extra_delay) {
+            segment->stretch_s = 7e-6;
+            delay += sc_time(3, SC_US);
+        }
+        if (timed) wait(sc_time(9.0 / clock_hz, SC_SEC));  // 地址字节，应答与否都计时
         if (t.get_address() != kI2cAddr) {
             t.set_response_status(TLM_ADDRESS_ERROR_RESPONSE);
             return;
         }
         const unsigned n = t.get_data_length();
-        if (timed) wait(sc_time(9.0 * n / kI2cHz, SC_SEC));
         unsigned char* d = t.get_data_ptr();
+        const bool rejects_data = t.is_write() && n > 1 && d[0] == 0xF0;
+        if (timed) wait(sc_time(9.0 * (rejects_data ? 2 : n) / clock_hz, SC_SEC));
         if (t.get_command() == TLM_READ_COMMAND) {
             for (unsigned i = 0; i < n; ++i) d[i] = regs[ptr++];
         } else {
-            if (n > 1 && d[0] == 0xF0) {  // 只读寄存器：数据字节拒收
+            if (rejects_data) {  // Address and register pointer ACKed; next data byte NACKed.
+                segment->nack_at = 2;
                 t.set_response_status(TLM_GENERIC_ERROR_RESPONSE);
                 return;
             }
@@ -190,6 +206,70 @@ struct Bench : sc_module {
         return send(Ty::bulk, addr, 1, true, USB4604::SetupPacket(), std::vector<uint8_t>(len));
     }
 
+    // A single short IN transaction still occupies a token/handshake slot, in
+    // both the high-speed relay and the high-speed/full-speed translator.
+    void check_bulk_in(UsbDevice& device) {
+        const std::vector<uint8_t> payload{0x84, 0x19, 0xf7};
+        CHECK(bulk_out(device.addr, payload).hs == Hs::ack);
+        for (Hs handshake : {Hs::ack, Hs::nak, Hs::stall}) {
+            device.data_handshake = handshake;
+            const sc_time start = sc_time_stamp();
+            const auto reply = bulk_in(device.addr, 1024);
+            const unsigned returned = handshake == Hs::ack ? unsigned(payload.size()) : 0;
+            CHECK(reply.status == TLM_OK_RESPONSE && reply.hs == handshake && reply.actual == returned);
+            if (handshake == Hs::ack)
+                CHECK(std::equal(payload.begin(), payload.end(), reply.data.begin()));
+            const double hs_seconds = (returned + 40) * 8 / 480e6;
+            const double fs_seconds = (returned + 16) * 8 / 12e6;
+            const double wire = hs_seconds + (device.spd == Spd::high ? 160e-9 : fs_seconds);
+            CHECK(std::fabs((sc_time_stamp() - start).to_seconds() - (timed ? wire : 0.0)) < 2e-12);
+        }
+        device.data_handshake = Hs::ack;
+    }
+
+    void check_forwarded_responses(UsbDevice& device) {
+        const std::vector<uint8_t> payload{0x67, 0x35, 0xa1};
+        CHECK(bulk_out(device.addr, payload).hs == Hs::ack);
+        for (Hs handshake : {Hs::ack, Hs::nak, Hs::stall}) {
+            device.data_handshake = handshake;
+            const auto start = sc_time_stamp();
+            const auto reply = ctrl(device.addr, 0xc0, 0x51, 0, 0, 64);
+            const unsigned bytes = handshake == Hs::ack ? unsigned(payload.size()) : 0;
+            CHECK(reply.status == TLM_OK_RESPONSE && reply.hs == handshake && reply.actual == bytes);
+            if (bytes) CHECK(std::equal(payload.begin(), payload.end(), reply.data.begin()));
+            // Model accounting: SETUP (8 bytes), protocol slots for SETUP
+            // and status, plus a data slot only when a payload was returned.
+            const unsigned slots = bytes ? 3 : 2;
+            const double hs = (bytes + 8 + slots * 40) * 8.0 / 480e6;
+            const double fs = (bytes + 8 + slots * 16) * 8.0 / 12e6;
+            const double expected = hs + (device.spd == Spd::high ? 160e-9 : fs);
+            CHECK(std::fabs((sc_time_stamp() - start).to_seconds() - (timed ? expected : 0.0)) < 2e-12);
+        }
+        for (Hs handshake : {Hs::nak, Hs::stall}) {
+            device.data_handshake = handshake;
+            const auto control_start = sc_time_stamp();
+            const auto rejected_control = ctrl(device.addr, 0x40, 0x51, 0, 0, payload.size(), payload);
+            CHECK(rejected_control.status == TLM_OK_RESPONSE && rejected_control.hs == handshake &&
+                  rejected_control.actual == 0);
+            const double control_hs = (8 + 2 * 40) * 8.0 / 480e6;
+            const double control_fs = (8 + 2 * 16) * 8.0 / 12e6;
+            const double control_wire = control_hs + (device.spd == Spd::high ? 160e-9 : control_fs);
+            CHECK(std::fabs((sc_time_stamp() - control_start).to_seconds() - (timed ? control_wire : 0.0)) < 2e-12);
+            for (unsigned requested : {3u, 1024u}) {
+                const auto start = sc_time_stamp();
+                const auto reply = bulk_out(device.addr, std::vector<uint8_t>(requested, 0x31));
+                CHECK(reply.status == TLM_OK_RESPONSE && reply.hs == handshake && !reply.actual);
+                // One OUT DATA packet is on the wire before the endpoint handshake.
+                const unsigned bytes = std::min(requested, device.spd == Spd::high ? 512u : 64u);
+                const double hs = (bytes + 40) * 8.0 / 480e6;
+                const double fs = (bytes + 16) * 8.0 / 12e6;
+                const double expected = hs + (device.spd == Spd::high ? 160e-9 : fs);
+                CHECK(std::fabs((sc_time_stamp() - start).to_seconds() - (timed ? expected : 0.0)) < 2e-12);
+            }
+        }
+        device.data_handshake = Hs::ack;
+    }
+
     // GET_STATUS(port)：低16位为wPortStatus，高16位为wPortChange
     unsigned port_status(unsigned p) {
         const Xfer r = ctrl(1, 0xA3, 0, 0, uint16_t(p), 4);
@@ -253,6 +333,17 @@ struct Bench : sc_module {
             std::printf("METRIC %s hs_bulk_4096B_us %.3f (%.1f Mbit/s)\n", name(), hs_us, 4096 * 8 / hs_us);
         }
 
+        // An IN token to an absent address has no data phase or downstream relay.
+        const sc_time absent_start = sc_time_stamp();
+        const auto absent = bulk_in(9, 1024);
+        CHECK(absent.status == TLM_ADDRESS_ERROR_RESPONSE && absent.hs == Hs::none && absent.actual == 0);
+        const sc_time empty_slot = timed ? sc_time(40 * 8 / 480e6, SC_SEC) : SC_ZERO_TIME;
+        CHECK(sc_time_stamp() - absent_start == empty_slot);
+        check_bulk_in(hs_dev);
+        check_bulk_in(fs_a);
+        check_forwarded_responses(hs_dev);
+        check_forwarded_responses(fs_a);
+
         // 5. 跨协议路径：USB厂商请求 → HFC → I2C（AN1941 §4、§5）
         if (i2c_on) {
             CHECK(ctrl(5, 0x41, 0x71, 0x0762, 0, 2, {0x15, 0x12}).hs == Hs::stall);  // 未进入直通
@@ -268,6 +359,23 @@ struct Bench : sc_module {
                 CHECK(std::fabs(i2c_us - expect) < 1e-6);
                 std::printf("METRIC %s usb_to_i2c_write_2B_us %.3f\n", name(), i2c_us);
             }
+            // The target can either time SCL itself or leave that to the HFC.
+            // Its 7 µs of stretching and 3 µs annotated delay apply in either case.
+            eeprom.report_extra_delay = true;
+            for (bool target_clocks : {true, false}) {
+                eeprom.timed = timed && target_clocks;
+                const auto start = sc_time_stamp();
+                CHECK(ctrl(5, 0x41, 0x71, 0x0762, 0, 2, {0x15, 0x12}).hs == Hs::ack);
+                const sc_time expected = timed ? sc_time(i2c_us + 10, SC_US) : SC_ZERO_TIME;
+                CHECK(sc_time_stamp() - start == expected);
+            }
+            const auto reject_start = sc_time_stamp();
+            CHECK(ctrl(5, 0x41, 0x71, 0x0762, 0, 4, {0xF0, 0, 0, 0}).hs == Hs::stall);
+            // Two extra USB payload bytes (4 vs 2). Only 3 I²C bytes through NACK index 2.
+            const double nack_us = i2c_us + 10 + 2 * 8 / 480.0;
+            CHECK(sc_time_stamp() - reject_start == (timed ? sc_time(nack_us, SC_US) : SC_ZERO_TIME));
+            eeprom.report_extra_delay = false;
+            eeprom.timed = timed;
             CHECK(ctrl(5, 0x41, 0x71, 0x0762, 0, 1, {0x15}).hs == Hs::ack);  // 设置寄存器指针
             const Xfer rd = ctrl(5, 0xC1, 0x72, 0x0763, 0, 1);               // 读1字节，设备→主机方向
             CHECK(rd.hs == Hs::ack && rd.data.size() == 1 && rd.data[0] == 0x12);
@@ -277,9 +385,12 @@ struct Bench : sc_module {
             CHECK(ctrl(5, 0x41, 0x71, 0x0762, 0, 256, std::vector<uint8_t>(256)).hs == Hs::stall);  // 超过255字节
             CHECK(ctrl(5, 0x41, 0x71, 0x0762, 0, 255, std::vector<uint8_t>(255)).hs == Hs::ack);    // 255字节可以
         } else {
-            // I2C口未连接：直通可以进入，但I2C命令按从机未应答处理
+            // An empty bus NACKs the address after nine SCL edges.
             CHECK(ctrl(5, 0x41, 0x70, 0, 0, 0).hs == Hs::ack);
+            const auto start = sc_time_stamp();
             CHECK(ctrl(5, 0x41, 0x71, 0x0762, 0, 2, {0x15, 0x12}).hs == Hs::stall);
+            const double elapsed_us = 130 * 8 / 480.0 + 20 + 9e6 / kI2cHz;
+            CHECK(sc_time_stamp() - start == (timed ? sc_time(elapsed_us, SC_US) : SC_ZERO_TIME));
         }
 
         // 6. 两个全速设备并发：多TT时两口的TT并行；单TT时共用一个TT，两次全速传输串行

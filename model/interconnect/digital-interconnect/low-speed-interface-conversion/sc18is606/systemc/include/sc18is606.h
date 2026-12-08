@@ -21,21 +21,14 @@
 #include <vector>
 #include <systemc>
 #include <tlm.h>
+#include "../../../../protocols/spi.h"
 #include <tlm_utils/simple_initiator_socket.h>
 #include <tlm_utils/simple_target_socket.h>
 
 class SC18IS606 : public sc_core::sc_module {
 public:
     // SPI传输的附加信息；SPI目标从这里读取模式等设置，并把收到的CITO字节写回miso
-    struct SpiExtension : tlm::tlm_extension<SpiExtension> {
-        unsigned mode = 0;        // SPI模式0–3，即CPOL:CPHA；来自F0h的MODE1:MODE0
-        bool lsb_first = false;   // true=先发最低位；来自F0h的ORDER位
-        double sclk_hz = 0;       // 本次传输的SPICLK频率，Hz；功能运行时仍给出档位值
-        std::vector<uint8_t> miso;  // 目标填写：与data等长的CITO字节；长度不符或目标未应答时，桥按全1处理
-
-        tlm::tlm_extension_base* clone() const override { return new SpiExtension(*this); }
-        void copy_from(const tlm::tlm_extension_base& e) override { *this = static_cast<const SpiExtension&>(e); }
-    };
+    using SpiExtension = interconnect::spi::Frame;
 
     tlm_utils::simple_target_socket<SC18IS606> i2c;     // I2C从机接口；一次b_transport=一条完整报文，须在SC_THREAD中调用（内部会wait）
     tlm_utils::simple_initiator_socket<SC18IS606> spi;  // SPI主控接口；连接SPI总线或单个SPI从机，多片选同时有效时由总线一侧合成CITO
@@ -105,10 +98,10 @@ private:
 
     // ---- 内部函数 ----
     void load_config(const std::string& config_file);  // 读json并检查valid_range，缺字段或越界抛异常
-    tlm::tlm_response_status do_write(const unsigned char* data, unsigned len, unsigned epoch);  // 接收写报文，STOP后按Function ID执行
-    tlm::tlm_response_status do_read(unsigned char* data, unsigned len, unsigned epoch);         // 从缓冲起始处读出len字节，读后清中断
+    tlm::tlm_response_status do_write(const unsigned char* data, unsigned len, unsigned epoch, double hz);  // 接收写报文，STOP后按Function ID执行
+    tlm::tlm_response_status do_read(unsigned char* data, unsigned len, unsigned epoch, double hz);         // 从缓冲起始处读出len字节，读后清中断
     void execute(uint8_t id, const unsigned char* arg, unsigned n);  // STOP后执行一条命令；arg为Function ID之后的n个字节
-    bool address_phase(uint8_t addr7);   // 地址字节阶段：计9个SCL；地址不符、复位中或忙时返回false（不应答）
+    bool address_phase(uint8_t addr7, double hz);   // 地址字节阶段：计9个SCL；地址不符、复位中或忙时返回false（不应答）
     bool bus_wait(double cycles, double hz, unsigned epoch);  // 推进cycles个时钟；期间发生复位则返回false
     void pin_state(unsigned& out, unsigned& oe) const;  // 由片选与GPIO状态算出三个引脚的驱动电平和输出使能
     uint8_t gpio_pin_levels() const;     // 三个引脚当前的实际电平：器件驱动的位取驱动电平，其余取cs_in

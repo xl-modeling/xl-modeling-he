@@ -1,3 +1,6 @@
+#include "../../../../protocols/i2c.h"
+#include <sysc/kernel/sc_join.h>
+#include <sysc/kernel/sc_spawn.h>
 // PCA9548A 8通道I2C总线开关 —— 实现
 //
 // 结构：
@@ -97,7 +100,10 @@ uint8_t PCA9548A::ctrl() const { return ctrl_; }
 // 模型中立即生效，不计tw(rst)L（最小4 ns，Table 9 p.16）和trst（SDA释放，最大500 ns）。
 // 释放复位不改变寄存器；寄存器在释放后保持为0，直到主控重新写入。
 void PCA9548A::on_reset() {
-    if (!reset_n.read()) ctrl_ = 0;
+    if (!reset_n.read()) {
+        ++reset_generation_;
+        ctrl_ = 0;
+    }
 }
 
 // ---- 上游I2C ----
@@ -106,37 +112,60 @@ void PCA9548A::on_reset() {
 //   RESET#为低：器件保持复位，不应答（模型假设，手册未规定，见doc）；
 //   器件地址：device_access()；其他地址：forward()，无应答则返回TLM_ADDRESS_ERROR_RESPONSE（不应答）。
 // 报文结束（STOP）后功耗回到待机（p.9）。
-// delay参数不使用：总线时间由bus_wait()中的wait()直接体现，所以调用方必须在SC_THREAD中。
-void PCA9548A::b_transport(tlm_generic_payload& trans, sc_time&) {
-    const tlm_command cmd = trans.get_command();
-    const uint8_t addr7 = uint8_t(trans.get_address());
+// 定时模式先消费到达延迟，再按SCL推进总线时间；调用方须在SC_THREAD中。
+void PCA9548A::b_transport(tlm_generic_payload& trans, sc_time& delay) {
+    // A host may reuse the same generic payload and extension for another device.
+    if (auto* frame = trans.get_extension<interconnect::i2c::Extension>()) {
+        frame->combined_handled = false;
+        frame->rx.clear();
+        frame->target_clocked = false;
+        frame->stretch_s = 0;
+        frame->nack_at = -1;
+    }
+    interconnect::i2c::consume_delay(delay);
+    if (!interconnect::i2c::valid(trans)) return;
+    const double hz = interconnect::i2c::target_clock(trans, i2c_hz_, timing_enabled_);
+    const bool local = trans.get_address() == address();
+    const auto* frame = trans.get_extension<interconnect::i2c::Extension>();
+    const unsigned generation = reset_generation_;
     bus_active_ = true;
     set_power();
-    bus_wait(9);  // 地址字节，p.10 图11
-    tlm_response_status st;
-    if (!reset_n.read()) st = TLM_ADDRESS_ERROR_RESPONSE;  // RESET#低时器件不应答（模型假设）
-    else if (addr7 == address()) st = device_access(cmd, trans.get_data_ptr(), trans.get_data_length());
-    else st = forward(cmd, addr7, trans.get_data_ptr(), trans.get_data_length());
-    trans.set_response_status(st);
-    bus_active_ = false;  // STOP，p.9
+    if (local || !reset_n.read()) {
+        bus_wait(9, hz);
+        if (generation != reset_generation_ || !reset_n.read() || !local) {
+            trans.set_response_status(interconnect::i2c::nack(trans, 0, TLM_ADDRESS_ERROR_RESPONSE));
+        } else if (trans.is_write() && frame && (!frame->stop || frame->read_len)) {
+            // Refuse unsupported control framing at the end of the address phase.
+            trans.set_response_status(interconnect::i2c::nack(trans, 0, TLM_COMMAND_ERROR_RESPONSE));
+        } else {
+            trans.set_response_status(device_access(trans.get_command(), trans.get_data_ptr(), trans.get_data_length(), hz));
+        }
+    } else {
+        const auto result = forward(trans, hz);
+        trans.set_response_status(generation == reset_generation_ && reset_n.read() ? result : TLM_GENERIC_ERROR_RESPONSE);
+    }
+    bus_active_ = false;
     set_power();
 }
 
 // 器件地址（p.6–7，6.1、6.2）：
 //   写：每个数据字节都被器件ACK，每字节占9个SCL（p.10，图11）；
-//       最后一个收到的字节保存在控制寄存器中（p.6，6.2）。每个字节写入ctrl_，结束时即最后一个字节；
-//       通道在STOP后生效（p.7，6.2.1），本函数在报文结束前写入，报文内不转发，因此效果相同。
+//       最后一个收到的字节保存在控制寄存器中（p.6，6.2）。最后一个字节在STOP时写入ctrl_；
+//       通道在STOP后生效（p.7，6.2.1），不带STOP的控制寄存器写返回命令错误。
 //   读：返回控制寄存器（表4“Read—channel status”，p.7），每字节9个SCL，主控对最后一个字节NACK（p.11，图13）。
 //       多字节读时每个字节返回同一个控制寄存器值（手册只给出单字节读，见doc模型假设）。
-tlm_response_status PCA9548A::device_access(tlm_command cmd, unsigned char* data, unsigned len) {
+tlm_response_status PCA9548A::device_access(tlm_command cmd, unsigned char* data, unsigned len, double hz) {
+    const unsigned generation = reset_generation_;
     if (cmd == TLM_WRITE_COMMAND) {
         for (unsigned i = 0; i < len; ++i) {
-            bus_wait(9);     // 数据字节8位+ACK
-            ctrl_ = data[i]; // 保留最后一个字节（p.6）
+            bus_wait(9, hz);     // 数据字节8位+ACK
+            if (!reset_n.read() || generation != reset_generation_) return TLM_GENERIC_ERROR_RESPONSE;
         }
+        if (len) ctrl_ = data[len - 1]; // Latch the last byte at STOP.
     } else {
         for (unsigned i = 0; i < len; ++i) {
-            bus_wait(9);     // 数据字节8位+主控ACK/NACK
+            bus_wait(9, hz);     // 数据字节8位+主控ACK/NACK
+            if (!reset_n.read() || generation != reset_generation_) return TLM_GENERIC_ERROR_RESPONSE;
             data[i] = ctrl_; // 通道状态（p.7，表4）
         }
     }
@@ -150,38 +179,97 @@ tlm_response_status PCA9548A::device_access(tlm_command cmd, unsigned char* data
 //   读：多个通道应答时，数据字节按位与，对应开漏SDA线“任一拉低即为低”的特性（模型假设，手册未规定）。
 //   穿通延迟：每个使能通道的tPD（Table 9，p.16）与下游标注的延迟取最大值，报文只计一次。
 //   数据字节：应答后，每字节9个SCL（p.10，图11）。
-tlm_response_status PCA9548A::forward(tlm_command cmd, uint8_t addr7, unsigned char* data, unsigned len) {
-    bool any_ack = false;                         // 是否有已使能通道应答
-    std::vector<unsigned char> acc(len, 0xFF);    // 读数据的按位与结果，无应答时总线为高
-    sc_time dmax = SC_ZERO_TIME;                  // 所有使能通道中最大的穿通延迟
-    for (unsigned c = 0; c < 8; ++c) {
-        if (!(ctrl_ >> c & 1)) continue;          // 通道未使能：不转发（p.7）
-        std::vector<unsigned char> buf(data, data + len);  // 每个下游通道用各自的数据缓冲
-        tlm_generic_payload t;
-        t.set_command(cmd);
-        t.set_address(addr7);
-        t.set_data_ptr(buf.data());
-        t.set_data_length(len);
-        t.set_response_status(TLM_INCOMPLETE_RESPONSE);
-        sc_time di = t_pd_;                       // 穿通延迟tPD，p.16
-        ch[c]->b_transport(t, di);
-        if (di > dmax) dmax = di;
-        if (t.get_response_status() == TLM_OK_RESPONSE) {
-            any_ack = true;
-            for (unsigned i = 0; i < len; ++i) acc[i] &= buf[i];
+tlm_response_status PCA9548A::forward(tlm_generic_payload& upstream, double hz) {
+    const unsigned mask = ctrl_;
+    if (!mask) {
+        if (auto* ext = upstream.get_extension<interconnect::i2c::Extension>()) ext->nack_at = 0;
+        bus_wait(9, hz);
+        return TLM_ADDRESS_ERROR_RESPONSE;
+    }
+    const unsigned len = upstream.get_data_length();
+    auto* request = upstream.get_extension<interconnect::i2c::Extension>();
+    const unsigned read_len = request && upstream.is_write() ? request->read_len : 0;
+    std::vector<unsigned char> merged(upstream.is_read() ? len : read_len, 0xFF);
+    tlm_response_status status = TLM_ADDRESS_ERROR_RESPONSE;
+    int nack_at = 0;
+
+    // All enabled branches see the same wire in parallel. Wired-AND combines responders.
+    auto deliver = [&](unsigned c) {
+        tlm_generic_payload child;
+        std::vector<unsigned char> buf(len);
+        child.set_data_ptr(buf.data());
+        child.deep_copy_from(upstream); // preserve device-specific extensions as well
+        child.set_response_status(TLM_INCOMPLETE_RESPONSE);
+        auto* ext = child.get_extension<interconnect::i2c::Extension>();
+        if (!ext) {
+            ext = new interconnect::i2c::Extension;
+            child.set_extension(ext); // owned by the local payload
+        }
+        // Legacy consumers may write rx[i] directly for a requested combined read.
+        ext->rx.assign(read_len, 0);
+        ext->combined_handled = false;
+        ext->clock_hz = hz;
+        ext->target_clocked = false;
+        ext->nack_at = -1;
+        ext->stretch_s = 0;
+        sc_time annotation = SC_ZERO_TIME;
+        ch[c]->b_transport(child, annotation);
+        if (request && ext->target_clocked) request->target_clocked = true;
+        const auto response = child.get_response_status();
+        if (!ext->target_clocked) {
+            unsigned bytes = 1 + len + (read_len ? 1 + read_len : 0);
+            if (ext->nack_at >= 0) bytes = unsigned(ext->nack_at) + 1;
+            else if (response == TLM_ADDRESS_ERROR_RESPONSE) bytes = 1;
+            bus_wait(9 * bytes, hz);
+        }
+        if (timing_enabled_) {
+            annotation += sc_time(ext->stretch_s, SC_SEC);
+            if (annotation != SC_ZERO_TIME) wait(annotation);
+        }
+        if (response == TLM_OK_RESPONSE) {
+            if (read_len && (!ext->combined_handled || ext->rx.size() != read_len)) {
+                if (status != TLM_OK_RESPONSE) status = TLM_COMMAND_ERROR_RESPONSE;
+                return;
+            }
+            status = TLM_OK_RESPONSE;
+            if (upstream.is_read() || read_len) {
+                const auto& received = upstream.is_read() ? buf : ext->rx;
+                for (unsigned i = 0; i < merged.size(); ++i) merged[i] &= received[i];
+            }
+        } else if (status == TLM_ADDRESS_ERROR_RESPONSE && response == TLM_ADDRESS_ERROR_RESPONSE) {
+            // The wired bus ACKed as long as any branch did. A repeated-start
+            // address NACK therefore takes precedence over an initial address NACK.
+            nack_at = std::max(nack_at, ext->nack_at);
+        } else if (status != TLM_OK_RESPONSE && response != TLM_ADDRESS_ERROR_RESPONSE) {
+            status = response == TLM_INCOMPLETE_RESPONSE ? TLM_GENERIC_ERROR_RESPONSE : response;
+            nack_at = ext->nack_at;
+        }
+    };
+    if ((mask & (mask - 1)) == 0) {
+        for (unsigned c = 0; c < 8; ++c) if (mask & (1u << c)) deliver(c);
+    } else {
+        sc_join branches;
+        for (unsigned c = 0; c < 8; ++c) {
+            if (mask & (1u << c)) branches.add_process(sc_spawn([&, c]() { deliver(c); }));
+        }
+        branches.wait();
+    }
+    if (t_pd_ != SC_ZERO_TIME) wait(t_pd_);
+    if (request) request->nack_at = status == TLM_OK_RESPONSE ? -1 : nack_at;
+    if (status == TLM_OK_RESPONSE) {
+        if (upstream.is_read()) std::copy(merged.begin(), merged.end(), upstream.get_data_ptr());
+        else if (read_len) {
+            request->rx = std::move(merged);
+            request->combined_handled = true;
         }
     }
-    if (dmax > SC_ZERO_TIME) wait(dmax);          // 穿通延迟（timing_enabled为false时为0）
-    if (!any_ack) return TLM_ADDRESS_ERROR_RESPONSE;  // 无应答：只计地址字节，p.10
-    bus_wait(9 * len);                            // 应答后的数据字节
-    if (cmd == TLM_READ_COMMAND) std::copy(acc.begin(), acc.end(), data);
-    return TLM_OK_RESPONSE;
+    return status;
 }
 
 // 推进总线时间：每个SCL周期为1/i2c_hz_；只计字节本身，不计START/STOP和tBUF等间隔（Table 9，p.16，未建模）。
 // timing_enabled为false时不推进。
-void PCA9548A::bus_wait(unsigned scl_cycles) {
-    if (timing_enabled_) wait(sc_time(scl_cycles / i2c_hz_, SC_SEC));
+void PCA9548A::bus_wait(unsigned scl_cycles, double hz) {
+    if (timing_enabled_) wait(sc_time(scl_cycles / hz, SC_SEC));
 }
 
 // ---- 功耗 ----

@@ -190,9 +190,11 @@ unsigned MCP2515::frame_bits(const CanExtension& f) {
 // ---- SPI目标侧 ----
 // 一次调用 = 一次CS低电平期间的传输。读出字节写入扩展的miso，响应写回payload。
 // 不应答（spi_frame返回false）：miso留空，响应为TLM_ADDRESS_ERROR_RESPONSE，总线按全1处理。
-// delay参数不使用：传输时间由spi_wait()中的wait()直接体现，所以调用方必须在SC_THREAD中。
-void MCP2515::b_transport(tlm_generic_payload& trans, sc_time&) {
-    SpiExtension& ext = *trans.get_extension<SpiExtension>();
+// 在SC_THREAD中先同步delay；帧首交付时按字节推进SCK，已完成的帧在当前时刻提交。
+void MCP2515::b_transport(tlm_generic_payload& trans, sc_time& delay) {
+    auto* frame = interconnect::spi::receive(trans, delay);
+    if (!frame) return;
+    SpiExtension& ext = *frame;
     const bool sel = spi_frame(trans.get_data_ptr(), trans.get_data_length(), ext);
     trans.set_response_status(sel ? TLM_OK_RESPONSE : TLM_ADDRESS_ERROR_RESPONSE);
 }
@@ -226,7 +228,7 @@ bool MCP2515::spi_frame(const unsigned char* d, unsigned len, SpiExtension& ext)
     unsigned addr = 0;
     int rxn = -1;  // READ RX BUFFER所读的缓冲，CS升高时清其RXnIF
     for (unsigned i = 0; i < len; ++i) {
-        spi_wait(8, ext.sclk_hz);  // 第i字节的8个SCK
+        if (!ext.wire_time_elapsed) spi_wait(8, ext.sclk_hz);  // 第i字节的8个SCK
         if (ignore) continue;
         if (i == 0) {
             ins = d[0];

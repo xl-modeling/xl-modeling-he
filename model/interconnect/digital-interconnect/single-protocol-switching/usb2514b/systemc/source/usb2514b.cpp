@@ -158,7 +158,7 @@ double USB2514B::energy_nj() {
 // 仿真开始：相当于上电后的连接检测。绑定了设备的下游口探测一次；未绑定的口视为无设备（4口可以空缺）。
 void USB2514B::start_of_simulation() {
     for (unsigned p = 1; p <= kPorts; ++p)
-        if (downstream[p - 1].size() > 0) probe(p, BusEvent::none);
+        if (downstream[p - 1].size() > 0) probe(p, BusEvent::none, true);
     set_power();
 }
 
@@ -211,7 +211,7 @@ void USB2514B::latch_config() {
         PortState& ps = port_[p];
         if (((regs_[0xD0] >> p) & 1) && !ps.disabled && !ps.oc && !ps.power) {
             ps.power = true;
-            ps.c_connection = ps.attached;
+            if (ps.attached) ps.c_connection = true;
         }
     }
 }
@@ -314,6 +314,7 @@ void USB2514B::lifecycle() {
 // ---- 引脚 ----
 // 输出引脚的唯一写入者：PRTPWR跟随端口供电；SUSP_IND＝已配置且未挂起；HS_IND＝以高速连接上游。
 void USB2514B::drive_pins() {
+    upstream_attached_.write(online());
     for (unsigned p = 1; p <= kPorts; ++p) prtpwr[p - 1].write(port_[p].power);
     susp_ind.write(online() && configured_ && !suspended_);
     hs_ind.write(online() && upstream_hs_);
@@ -394,7 +395,7 @@ void USB2514B::set_port_power(unsigned p, bool on) {
         if (on) {
             if (s.oc || s.power) continue;
             s.power = true;
-            s.c_connection = s.attached;
+            if (s.attached) s.c_connection = true;
         } else {
             s.power = false;
             s.enabled = s.resetting = s.suspended = false;
@@ -421,9 +422,11 @@ void USB2514B::port_proc(unsigned p) {
         ps.busy = false;
         if (op == PortOp::reset) {
             ps.resetting = false;
-            ps.enabled = true;
-            ps.c_reset = true;
             probe(p, BusEvent::reset);
+            if (gen == port_gen_[p] && ps.attached) {
+                ps.enabled = true;
+                ps.c_reset = true;
+            }
         } else {
             ps.suspended = false;
             ps.c_suspend = true;
@@ -441,15 +444,20 @@ void USB2514B::port_proc(unsigned p) {
 //   其余 → 广播到所有已使能、未挂起的下游口，地址匹配的设备应答（TLM_OK），该口的速率决定时间。
 // 高速集线器下，全速／低速设备经该口的TT完成，高速设备经中继完成；全速集线器下所有设备直接以全速／低速完成。
 // 无设备应答时仍占用上游，响应为TLM_ADDRESS_ERROR。控制传输的数据阶段长度取载荷的data_length，与setup.wLength一致。
-void USB2514B::b_transport(tlm_generic_payload& trans, sc_time&) {
-    UsbExtension& e = *trans.get_extension<UsbExtension>();
+void USB2514B::b_transport(tlm_generic_payload& trans, sc_time& delay) {
+    UsbExtension* extension = interconnect::usb::begin(trans, delay);
+    if (!extension) return;
+    UsbExtension& e = *extension;
     if (trans.get_command() == TLM_IGNORE_COMMAND) {
+        if (e.event() == BusEvent::none)
+            e.attachment_changed = &upstream_attached_.value_changed_event();
         if (!online()) {
             trans.set_response_status(TLM_ADDRESS_ERROR_RESPONSE);
             return;
         }
         bus_event(e);
-        trans.set_response_status(TLM_OK_RESPONSE);
+        e.speed = upstream_hs_ ? Speed::high : Speed::full;
+        answer(trans, e, Handshake::ack);
         return;
     }
     const unsigned n = trans.get_data_length();
@@ -460,14 +468,14 @@ void USB2514B::b_transport(tlm_generic_payload& trans, sc_time&) {
         return;
     }
     if (control && e.device_address == hub_addr_) {
-        direct_transfer(n, e.type, nullptr, up);
+        direct_transfer(e, n, e.type, nullptr, up);
         answer(trans, e, hub_request(trans, e));
         return;
     }
     if (e.type == TransferType::interrupt && e.endpoint == 1 && configured_ && hub_addr_ != 0 &&
         e.device_address == hub_addr_) {
         const Handshake h = hub_status_endpoint(trans, e);
-        direct_transfer(e.actual_length, e.type, nullptr, up);
+        direct_transfer(e, e.actual_length, e.type, nullptr, up);
         answer(trans, e, h);
         return;
     }
@@ -476,28 +484,28 @@ void USB2514B::b_transport(tlm_generic_payload& trans, sc_time&) {
         const PortState& ps = port_[p];
         if (!ps.enabled || !ps.attached || ps.suspended || ps.resetting) continue;
         trans.set_response_status(TLM_INCOMPLETE_RESPONSE);
-        sc_time d = SC_ZERO_TIME;
-        downstream[p - 1]->b_transport(trans, d);
+        interconnect::usb::forward(downstream[p - 1], trans);
         if (trans.get_response_status() == TLM_OK_RESPONSE) owner = p;
     }
     if (owner == 0) {
-        direct_transfer(n, e.type, nullptr, up);  // 无设备应答：上游仍被占用
+        if (!e.forwarded) {
+            direct_transfer(e, interconnect::usb::unanswered_bytes(e, n), e.type, nullptr, up);
+        }
         answer(trans, e, Handshake::none);
         return;
     }
-    // NAK与STALL只占用令牌和握手包；IN传输按设备回写的实际长度计时
-    const unsigned m = (e.handshake == Handshake::nak || e.handshake == Handshake::stall) ? 0 : (e.in ? e.actual_length : n);
     const Speed s = eff_speed(owner);
-    if (s == Speed::high) direct_transfer(m, e.type, &downstream_free_[owner], Speed::high);
-    else if (upstream_hs_) tt_transfer(m, e.type, owner, s);
-    else direct_transfer(m, e.type, &downstream_free_[owner], s);
+    const unsigned m = interconnect::usb::forwarded_bytes(e, n, s);
+    if (s == Speed::high) direct_transfer(e, m, e.type, &downstream_free_[owner], Speed::high);
+    else if (upstream_hs_) tt_transfer(e, m, e.type, owner, s);
+    else direct_transfer(e, m, e.type, &downstream_free_[owner], s);
 }
 
 // 上游总线事件（TLM_IGNORE_COMMAND）：
 //   reset  总线复位（§5.5.2）；ext.speed为主机速率能力，决定集线器工作为高速或全速集线器（HS_DISABLE=1时只能全速）；
 //   suspend／resume 上游总线挂起／恢复（电流取表6-6）。
 void USB2514B::bus_event(UsbExtension& e) {
-    switch (e.bus_event) {
+    switch (e.event()) {
     case BusEvent::reset:
         bus_reset_state();
         upstream_hs_ = e.speed == Speed::high && (regs_[0x06] & 0x20) == 0;
@@ -511,26 +519,24 @@ void USB2514B::bus_event(UsbExtension& e) {
 }
 
 // 向下游口p发TLM_IGNORE_COMMAND。none／reset时设备应答TLM_OK并回写速率；reset置位时设备同时回到默认地址0，对应USB总线复位。
-void USB2514B::probe(unsigned p, BusEvent ev) {
-    UsbExtension e;
-    e.bus_event = ev;
-    tlm_generic_payload t;
-    t.set_command(TLM_IGNORE_COMMAND);
-    t.set_response_status(TLM_INCOMPLETE_RESPONSE);
-    t.set_extension(&e);
-    sc_time d = SC_ZERO_TIME;
-    downstream[p - 1]->b_transport(t, d);
-    t.clear_extension(&e);  // 扩展在栈上，载荷析构前必须摘下，否则载荷会delete它
-    if (ev == BusEvent::none || ev == BusEvent::reset) {
-        port_[p].attached = t.get_response_status() == TLM_OK_RESPONSE;
-        port_[p].speed = e.speed;
+void USB2514B::probe(unsigned p, BusEvent ev, bool watch) {
+    Speed speed = upstream_hs_ ? Speed::high : Speed::full;
+    const sc_event* changed = nullptr;
+    const bool present = interconnect::usb::send_event(downstream[p - 1], ev, speed, &changed);
+    if (watch) interconnect::usb::watch_attachment(changed, [this, p] { probe(p, BusEvent::none); });
+    if (ev != BusEvent::none && ev != BusEvent::reset) return;
+    auto& port = port_[p];
+    if (port.attached != present) {
+        port.attached = present;
+        if (port.power) port.c_connection = true;
+        if (!present) {
+            ++port_gen_[p];
+            port.busy = port.enabled = port.resetting = port.suspended = false;
+        }
+        set_power();
+        notify_pins();
     }
-}
-
-// 握手结果与TLM响应：none表示没有设备应答（ADDRESS_ERROR）；ack、nak和stall都表示有设备应答（OK）。
-void USB2514B::answer(tlm_generic_payload& trans, UsbExtension& e, Handshake h) {
-    e.handshake = h;
-    trans.set_response_status(h == Handshake::none ? TLM_ADDRESS_ERROR_RESPONSE : TLM_OK_RESPONSE);
+    port.speed = speed;
 }
 
 // 数据回写：按数据阶段长度（载荷data_length）截断，实际长度写入扩展。
@@ -916,26 +922,21 @@ sc_time USB2514B::wire_time(unsigned n, TransferType t, double bps, unsigned mps
 
 // 直接传输：上游占用一段线上时间；经中继到下游口时，下游口同时被占用，完成时刻含两次中继延迟。
 // 集线器自身的请求（down_free为空）不经中继，不计中继延迟。
-void USB2514B::direct_transfer(unsigned n, TransferType t, sc_time* down_free, Speed s) {
+void USB2514B::direct_transfer(UsbExtension& e, unsigned n, TransferType t, sc_time* down_free, Speed s) {
     const sc_time d = wire_time(n, t, bps_of(s), max_packet(t, s), overhead_of(s));
     const sc_time relay = hub_delay_ + hub_delay_;
-    sc_time start = std::max(sc_time_stamp(), upstream_free_);
-    if (down_free) {
-        start = std::max(start, *down_free);
-        *down_free = start + d + relay;
-    }
-    upstream_free_ = start + d + (down_free ? relay : SC_ZERO_TIME);
-    spend(upstream_free_ - sc_time_stamp());
+    interconnect::usb::reserve_link(e, upstream_free_, down_free, d, down_free ? relay : SC_ZERO_TIME);
 }
 
 // 全速／低速设备经高速集线器的分段事务（USB 2.0 §11.17–11.21）：上游 start-split（占用半段高速时间）→ 该口TT以设备速率执行
 // → 上游 complete-split。多TT（接口备用设置1）时各口TT独立；单TT时所有口共用tt_free_[1]，传输串行（§11.23.1）。
-void USB2514B::tt_transfer(unsigned n, TransferType t, unsigned p, Speed s) {
+void USB2514B::tt_transfer(UsbExtension& e, unsigned n, TransferType t, unsigned p, Speed s) {
     const sc_time hs = wire_time(n, t, hs_bps_, max_packet(t, Speed::high), hs_overhead_);
     const sc_time slow = wire_time(n, t, bps_of(s), max_packet(t, s), overhead_of(s));
     occupy(upstream_free_, hs * 0.5);
-    occupy(tt_free_[alt_multi_ ? p : 1], slow);
+    interconnect::usb::reserve_link(e, tt_free_[alt_multi_ ? p : 1], nullptr, slow);
     occupy(upstream_free_, hs * 0.5);
+    e.serialized = hs; // The next upstream hub sees the high-speed segment only.
 }
 
 // 占用资源：从资源空闲时刻或现在（取晚者）开始，持续duration，等待与占用时间都计入调用方的仿真时间。

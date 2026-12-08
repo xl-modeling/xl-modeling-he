@@ -80,6 +80,7 @@ private:
         if (!wr) {
             for (unsigned i = 0; i < len; ++i) p[i] = read_byte(addr);
         } else if (ext->read_len > 0) {  // 写后读：读字节填入扩展，从指针处顺序取
+            ext->combined_handled = true;
             for (unsigned i = 0; i < ext->read_len; ++i) ext->rx[i] = read_byte(addr);
         }
         t.set_response_status(TLM_OK_RESPONSE);
@@ -117,6 +118,7 @@ public:
     // 发送一帧：mosi为主机的逻辑字节，host_lsb为主机位序；返回状态，MISO放入miso
     tlm_response_status frame(std::vector<uint8_t> mosi, double sclk = 1e6, bool host_lsb = false) {
         SC18IS604::SpiExtension ext;
+        ext.mode = 3;  // SC18IS604 uses CPOL=1, CPHA=1.
         ext.lsb_first = host_lsb;
         ext.sclk_hz = sclk;
         tlm_generic_payload t;

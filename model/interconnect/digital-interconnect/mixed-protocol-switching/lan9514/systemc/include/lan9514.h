@@ -14,7 +14,7 @@
 // 以太网：沿用ksz9477的帧约定。一次b_transport = 一个以太网帧，data = DA起至FCS（含FCS，不含前导码、SFD和帧间隔）。
 //      eth_rx：b_transport在帧末位到达、过滤入FIFO之后，再等待一个帧间隔才返回（端口可接收下一帧的时刻）；
 //      eth_tx：帧末位离开时调用对端的b_transport，对端不能背压，其delay与response被忽略，之后等待一个帧间隔。
-//      address不使用，无tlm_extension。线路时间 = (帧字节数＋前导码SFD 8)×8÷链路速率（10或100 Mbit/s）。
+//      address不使用。FrameEnd 表示对端已计算线路时间，此时直接交付。线路时间 = (帧字节数＋前导码SFD 8)×8÷链路速率（10或100 Mbit/s）。
 // USB批量管道上的命令字（手册没有，模型约定，格式见doc）：
 //      OUT（端点2）：TX_CMD_A(4字节，小端) TX_CMD_B(4字节，小端) 帧数据；一次传输一个单段帧。
 //      IN（端点1）：每帧 RX状态字(4字节) [RXDOFF填充] 帧(DA…FCS) [补到4字节边界]；HW_CFG.MEF=1时一次传输可含多帧。
@@ -36,6 +36,7 @@
 #include <string>
 #include <systemc>
 #include <tlm.h>
+#include "../../../../protocols/usb.h"
 #include <tlm_utils/simple_initiator_socket.h>
 #include <tlm_utils/simple_target_socket.h>
 #include <vector>
@@ -46,10 +47,10 @@ public:
     static const unsigned kExtPorts = 4;  // 外部下游口数量
     static const unsigned kEthPort = 1;   // 以太网控制器所在的集线器端口号
 
-    enum class TransferType { control, bulk, interrupt };  // 传输类型：控制含SETUP、数据（可空）、状态；批量／中断只有数据阶段
-    enum class Speed { high, full, low };                  // 设备速率，USB 2.0
-    enum class Handshake { none, ack, nak, stall };        // 握手结果：none无设备应答；nak表示设备或集线器暂无数据；stall为协议STALL
-    enum class BusEvent { none, reset, suspend, resume };  // 总线事件（仅TLM_IGNORE_COMMAND使用）：none＝探测；reset＝总线复位；suspend／resume＝挂起／恢复
+    using TransferType = interconnect::usb::TransferType;
+    using Speed = interconnect::usb::Speed;
+    using Handshake = interconnect::usb::Handshake;
+    using BusEvent = interconnect::usb::BusEvent;
 
     // 以太网控制器寄存器偏移（模型约定的最小集，手册没有；偏移与位已对照Linux内核drivers/net/usb/smsc95xx.h核对一致）
     enum EthReg : unsigned {
@@ -72,29 +73,10 @@ public:
         MAC_RXEN = 1u << 2, MAC_TXEN = 1u << 3, MAC_BCAST_DIS = 1u << 11, MAC_PRMS = 1u << 18, MAC_MCPAS = 1u << 19
     };
 
-    struct SetupPacket {                  // USB SETUP包的8个字段，USB 2.0 §9.3
-        uint8_t bmRequestType = 0;        // 请求类型；bit7为数据方向，bit6:5为类型（0标准、1类、2厂商），bit4:0为接收者（0设备、3其他即端口）
-        uint8_t bRequest = 0;             // 请求号；厂商请求0xA0写寄存器、0xA1读寄存器
-        uint16_t wValue = 0;              // 参数；特性请求中为特性选择符，描述符请求中高字节为描述符类型、低字节为索引
-        uint16_t wIndex = 0;              // 参数；集线器端口请求中为逻辑端口号（从1开始）；厂商寄存器请求中为寄存器偏移
-        uint16_t wLength = 0;             // 数据阶段长度，字节
-    };
+    using SetupPacket = interconnect::usb::SetupPacket;
 
     // 每次USB传输附带的信息。输入字段由主机填写；输出字段由认领传输的设备或集线器回写
-    struct UsbExtension : tlm::tlm_extension<UsbExtension> {
-        uint8_t device_address = 0;                 // 输入：目标设备地址，0–127；0为默认地址（未分配）
-        uint8_t endpoint = 0;                       // 输入：端点号；控制传输为0，集线器状态变化端点为1；以太网控制器：批量IN 1、批量OUT 2、中断IN 3
-        TransferType type = TransferType::control;  // 输入：传输类型
-        bool in = false;                            // 输入：数据方向，true=设备到主机；设备据此决定读写，集线器只用传输类型
-        SetupPacket setup;                          // 输入：仅控制传输使用
-        BusEvent bus_event = BusEvent::none;        // 输入：仅TLM_IGNORE_COMMAND使用，见BusEvent
-        Speed speed = Speed::high;                  // 上游总线复位事件时为输入（主机能力，决定集线器工作为高速或全速集线器）；下游探测时为输出（设备回写速率）
-        Handshake handshake = Handshake::none;      // 输出：握手结果，ack、nak或stall时有设备应答
-        unsigned actual_length = 0;                 // 输出：实际传输的数据字节数；IN时为设备返回字节数，短包时小于数据长度
-
-        tlm::tlm_extension_base* clone() const override { return new UsbExtension(*this); }
-        void copy_from(const tlm::tlm_extension_base& e) override { *this = static_cast<const UsbExtension&>(e); }
-    };
+    using UsbExtension = interconnect::usb::UsbExtension;
 
     // 统计量：只增不减，测试平台用差值判断某一段时间内发生的事件
     struct Stats {
@@ -126,7 +108,7 @@ public:
     SC_HAS_PROCESS(LAN9514);
     LAN9514(sc_core::sc_module_name name, const std::string& config_file);  // 构造时读取并检查json，失败抛异常
 
-    void b_transport(tlm::tlm_generic_payload& trans, sc_core::sc_time& delay);      // 上游口入口；delay参数不使用，时间由内部wait体现
+    void b_transport(tlm::tlm_generic_payload& trans, sc_core::sc_time& delay);      // 上游USB入口；先消耗并清零传入delay，再处理总线事件或完整传输
     void eth_b_transport(tlm::tlm_generic_payload& trans, sc_core::sc_time& delay);  // 以太网接收口入口；delay参数不使用
     void start_of_simulation() override;  // 仿真开始前探测已绑定的外部下游口，相当于上电后的连接检测
 
@@ -254,6 +236,7 @@ private:
     sc_core::sc_time upstream_free_;      // 上游口占用至此时刻
     sc_core::sc_time downstream_free_[kPorts + 1] = {};  // 各下游口（中继）占用至此时刻，下标1–5
     sc_core::sc_time tt_free_[kPorts + 1] = {};          // 各TT占用至此时刻，下标1–5；单TT时只用下标1
+    sc_core::sc_signal<bool> upstream_attached_{"upstream_attached"}; // Driven by drive_pins.
     sc_core::sc_event pins_ev_;           // 状态改变，通知drive_pins更新输出引脚
     sc_core::sc_event oc_ev_;             // OC_TIMER到时
     sc_core::sc_event tx_ev_;             // 通知发送线程：有新帧、TXEN置位或链路建立
@@ -308,9 +291,9 @@ private:
     void port_proc(unsigned p);                        // 端口后台线程（sc_spawn启动）：执行端口复位和恢复
     void notify_pins() { pins_ev_.notify(sc_core::SC_ZERO_TIME); }  // 请求更新输出引脚
     void bus_event(UsbExtension& e);                   // 上游口收到的总线事件
-    void probe(unsigned p, BusEvent ev);               // 向下游口p发探测或总线事件；端口1由内部以太网控制器处理
+    void probe(unsigned p, BusEvent ev, bool watch = false);               // 向下游口p发探测或总线事件；端口1由内部以太网控制器处理
     void call_device(unsigned p, tlm::tlm_generic_payload& trans);  // 把传输交给端口p的设备：端口1为内部控制器，其余为外部下游口
-    void answer(tlm::tlm_generic_payload& trans, UsbExtension& e, Handshake h);  // 按握手结果设置握手字段与TLM响应
+
     Handshake hub_request(tlm::tlm_generic_payload& trans, UsbExtension& e);     // 集线器自身的控制请求
     Handshake hub_standard(tlm::tlm_generic_payload& trans, UsbExtension& e);    // 标准请求：地址、配置、描述符、状态、特性、接口
     Handshake hub_class(tlm::tlm_generic_payload& trans, UsbExtension& e);       // 集线器类请求：集线器与端口的状态、特性、描述符、TT请求
@@ -329,8 +312,8 @@ private:
     unsigned max_packet(TransferType t, Speed s) const;  // 每包最大数据字节：控制HS／FS 64、LS 8；批量HS 512、FS 64；中断HS 1024、FS 64、LS 8
     double bps_of(Speed s) const;                      // 速率对应的线速，bit/s
     unsigned overhead_of(Speed s) const;               // 速率对应的每包协议开销，字节
-    void direct_transfer(unsigned n, TransferType t, sc_core::sc_time* down_free, Speed s);  // 直接传输：占用上游，经中继时同时占用下游口
-    void tt_transfer(unsigned n, TransferType t, unsigned p, Speed s);                      // 全速／低速设备经高速集线器：start-split、TT、complete-split
+    void direct_transfer(UsbExtension& e, unsigned n, TransferType t, sc_core::sc_time* down_free, Speed s);  // 直接传输：占用上游，经中继时同时占用下游口
+    void tt_transfer(UsbExtension& e, unsigned n, TransferType t, unsigned p, Speed s);                      // 全速／低速设备经高速集线器：start-split、TT、complete-split
     void occupy(sc_core::sc_time& free_at, sc_core::sc_time duration);          // 占用资源直到free_at，等待时间计入
     void spend(sc_core::sc_time t);                    // 推进仿真时间t；timing_enabled为false时不推进
     void set_power();                                  // 按状态（复位／挂起模式／工作：链路速率×USB速率）查表，更新当前功率

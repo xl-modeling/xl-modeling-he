@@ -6,9 +6,9 @@
 //       共享交换引擎完成VLAN表查询、源地址学习与老化、目的地址查表、泛洪与本地过滤、共享帧缓存；
 //       每个出口一个发送线程，按WRR（默认）或严格优先级从队列取帧发送。存储转发，p.27。
 // 数据单元：一次b_transport＝一个以太网帧，data＝DA起至FCS（含FCS，不含前导码、SFD和帧间隔）。
-//   入口：b_transport在帧末位到达、转发判决之后返回，并在返回前等待一个帧间隔，即端口可接收下一帧的时刻。
+//   入口：无标记时从帧首计时并等待帧间隔；FrameEnd 直接交付完整帧，由发送方计帧间隔。
 //   出口：帧末位离开端口时调用对端egress[i]->b_transport；对端不能背压，其delay与response被忽略。
-//   address：入口不使用；出口为端口下标。无tlm_extension，所需信息（VLAN标签、PCP、长度、EtherType）都从帧字节解析。
+//   address：入口不使用；出口为端口下标。FrameEnd 标记已到帧尾；转发所需信息（VLAN标签、PCP、长度、EtherType）都从帧字节解析。
 // 时间：本模型按端口速率计算接收和发送时间，并在b_transport与出口线程内用wait()推进，
 //       因此入口b_transport须在SC_THREAD中调用；对端不再加线路时间。
 //       json中timing_enabled为false时，线路时间、处理时间和能耗全部为0。

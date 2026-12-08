@@ -2,7 +2,7 @@
 //
 // 依据：Microchip MCP2515 Data Sheet DS20001801J（2019），doc/MCP2515.pdf；页码为手册印刷页码。
 // 结构：SPI从机接口 → 寄存器与3个发送缓冲、2个接收缓冲 → CAN协议引擎（按帧建模）；INT、RXnBF、TXnRTS为信号端口。
-// SPI：TLM-2.0目标套接字，一次b_transport = 一次CS低电平期间的全部传输（CS低→CS高），在片选撤销时刻由总线调用，p.65–70。
+// SPI：TLM-2.0目标套接字，一次b_transport = 一次CS低电平期间的全部传输（CS低→CS高），wire_time_elapsed 说明总线是否已完成帧计时，p.65–70。
 //   通用载荷：address = 片选掩码（本器件只有一个CS，总线选中后才调用，模型不比较）；command = 写；data = MOSI字节。
 //   data[0]为指令字节：RESET C0h、READ 03h、READ RX BUFFER 1001 0nm0、WRITE 02h、LOAD TX BUFFER 0100 0abc、
 //   RTS 1000 0nnn、READ STATUS A0h、RX STATUS B0h、BIT MODIFY 05h；其后为地址、数据或哑字节，格式见各指令（p.65–70）。
@@ -26,21 +26,14 @@
 #include <vector>
 #include <systemc>
 #include <tlm.h>
+#include "../../../../protocols/spi.h"
 #include <tlm_utils/simple_initiator_socket.h>
 #include <tlm_utils/simple_target_socket.h>
 
 class MCP2515 : public sc_core::sc_module {
 public:
     // SPI传输的附加信息（与mcp23s17、sc18is606同一约定）；目标从这里读取模式、位序、SCK，并把SO字节写回miso
-    struct SpiExtension : tlm::tlm_extension<SpiExtension> {
-        unsigned mode = 0;          // SPI模式，CPOL:CPHA编码0–3；本器件只接受0（0,0）与3（1,1），p.65
-        bool lsb_first = false;     // true=先发最低位；本器件只支持MSB先发，为true时不应答
-        double sclk_hz = 0;         // 本次传输的SCK频率，Hz；每字节按8个SCK计时；手册最高10 MHz（表13-6，p.77）
-        std::vector<uint8_t> miso;  // 目标填写：与data等长；指令与地址字节位置为0xFF（SO高阻）；未应答时留空，总线按全1处理
-
-        tlm::tlm_extension_base* clone() const override { return new SpiExtension(*this); }
-        void copy_from(const tlm::tlm_extension_base& e) override { *this = static_cast<const SpiExtension&>(e); }
-    };
+    using SpiExtension = interconnect::spi::Frame;
 
     // 一整帧CAN 2.0B，p.7–13；can_tx与can_rx共用
     struct CanExtension : tlm::tlm_extension<CanExtension> {
@@ -67,7 +60,7 @@ public:
     SC_HAS_PROCESS(MCP2515);
     MCP2515(sc_core::sc_module_name name, const std::string& config_file);  // 构造时读取并检查json，失败抛异常
 
-    void b_transport(tlm::tlm_generic_payload& trans, sc_core::sc_time& delay);  // SPI入口；delay不使用，时间由wait体现
+    void b_transport(tlm::tlm_generic_payload& trans, sc_core::sc_time& delay);  // SPI入口；先同步到达延迟，帧首交付时推进字节时间
     void can_rx_transport(tlm::tlm_generic_payload& trans, sc_core::sc_time& delay);  // can_rx入口：对端的一帧；不等待，delay不使用
 
     // 外部可读信息（取自json，构造时缓存，在.cpp中实现）

@@ -237,7 +237,7 @@ public:
     // 请求模式并等待CANSTAT.OPMOD到位
     void setmode(unsigned req) {
         BM(0x0F, 0xE0, uint8_t(req << 5));
-        CHECK(until([&] { return (dut.reg(0x0E) >> 5) == req; }));
+        CHECK(until([&] { return (unsigned(dut.reg(0x0E)) >> 5) == req; }));
     }
     // 位时间：250 kbps（CNF1=01h：BRP=1，TQ=250 ns；CNF2=B1h：BTLMODE=1、PHSEG1=6、PRSEG=1；CNF3=05h：PHSEG2=5；16 TQ=4 µs）
     void config_250k() { WR(0x28, {0x05, 0xB1, 0x01}); }

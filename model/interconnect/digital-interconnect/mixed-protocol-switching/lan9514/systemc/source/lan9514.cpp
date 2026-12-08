@@ -8,6 +8,7 @@
 // 手册页码均指LAN9514/LAN9514i DS00002306A（印刷页码与PDF页码一致），见doc/LAN9514_LAN9514i.pdf。
 // 手册没有的部分（以太网控制器的寄存器、厂商请求、命令字、状态字、FIFO大小；集线器类请求、TT分段事务）在注释中标“模型约定”或“USB 2.0”。
 #include "lan9514.h"
+#include "../../../../protocols/ethernet.h"
 
 #include <algorithm>
 #include <fstream>
@@ -196,7 +197,7 @@ double LAN9514::energy_nj() {
 // 仿真开始：相当于上电后的连接检测。绑定了设备的外部下游口探测一次；未绑定的口视为无设备。端口1恒有设备。
 void LAN9514::start_of_simulation() {
     for (unsigned p = 2; p <= kPorts; ++p)
-        if (downstream[p - 2].size() > 0) probe(p, BusEvent::none);
+        if (downstream[p - 2].size() > 0) probe(p, BusEvent::none, true);
     set_power();
 }
 
@@ -330,6 +331,7 @@ void LAN9514::lifecycle() {
 // ---- 引脚 ----
 // 输出引脚的唯一写入者：PRTCTL[2..5]跟随端口2–5的供电；LED为低有效：链路建立、全双工、100 Mbit/s。
 void LAN9514::drive_pins() {
+    upstream_attached_.write(online());
     for (unsigned p = 2; p <= kPorts; ++p) prtpwr[p - 2].write(port_[p].power);
     led_lnk_n.write(!link_);
     led_fdx_n.write(!(link_ && phy_full_duplex_));
@@ -413,7 +415,7 @@ void LAN9514::set_port_power(unsigned p, bool on) {
         if (on) {
             if (s.oc || s.power) continue;
             s.power = true;
-            s.c_connection = s.attached;
+            if (s.attached) s.c_connection = true;
         } else {
             s.power = false;
             s.enabled = s.resetting = s.suspended = false;
@@ -441,9 +443,11 @@ void LAN9514::port_proc(unsigned p) {
         ps.busy = false;
         if (op == PortOp::reset) {
             ps.resetting = false;
-            ps.enabled = true;
-            ps.c_reset = true;
             probe(p, BusEvent::reset);
+            if (gen == port_gen_[p] && ps.attached) {
+                ps.enabled = true;
+                ps.c_reset = true;
+            }
         } else {
             ps.suspended = false;
             ps.c_suspend = true;
@@ -461,15 +465,20 @@ void LAN9514::port_proc(unsigned p) {
 //   其余 → 依次交给已使能、未挂起的端口1–5，地址匹配的设备应答（TLM_OK），该口的速率决定时间。端口1即以太网控制器，其批量传输就是USB与以太网之间的路径。
 // 高速集线器下，全速／低速设备经该口的TT完成，高速设备经中继完成；全速集线器下所有设备直接以全速／低速完成。
 // 无设备应答时仍占用上游，响应为TLM_ADDRESS_ERROR。控制传输的数据阶段长度取载荷的data_length，与setup.wLength一致。
-void LAN9514::b_transport(tlm_generic_payload& trans, sc_time&) {
-    UsbExtension& e = *trans.get_extension<UsbExtension>();
+void LAN9514::b_transport(tlm_generic_payload& trans, sc_time& delay) {
+    UsbExtension* extension = interconnect::usb::begin(trans, delay);
+    if (!extension) return;
+    UsbExtension& e = *extension;
     if (trans.get_command() == TLM_IGNORE_COMMAND) {
+        if (e.event() == BusEvent::none)
+            e.attachment_changed = &upstream_attached_.value_changed_event();
         if (!online()) {
             trans.set_response_status(TLM_ADDRESS_ERROR_RESPONSE);
             return;
         }
         bus_event(e);
-        trans.set_response_status(TLM_OK_RESPONSE);
+        e.speed = upstream_hs_ ? Speed::high : Speed::full;
+        answer(trans, e, Handshake::ack);
         return;
     }
     const unsigned n = trans.get_data_length();
@@ -480,14 +489,14 @@ void LAN9514::b_transport(tlm_generic_payload& trans, sc_time&) {
         return;
     }
     if (control && e.device_address == hub_addr_) {
-        direct_transfer(n, e.type, nullptr, up);
+        direct_transfer(e, n, e.type, nullptr, up);
         answer(trans, e, hub_request(trans, e));
         return;
     }
     if (e.type == TransferType::interrupt && e.endpoint == 1 && configured_ && hub_addr_ != 0 &&
         e.device_address == hub_addr_) {
         const Handshake h = hub_status_endpoint(trans, e);
-        direct_transfer(e.actual_length, e.type, nullptr, up);
+        direct_transfer(e, e.actual_length, e.type, nullptr, up);
         answer(trans, e, h);
         return;
     }
@@ -500,18 +509,19 @@ void LAN9514::b_transport(tlm_generic_payload& trans, sc_time&) {
         if (trans.get_response_status() == TLM_OK_RESPONSE) owner = p;
     }
     if (owner == 0) {
-        direct_transfer(n, e.type, nullptr, up);  // 无设备应答：上游仍被占用
+        if (!e.forwarded) {
+            direct_transfer(e, interconnect::usb::unanswered_bytes(e, n), e.type, nullptr, up);
+        }
         answer(trans, e, Handshake::none);
         return;
     }
-    // NAK与STALL只占用令牌和握手包；IN传输按设备回写的实际长度计时
-    const unsigned m = (e.handshake == Handshake::nak || e.handshake == Handshake::stall) ? 0 : (e.in ? e.actual_length : n);
     const Speed s = eff_speed(owner);
+    const unsigned m = interconnect::usb::forwarded_bytes(e, n, s);
     const std::shared_ptr<TxEntry> pending = std::move(tx_new_);  // 以太网控制器刚收到的TX帧：设备在传输开始时处理，数据要等传输结束才算到齐
     tx_new_.reset();
-    if (s == Speed::high) direct_transfer(m, e.type, &downstream_free_[owner], Speed::high);
-    else if (upstream_hs_) tt_transfer(m, e.type, owner, s);
-    else direct_transfer(m, e.type, &downstream_free_[owner], s);
+    if (s == Speed::high) direct_transfer(e, m, e.type, &downstream_free_[owner], Speed::high);
+    else if (upstream_hs_) tt_transfer(e, m, e.type, owner, s);
+    else direct_transfer(e, m, e.type, &downstream_free_[owner], s);
     if (pending) {
         pending->ready = true;
         tx_ev_.notify(SC_ZERO_TIME);
@@ -523,8 +533,7 @@ void LAN9514::call_device(unsigned p, tlm_generic_payload& trans) {
     if (p == kEthPort) {
         eth_usb(trans);
     } else {
-        sc_time d = SC_ZERO_TIME;
-        downstream[p - 2]->b_transport(trans, d);
+        interconnect::usb::forward(downstream[p - 2], trans);
     }
 }
 
@@ -532,7 +541,7 @@ void LAN9514::call_device(unsigned p, tlm_generic_payload& trans) {
 //   reset  总线复位；ext.speed为主机速率能力，决定集线器工作为高速或全速集线器（HS_DISABLE=1时只能全速）；
 //   suspend／resume 上游总线挂起／恢复（电流取表4-1–4-3，由PM_CTRL的SUS_MODE选择）。
 void LAN9514::bus_event(UsbExtension& e) {
-    switch (e.bus_event) {
+    switch (e.event()) {
     case BusEvent::reset:
         bus_reset_state();
         upstream_hs_ = e.speed == Speed::high && (hub_[CFG1] & 0x20) == 0;
@@ -550,30 +559,28 @@ void LAN9514::bus_event(UsbExtension& e) {
 
 // 向端口p的设备发TLM_IGNORE_COMMAND。none／reset时设备应答TLM_OK并回写速率；reset时设备同时回到默认地址0，对应USB总线复位。
 // 端口1是内部以太网控制器：恒应答，速率为高速（支持高速与全速，p.4），reset使其回到未编址状态。
-void LAN9514::probe(unsigned p, BusEvent ev) {
+void LAN9514::probe(unsigned p, BusEvent ev, bool watch) {
     if (p == kEthPort) {
         if (ev == BusEvent::reset) eth_usb_reset();
         return;
     }
-    UsbExtension e;
-    e.bus_event = ev;
-    tlm_generic_payload t;
-    t.set_command(TLM_IGNORE_COMMAND);
-    t.set_response_status(TLM_INCOMPLETE_RESPONSE);
-    t.set_extension(&e);
-    sc_time d = SC_ZERO_TIME;
-    downstream[p - 2]->b_transport(t, d);
-    t.clear_extension(&e);  // 扩展在栈上，载荷析构前必须摘下，否则载荷会delete它
-    if (ev == BusEvent::none || ev == BusEvent::reset) {
-        port_[p].attached = t.get_response_status() == TLM_OK_RESPONSE;
-        port_[p].speed = e.speed;
+    Speed speed = upstream_hs_ ? Speed::high : Speed::full;
+    const sc_event* changed = nullptr;
+    const bool present = interconnect::usb::send_event(downstream[p - 2], ev, speed, &changed);
+    if (watch) interconnect::usb::watch_attachment(changed, [this, p] { probe(p, BusEvent::none); });
+    if (ev != BusEvent::none && ev != BusEvent::reset) return;
+    auto& port = port_[p];
+    if (port.attached != present) {
+        port.attached = present;
+        if (port.power) port.c_connection = true;
+        if (!present) {
+            ++port_gen_[p];
+            port.busy = port.enabled = port.resetting = port.suspended = false;
+        }
+        set_power();
+        notify_pins();
     }
-}
-
-// 握手结果与TLM响应：none表示没有设备应答（ADDRESS_ERROR）；ack、nak和stall都表示有设备应答（OK）。
-void LAN9514::answer(tlm_generic_payload& trans, UsbExtension& e, Handshake h) {
-    e.handshake = h;
-    trans.set_response_status(h == Handshake::none ? TLM_ADDRESS_ERROR_RESPONSE : TLM_OK_RESPONSE);
+    port.speed = speed;
 }
 
 // 数据回写：按数据阶段长度（载荷data_length）截断，实际长度写入扩展。
@@ -1197,20 +1204,29 @@ bool LAN9514::accept_frame(const std::vector<uint8_t>& f, bool& bcast, bool& mca
 // eth_rx：一次b_transport = 一个以太网帧（DA…FCS）。帧末位到达时刻 = 线路时间之后（半双工时先等线路空闲），
 // 然后依次：链路／RXEN／挂起检查 → 长度 → FCS → 地址过滤 → RX FIFO容量，通过则入队，否则按原因计数；最后等待一个帧间隔再返回。
 // 链路断开时线路上没有帧：立即丢弃，不占用时间。RX FIFO溢出置INT_STS.RXDF。响应恒为OK，对端不能背压。
-void LAN9514::eth_b_transport(tlm_generic_payload& trans, sc_time&) {
+void LAN9514::eth_b_transport(tlm_generic_payload& trans, sc_time& delay) {
+    if (!interconnect::ethernet::begin_frame(trans, delay)) return;
     trans.set_response_status(TLM_OK_RESPONSE);
     if (!link_) {
         ++stats_.rx_dropped_down;
         return;
     }
     const std::vector<uint8_t> f(trans.get_data_ptr(), trans.get_data_ptr() + trans.get_data_length());
-    const sc_time wire = eth_wire_time(f.size());
-    if (phy_full_duplex_) {
-        eth_wait(wire);
+    const bool frame_end = interconnect::ethernet::at_frame_end(trans);
+    if (frame_end) {
+        // Reception has finished on the peer's clock. Keep the local
+        // half-duplex transmitter off the line until the IFG has elapsed.
+        if (!phy_full_duplex_ && timing_enabled_)
+            medium_free_ = std::max(medium_free_, sc_time_stamp() + ifg_time());
     } else {
-        const sc_time start = std::max(sc_time_stamp(), medium_free_);
-        medium_free_ = start + wire + ifg_time();
-        eth_wait(start + wire - sc_time_stamp());
+        const sc_time wire = eth_wire_time(f.size());
+        if (phy_full_duplex_) {
+            eth_wait(wire);
+        } else {
+            const sc_time start = std::max(sc_time_stamp(), medium_free_);
+            medium_free_ = start + wire + ifg_time();
+            eth_wait(start + wire - sc_time_stamp());
+        }
     }
     if (!(mac_cr_ & MAC_RXEN) || suspended_ || in_reset_ || !cfg_done_) {
         ++stats_.rx_dropped_down;
@@ -1238,6 +1254,7 @@ void LAN9514::eth_b_transport(tlm_generic_payload& trans, sc_time&) {
             }
         }
     }
+    if (frame_end) return;
     if (phy_full_duplex_) eth_wait(ifg_time());
     else eth_wait(medium_free_ - sc_time_stamp());
 }
@@ -1262,13 +1279,7 @@ void LAN9514::tx_thread() {
             eth_wait(start + wire - sc_time_stamp());
         }
         if (gen != tx_gen_) continue;
-        tlm_generic_payload t;
-        t.set_command(TLM_WRITE_COMMAND);
-        t.set_data_ptr(f.data());
-        t.set_data_length(unsigned(f.size()));
-        t.set_response_status(TLM_INCOMPLETE_RESPONSE);
-        sc_time d = SC_ZERO_TIME;
-        eth_tx->b_transport(t, d);
+        interconnect::ethernet::deliver_at_frame_end(eth_tx, 0, f);
         ++stats_.tx_frames;
         tx_used_ -= f.size();
         tx_q_.pop_front();
@@ -1315,26 +1326,21 @@ sc_time LAN9514::wire_time(unsigned n, TransferType t, double bps, unsigned mps,
 
 // 直接传输：上游占用一段线上时间；经中继到下游口时，下游口同时被占用，完成时刻含两次中继延迟。
 // 集线器自身的请求（down_free为空）不经中继，不计中继延迟。
-void LAN9514::direct_transfer(unsigned n, TransferType t, sc_time* down_free, Speed s) {
+void LAN9514::direct_transfer(UsbExtension& e, unsigned n, TransferType t, sc_time* down_free, Speed s) {
     const sc_time d = wire_time(n, t, bps_of(s), max_packet(t, s), overhead_of(s));
     const sc_time relay = hub_delay_ + hub_delay_;
-    sc_time start = std::max(sc_time_stamp(), upstream_free_);
-    if (down_free) {
-        start = std::max(start, *down_free);
-        *down_free = start + d + relay;
-    }
-    upstream_free_ = start + d + (down_free ? relay : SC_ZERO_TIME);
-    spend(upstream_free_ - sc_time_stamp());
+    interconnect::usb::reserve_link(e, upstream_free_, down_free, d, down_free ? relay : SC_ZERO_TIME);
 }
 
 // 全速／低速设备经高速集线器的分段事务（USB 2.0 §11.17–11.21）：上游 start-split（占用半段高速时间）→ 该口TT以设备速率执行
 // → 上游 complete-split。多TT（接口备用设置1）时各口TT独立；单TT时所有口共用tt_free_[1]，传输串行（§11.23.1）。
-void LAN9514::tt_transfer(unsigned n, TransferType t, unsigned p, Speed s) {
+void LAN9514::tt_transfer(UsbExtension& e, unsigned n, TransferType t, unsigned p, Speed s) {
     const sc_time hs = wire_time(n, t, hs_bps_, max_packet(t, Speed::high), hs_overhead_);
     const sc_time slow = wire_time(n, t, bps_of(s), max_packet(t, s), overhead_of(s));
     occupy(upstream_free_, hs * 0.5);
-    occupy(tt_free_[alt_multi_ ? p : 1], slow);
+    interconnect::usb::reserve_link(e, tt_free_[alt_multi_ ? p : 1], nullptr, slow);
     occupy(upstream_free_, hs * 0.5);
+    e.serialized = hs; // The next upstream hub sees the high-speed segment only.
 }
 
 // 占用资源：从资源空闲时刻或现在（取晚者）开始，持续duration，等待与占用时间都计入调用方的仿真时间。

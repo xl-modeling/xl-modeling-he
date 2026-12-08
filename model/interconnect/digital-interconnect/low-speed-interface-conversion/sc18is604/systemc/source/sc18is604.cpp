@@ -131,8 +131,10 @@ double SC18IS604::energy_nj() {
 
 // ---- SPI从机侧 ----
 // 一次b_transport = 一帧（CS低到高）。帧时间在此内用wait()计算，命令在帧结束时执行，p.8–9
-void SC18IS604::spi_b_transport(tlm_generic_payload& trans, sc_time&) {
-    SpiExtension& ext = *trans.get_extension<SpiExtension>();  // 主机必须附带扩展（模型不检查）
+void SC18IS604::spi_b_transport(tlm_generic_payload& trans, sc_time& delay) {
+    auto* frame = interconnect::spi::receive(trans, delay);
+    if (!frame) return;
+    SpiExtension& ext = *frame;
     const unsigned n = trans.get_data_length();
     const uint8_t* data = trans.get_data_ptr();
     const bool flip = ext.lsb_first != spi_lsb_;  // 位序不同：器件收到的每个字节按位反转，p.11
@@ -149,7 +151,7 @@ void SC18IS604::spi_b_transport(tlm_generic_payload& trans, sc_time&) {
     const unsigned epoch = epoch_;
     spi_active_ = true;
     set_power();
-    if (!bus_wait(frame_time_s(n, ext.sclk_hz), epoch)) {  // 帧内被复位：命令不执行，SPI硬件复位，p.3
+    if (!ext.wire_time_elapsed && !bus_wait(frame_time_s(n, ext.sclk_hz), epoch)) {  // 帧内被复位：命令不执行，SPI硬件复位，p.3
         trans.set_response_status(TLM_GENERIC_ERROR_RESPONSE);
         return;
     }
@@ -323,7 +325,8 @@ uint8_t SC18IS604::run_message(const I2cMsg& m, unsigned epoch) {
     std::vector<uint8_t> data = m.has_write ? m.wdata : std::vector<uint8_t>(m.rlen, 0);
 
     I2cExtension ext;
-    ext.read_len = m.rlen;
+    ext.read_len = m.has_write ? m.rlen : 0;
+    ext.clock_hz = i2c_clock_hz();
     ext.rx.assign(m.rlen, 0);  // 目标填写的读字节位置，写后读用
     tlm_generic_payload t;
     sc_time delay = SC_ZERO_TIME;
@@ -336,19 +339,25 @@ uint8_t SC18IS604::run_message(const I2cMsg& m, unsigned epoch) {
     t.set_extension(&ext);
     i2c->b_transport(t, delay);
     t.clear_extension(&ext);
+    if (epoch != epoch_) return 0xF2; // A timed target may have yielded during reset.
+    if (t.is_response_ok() && m.has_write && m.has_read &&
+        (!ext.combined_handled || ext.rx.size() != m.rlen)) return 0xF2;
 
     // 报文字节：0为第一个地址；1..N为写数据；写后读时N+1为读地址，之后为M个读字节
     const unsigned total = 1 + (m.has_write ? N : 0) + (m.has_write && m.has_read ? 1 : 0) + (m.has_read ? m.rlen : 0);
+    if (t.get_response_status() == TLM_ADDRESS_ERROR_RESPONSE && ext.nack_at < 0) ext.nack_at = 0;
     const unsigned bytes = ext.nack_at >= 0 ? unsigned(ext.nack_at) + 1 : total;  // 未应答字节也占用其SCL，p.7
     const uint8_t status = t.get_response_status() == TLM_ADDRESS_ERROR_RESPONSE   ? 0xF1
-                           : t.get_response_status() == TLM_GENERIC_ERROR_RESPONSE ? 0xF2
+                           : t.get_response_status() != TLM_OK_RESPONSE            ? 0xF2
                                                                                    : 0xF0;
     const double dur = timing_enabled_ ? 9.0 * bytes / i2c_clock_hz() + ext.stretch_s : 0.0;  // 每字节9个SCL，p.6、p.17
+    const double elapsed_wire = ext.target_clocked ? 9.0 * bytes / i2c_clock_hz() : 0.0;
+    const double extra = timing_enabled_ ? std::max(0.0, dur - elapsed_wire) + delay.to_seconds() : 0.0;
     if (timing_enabled_ && (i2c_to_ & 1) && dur > i2c_timeout_s()) {  // TE=1且超过超时时间：F8h，p.7–8
-        bus_wait(i2c_timeout_s(), epoch);
+        bus_wait(std::max(0.0, i2c_timeout_s() - elapsed_wire), epoch);
         return 0xF8;
     }
-    if (!bus_wait(dur, epoch)) return status;  // 报文中被复位：不写读结果
+    if (!bus_wait(extra, epoch)) return status;  // 报文中被复位：不写读结果
     if (status == 0xF0 && m.has_read) {  // 读结果进入接收缓冲，读缓冲才能取回，p.10
         const std::vector<uint8_t>& src = m.has_write ? ext.rx : data;
         for (unsigned i = 0; i < m.rlen; ++i) rx_buffer_[i] = src[i];
@@ -359,7 +368,7 @@ uint8_t SC18IS604::run_message(const I2cMsg& m, unsigned epoch) {
 // I2C引擎：命令接受后等待td，依次执行报文序列，完成或失败后写I2CStat并产生INT，p.7、p.16
 void SC18IS604::i2c_engine() {
     while (true) {
-        wait(start_ev_);
+        while (!busy_) wait(start_ev_); // A new command can arrive while an old callback is unwinding.
         const unsigned epoch = epoch_;
         const std::vector<I2cMsg> msgs = pending_;
         if (!bus_wait(td_s_, epoch)) continue;  // td内被复位：I2C不发起，寄存器已由复位处理

@@ -1,3 +1,4 @@
+#include "../../../../protocols/i2c.h"
 // PCA9555 16位I2C GPIO扩展器 —— 实现
 //
 // 结构：
@@ -96,15 +97,21 @@ double PCA9555::get_area() const { return area_mm2_; }
 //   TLM_IGNORE_COMMAND：不占总线，直接返回OK；
 //   地址不符：只花地址字节的时间，返回TLM_ADDRESS_ERROR_RESPONSE，表示器件不应答（NACK）；
 //   地址相符：按读写分别处理，报文结束后功耗回到待机。
-// delay参数不使用：总线时间由bus_wait()中的wait()直接体现，所以调用方必须在SC_THREAD中。
-void PCA9555::b_transport(tlm_generic_payload& trans, sc_time&) {
+// 定时模式先消费到达延迟，再按SCL推进总线时间；调用方须在SC_THREAD中。
+void PCA9555::b_transport(tlm_generic_payload& trans, sc_time& delay) {
+    interconnect::i2c::consume_delay(delay);
+    if (trans.get_command() == TLM_IGNORE_COMMAND) { trans.set_response_status(TLM_OK_RESPONSE); return; }
+    if (!interconnect::i2c::valid(trans)) return;
+    if (interconnect::i2c::split_write_read(trans, delay, [this](auto& phase, auto& time) {
+        b_transport(phase, time);
+    })) return;
+    const double hz = interconnect::i2c::target_clock(trans, i2c_hz_, timing_enabled_);
     const tlm_command cmd = trans.get_command();
     const unsigned addr7 = unsigned(trans.get_address());
-    if (cmd == TLM_IGNORE_COMMAND) { trans.set_response_status(TLM_OK_RESPONSE); return; }
-    if (!address_phase(uint8_t(addr7))) { trans.set_response_status(TLM_ADDRESS_ERROR_RESPONSE); return; }
+    if (!address_phase(uint8_t(addr7), hz)) { trans.set_response_status(TLM_ADDRESS_ERROR_RESPONSE); return; }
     trans.set_response_status(cmd == TLM_WRITE_COMMAND
-                                  ? do_write(trans.get_data_ptr(), trans.get_data_length())
-                                  : do_read(trans.get_data_ptr(), trans.get_data_length()));
+                                  ? do_write(trans.get_data_ptr(), trans.get_data_length(), hz)
+                                  : do_read(trans.get_data_ptr(), trans.get_data_length(), hz));
     end_access();
 }
 
@@ -113,9 +120,9 @@ void PCA9555::b_transport(tlm_generic_payload& trans, sc_time&) {
 //   之后每个数据字节写入指针所指寄存器，指针在同一寄存器对内交替（2↔3、4↔5、6↔7）。
 //   只有命令字节的写报文用于设置指针，供随后的读报文使用（p.11）。
 // 每个字节先等9个SCL（8位数据+ACK），在ACK时刻生效，与真实器件一致。
-tlm_response_status PCA9555::do_write(const unsigned char* data, unsigned len) {
+tlm_response_status PCA9555::do_write(const unsigned char* data, unsigned len, double hz) {
     for (unsigned i = 0; i < len; ++i) {
-        bus_wait(9);  // 每字节在其ACK时刻生效
+        bus_wait(9, hz);  // 每字节在其ACK时刻生效
         if (i == 0) { pointer_ = data[0] & 7; continue; }  // 命令字节，表4，p.6；高位忽略
         write_reg(pointer_, data[i]);
         pointer_ ^= 1;  // 同一寄存器对内交替，p.9
@@ -126,9 +133,9 @@ tlm_response_status PCA9555::do_write(const unsigned char* data, unsigned len) {
 // 读报文（p.11）：从当前指针开始连续读，指针同样在寄存器对内交替，报文结束后保持不变。
 // 读输入寄存器（0/1）时，该组的中断基准更新为当前引脚值，于是中断撤销（p.14）；
 // 两组基准各自独立，读端口0不会清除端口1引起的中断。
-tlm_response_status PCA9555::do_read(unsigned char* data, unsigned len) {
+tlm_response_status PCA9555::do_read(unsigned char* data, unsigned len, double hz) {
     for (unsigned i = 0; i < len; ++i) {
-        bus_wait(9);  // 器件发出8位数据，主控回ACK
+        bus_wait(9, hz);  // 器件发出8位数据，主控回ACK
         data[i] = reg(pointer_);
         if (pointer_ < 2) {  // 读输入寄存器：该组的中断基准更新为当前值，p.14
             int_ref_[pointer_] = pin_levels(pointer_);
@@ -143,10 +150,10 @@ tlm_response_status PCA9555::do_read(unsigned char* data, unsigned len) {
 // 所以地址不符的报文也计9个SCL的工作功耗，之后立即结束、回到待机。
 // 器件地址固定为0100 A2A1A0（Fig 7，p.6）。
 // 一对一直连时这就是完整的总线行为；多器件共用总线时，地址匹配和总线时间应移到总线模块。
-bool PCA9555::address_phase(uint8_t addr7) {
+bool PCA9555::address_phase(uint8_t addr7, double hz) {
     bus_active_ = true;
     set_power();
-    bus_wait(9);
+    bus_wait(9, hz);
     if (addr7 == address()) return true;
     end_access();
     return false;
@@ -160,8 +167,8 @@ void PCA9555::end_access() {
 
 // 推进总线时间：每个SCL周期为1/i2c_hz_；只计字节本身，不计START/STOP和tBUF等间隔。
 // 本模型中只有这里推进总线时间，改为由外部总线模块计时时只需改这一处。
-void PCA9555::bus_wait(unsigned scl_cycles) {
-    if (timing_enabled_) wait(sc_time(scl_cycles / i2c_hz_, SC_SEC));
+void PCA9555::bus_wait(unsigned scl_cycles, double hz) {
+    if (timing_enabled_) wait(sc_time(scl_cycles / hz, SC_SEC));
 }
 
 // ---- 寄存器与引脚 ----

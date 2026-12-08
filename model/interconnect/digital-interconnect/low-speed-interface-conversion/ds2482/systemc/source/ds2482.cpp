@@ -1,3 +1,4 @@
+#include "../../../../protocols/i2c.h"
 // DS2482-100 单通道I2C→1-Wire主控桥 —— 实现
 //
 // 结构：
@@ -135,19 +136,28 @@ uint8_t DS2482::config_byte() const { return uint8_t(ows_ << 3 | spu_ << 2 | apu
 //   TLM_IGNORE_COMMAND：不占总线，直接返回OK；
 //   地址不符：只花地址字节的时间，返回TLM_ADDRESS_ERROR_RESPONSE，表示器件不应答；
 //   地址相符：按读写分别处理。1-Wire忙时器件仍应答地址（p.16“acknowledges at least its slave address”）。
-// delay参数不使用：总线时间由bus_wait()中的wait()直接体现，所以调用方必须在SC_THREAD中。
-void DS2482::b_transport(tlm_generic_payload& trans, sc_time&) {
+// 定时模式先消费到达延迟，再按SCL推进总线时间；调用方须在SC_THREAD中。
+void DS2482::b_transport(tlm_generic_payload& trans, sc_time& delay) {
+    interconnect::i2c::consume_delay(delay);
+    if (trans.get_command() == TLM_IGNORE_COMMAND) { trans.set_response_status(TLM_OK_RESPONSE); return; }
+    if (!interconnect::i2c::valid(trans)) return;
+    if (interconnect::i2c::split_write_read(trans, delay, [this](auto& phase, auto& time) {
+        b_transport(phase, time);
+    })) return;
+    const double hz = interconnect::i2c::target_clock(trans, i2c_hz_, timing_enabled_);
     const tlm_command cmd = trans.get_command();
-    if (cmd == TLM_IGNORE_COMMAND) { trans.set_response_status(TLM_OK_RESPONSE); return; }
-    bus_wait(9);
-    if (uint8_t(trans.get_address()) != address()) { trans.set_response_status(TLM_ADDRESS_ERROR_RESPONSE); return; }
-    trans.set_response_status(cmd == TLM_WRITE_COMMAND ? do_write(trans.get_data_ptr(), trans.get_data_length())
-                                                       : do_read(trans.get_data_ptr(), trans.get_data_length()));
+    bus_wait(9, hz);
+    if (trans.get_address() != address()) {
+        trans.set_response_status(interconnect::i2c::nack(trans, 0, TLM_ADDRESS_ERROR_RESPONSE));
+        return;
+    }
+    trans.set_response_status(cmd == TLM_WRITE_COMMAND ? do_write(trans, hz)
+                                                       : do_read(trans.get_data_ptr(), trans.get_data_length(), hz));
 }
 
 // 推进I2C时间：每个SCL周期为1/i2c_hz_；只计字节本身，不计START/STOP和tBUF（p.4）。
-void DS2482::bus_wait(double scl_cycles) {
-    if (timing_enabled_ && scl_cycles > 0) wait(sc_time(scl_cycles / i2c_hz_, SC_SEC));
+void DS2482::bus_wait(double scl_cycles, double hz) {
+    if (timing_enabled_ && scl_cycles > 0) wait(sc_time(scl_cycles / hz, SC_SEC));
 }
 
 // 写报文（p.9–14、p.17）：第1字节是命令码，需要参数的命令再收一个参数字节，多余的字节一律不应答。
@@ -156,14 +166,16 @@ void DS2482::bus_wait(double scl_cycles) {
 //     Single Bit、Triplet：参数字节的MSB下降沿（参数字节开始）
 //     Write Byte：参数字节的LSB下降沿（参数字节第7个SCL之后）
 //   忙（1WB=1）时，除Device Reset与Set Read Pointer外的命令码不应答、命令被忽略（p.9–14“Error Response”）。
-tlm_response_status DS2482::do_write(const unsigned char* d, unsigned len) {
+tlm_response_status DS2482::do_write(tlm_generic_payload& tx, double hz) {
+    const auto* d = tx.get_data_ptr();
+    const unsigned len = tx.get_data_length();
     if (len == 0) return TLM_OK_RESPONSE;
     const uint8_t cmd = d[0];
-    bus_wait(8);  // 命令码8位，随后到达ACK位的下降沿
+    bus_wait(8, hz);  // 命令码8位，随后到达ACK位的下降沿
     const bool needs_idle = cmd == kWcfg || cmd == kOwRst || cmd == kOwSb || cmd == kOwWb || cmd == kOwRb || cmd == kOwTrip;
     if (!(needs_idle || cmd == kDrst || cmd == kSrp) || (needs_idle && busy_)) {
-        bus_wait(1);  // 命令码未应答，主控随即停止
-        return TLM_GENERIC_ERROR_RESPONSE;
+        bus_wait(1, hz);  // 命令码未应答，主控随即停止
+        return interconnect::i2c::nack(tx, 1);
     }
     unsigned used = 1;  // 已被应答的字节数
     switch (cmd) {
@@ -179,20 +191,20 @@ tlm_response_status DS2482::do_write(const unsigned char* d, unsigned len) {
     case kOwRst:
     case kOwRb:  // 1-Wire活动在ACK下降沿起算（p.10、p.13）
         start_op(cmd == kOwRst ? Op::kReset : Op::kRead, 0);
-        bus_wait(1);
+        bus_wait(1, hz);
         break;
     case kSrp:
     case kWcfg: {  // 参数在参数字节的ACK上升沿生效（p.9–10）
-        bus_wait(1);
+        bus_wait(1, hz);
         if (len < 2) return TLM_OK_RESPONSE;  // 只有命令码：命令未完成，不执行
         used = 2;
         const uint8_t p = d[1];
-        bus_wait(8);
+        bus_wait(8, hz);
         // 无效指针码、高低半字节不互补的配置字节：参数不应答，命令被忽略（p.9–10）
         const bool ok = cmd == kSrp ? (p == kPtrStatus || p == kPtrData || p == kPtrConfig)
                                     : ((p >> 4) == uint8_t(~p & 0x0F));
-        if (!ok) { bus_wait(1); return TLM_GENERIC_ERROR_RESPONSE; }
-        bus_wait(1);
+        if (!ok) { bus_wait(1, hz); return interconnect::i2c::nack(tx, 2); }
+        bus_wait(1, hz);
         if (cmd == kSrp) {
             pointer_ = p;
         } else {  // Write Configuration：1WS、SPU、APU更新，RST清0，读指针指向配置寄存器（p.10）
@@ -211,25 +223,25 @@ tlm_response_status DS2482::do_write(const unsigned char* d, unsigned len) {
     }
     case kOwSb:
     case kOwTrip:  // 1-Wire活动从参数字节的MSB起算（p.11、p.14）
-        bus_wait(1);
+        bus_wait(1, hz);
         if (len < 2) return TLM_OK_RESPONSE;
         used = 2;
         start_op(cmd == kOwSb ? Op::kSingle : Op::kTriplet, d[1]);
-        bus_wait(9);
+        bus_wait(9, hz);
         break;
     case kOwWb:  // 1-Wire活动从数据字节的LSB起算（p.13）
-        bus_wait(1);
+        bus_wait(1, hz);
         if (len < 2) return TLM_OK_RESPONSE;
         used = 2;
-        bus_wait(7);
+        bus_wait(7, hz);
         start_op(Op::kWrite, d[1]);
-        bus_wait(2);
+        bus_wait(2, hz);
         break;
     default: break;
     }
     if (len > used) {  // 多余字节不应答（p.16）
-        bus_wait(9);
-        return TLM_GENERIC_ERROR_RESPONSE;
+        bus_wait(9, hz);
+        return interconnect::i2c::nack(tx, int(used + 1));
     }
     return TLM_OK_RESPONSE;
 }
@@ -237,7 +249,7 @@ tlm_response_status DS2482::do_write(const unsigned char* d, unsigned len) {
 // 读报文（p.16–17）：连续读读指针所指的寄存器，读指针不变，主控可借此轮询1WB。
 //   每个字节在其起点（地址ACK之后或上一字节的ACK之后）取值，再计9个SCL；
 //   读状态寄存器时，LL在这一刻采样线电平（p.8“sampling … during the acknowledge cycle”）。
-tlm_response_status DS2482::do_read(unsigned char* data, unsigned len) {
+tlm_response_status DS2482::do_read(unsigned char* data, unsigned len, double hz) {
     for (unsigned i = 0; i < len; ++i) {
         uint8_t v;
         if (pointer_ == kPtrStatus) {
@@ -248,7 +260,7 @@ tlm_response_status DS2482::do_read(unsigned char* data, unsigned len) {
         } else {
             v = config_byte();
         }
-        bus_wait(9);
+        bus_wait(9, hz);
         data[i] = v;
     }
     return TLM_OK_RESPONSE;

@@ -5,6 +5,7 @@
 // 用法：sc18is606 [config.json] [--untimed]
 //   --untimed：在配置副本中把timing_enabled改为false后运行，只检查功能
 #include "sc18is606.h"
+#include "../../../../protocols/i2c.h"
 
 #include <cmath>
 #include <cstdio>
@@ -28,6 +29,8 @@ public:
     tlm_utils::simple_target_socket<SpiBus> socket;
     std::vector<Record> log;                 // 每次传输的记录，时刻为片选撤销时刻
     std::map<unsigned, uint8_t> eeprom;      // EEPROM存储，未写过的地址读出0xFF
+    sc_time processing_delay = SC_ZERO_TIME;
+    bool blocking_delay = false;
     bool write_enable = false;               // EEPROM写使能锁存（WREN=06h置位，写完后清除）
 
     SpiBus(sc_module_name n) : sc_module(n), socket("socket") { socket.register_b_transport(this, &SpiBus::b_transport); }
@@ -50,7 +53,7 @@ private:
         }
         return miso;
     }
-    void b_transport(tlm_generic_payload& t, sc_time&) {
+    void b_transport(tlm_generic_payload& t, sc_time& delay) {
         wave::Call wave_delivery(std::string(this->name()) + ".rx", t);
         auto* ext = t.get_extension<SC18IS606::SpiExtension>();
         const unsigned cs = unsigned(t.get_address());
@@ -66,6 +69,10 @@ private:
                 return v;
             }();
             for (std::size_t i = 0; i < miso.size(); ++i) miso[i] &= r[i];
+        }
+        if (processing_delay != SC_ZERO_TIME) {
+            if (blocking_delay) wait(processing_delay);
+            else delay += processing_delay;
         }
         ext->miso = miso;
         t.set_response_status(TLM_OK_RESPONSE);
@@ -94,7 +101,8 @@ public:
         SC_THREAD(resetter);
     }
 
-    tlm_response_status xfer(tlm_command cmd, uint8_t addr7, std::vector<uint8_t>& bytes) {
+    tlm_response_status xfer(tlm_command cmd, uint8_t addr7, std::vector<uint8_t>& bytes,
+                             interconnect::i2c::Extension* frame = nullptr) {
         tlm_generic_payload t;
         sc_time delay = SC_ZERO_TIME;
         t.set_command(cmd);
@@ -102,7 +110,9 @@ public:
         t.set_data_ptr(bytes.data());
         t.set_data_length(unsigned(bytes.size()));
         t.set_response_status(TLM_INCOMPLETE_RESPONSE);
+        if (frame) t.set_extension(frame);
         wave::transport(std::string(this->name()) + ".i2c", i2c, t, delay);
+        if (frame) t.clear_extension(frame);
         return t.get_response_status();
     }
     tlm_response_status write(uint8_t a, std::vector<uint8_t> b) { return xfer(TLM_WRITE_COMMAND, a, b); }
@@ -128,6 +138,22 @@ public:
         const uint8_t a = 0x28;  // 0x28 + A2:A0=000，即手册例子中的8位地址50h
         std::vector<uint8_t> rx;
         settle();
+
+        interconnect::i2c::Extension segment;
+        segment.stop = false;
+        std::vector<uint8_t> command{0xf1};
+        const sc_time address_time = timed ? sc_time(9.0 / 400e3, SC_SEC) : SC_ZERO_TIME;
+        sc_time begin = sc_time_stamp();
+        CHECK(xfer(TLM_WRITE_COMMAND, a + 1, command, &segment) == TLM_ADDRESS_ERROR_RESPONSE);
+        CHECK(segment.nack_at == 0 && sc_time_stamp() - begin == address_time);
+        begin = sc_time_stamp();
+        CHECK(xfer(TLM_WRITE_COMMAND, a, command, &segment) == TLM_COMMAND_ERROR_RESPONSE);
+        CHECK(sc_time_stamp() - begin == address_time);
+        reset_n.write(false); settle();
+        begin = sc_time_stamp();
+        CHECK(xfer(TLM_WRITE_COMMAND, a, command, &segment) == TLM_ADDRESS_ERROR_RESPONSE);
+        CHECK(sc_time_stamp() - begin == address_time);
+        reset_n.write(true); settle();
 
         // 0. 外部可读信息取自json
         CHECK(dut.get_name() == "sc18is606" && dut.get_version() == 0.1);
@@ -301,6 +327,32 @@ public:
             reset_n.write(true);
             settle();
             CHECK(write(a, {0xF1}) == TLM_OK_RESPONSE);
+        }
+        if (timed) {
+            // Reset after SPI delivery, both while inside a blocking target
+            // and while the bridge is waiting for an annotated return delay.
+            for (bool blocking : {false, true}) {
+                bus.processing_delay = sc_time(100, SC_US);
+                bus.blocking_delay = blocking;
+                n_log = bus.log.size();
+                CHECK(write(a, {0x01, 0x59}) == TLM_OK_RESPONSE);
+                reset_after = sc_time(10, SC_US);
+                reset_req.notify();
+                wait(120, SC_US);
+                CHECK(bus.log.size() == n_log + 1 && !dut.busy() && int_n.read());
+                CHECK(dut.buffer_byte(0) == 0x59);  // stale MISO was never published
+            }
+            // The second request is queued during the reset transaction's
+            // downstream callback. Its start notification must not be lost.
+            bus.processing_delay = sc_time(200, SC_US);
+            CHECK(write(a, {0x01, 0x5a}) == TLM_OK_RESPONSE);
+            reset_after = sc_time(10, SC_US);
+            reset_req.notify();
+            wait(20, SC_US);
+            bus.processing_delay = SC_ZERO_TIME;
+            CHECK(write(a, {0x01, 0x24}) == TLM_OK_RESPONSE);
+            wait(200, SC_US);
+            CHECK(!dut.busy() && !int_n.read() && dut.buffer_byte(0) == (0x24 ^ 0xa0));
         }
         sc_stop();
     }

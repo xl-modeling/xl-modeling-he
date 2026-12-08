@@ -1,5 +1,6 @@
 #include "wave_observer.h"
 #include "convertchip.h"
+#include "../../../../protocols/spi.h"
 #include <algorithm>
 #include <cmath>
 #include <filesystem>
@@ -363,8 +364,12 @@ public:
     // R20: failure handling is specified by INTERFACES.md, not an invented RTL fault.
     void target(tlm::tlm_generic_payload& tx,sc_time& delay) {
         wave::Call wave_delivery(std::string(this->name()) + ".rx", tx);
-        ++calls; auto* e=tx.get_extension<convertchip::SpiExt>();
-        check(e!=nullptr,"SpiExt exists"); if(!e) return;
+        // The golden bench covers frozen convertchip::SpiExt. This peer uses
+        // only the common frame, including its MISO and error return path.
+        ++calls;
+        auto* e = interconnect::spi::receive(tx, delay);
+        check(e && e->wire_time_elapsed, "completed common SPI frame");
+        if (!e) return;
         check(tx.get_command()==tlm::TLM_WRITE_COMMAND,"SPI command");
         check(tx.get_data_length()==2 && tx.get_data_ptr()[0]==150 && tx.get_data_ptr()[1]==60,"MOSI bytes");
         frequencies.push_back(e->sclk_hz); e->miso=plan;

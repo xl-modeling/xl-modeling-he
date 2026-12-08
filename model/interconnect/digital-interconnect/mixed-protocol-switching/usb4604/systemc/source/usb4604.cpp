@@ -1,3 +1,4 @@
+#include "../../../../protocols/i2c.h"
 // USB4604 USB 2.0四口集线器（含HFC的USB→I2C桥）—— 实现
 //
 // 结构：
@@ -9,6 +10,7 @@
 // 时间只在b_transport中由wait()推进，因此调用方须在SC_THREAD中调用。
 // 手册页码：USB4604 DS00001716A（doc/USB4604.pdf）；AN1941 DS00001941B（doc/AN1941.pdf）。
 #include "usb4604.h"
+#include <mutex>
 
 #include <algorithm>
 #include <fstream>
@@ -107,7 +109,7 @@ double USB4604::energy_nj() {
 // 仿真开始：相当于上电后的连接检测。绑定了设备的下游口探测一次；未绑定的口视为无设备（4口可以空缺）。
 void USB4604::start_of_simulation() {
     for (unsigned p = 1; p <= kPorts; ++p)
-        if (downstream[p - 1].size() > 0) probe(p, false);
+        if (downstream[p - 1].size() > 0) probe(p, false, true);
     set_power();
 }
 
@@ -118,58 +120,86 @@ void USB4604::start_of_simulation() {
 //   其余 → 高速下行广播到所有已使能下游口，地址匹配的设备应答（TLM_OK），该口的速率决定时间。
 // 全速设备经该口的TT完成，高速设备经中继完成。无设备应答时仍占用上游，响应为TLM_ADDRESS_ERROR。
 // 控制传输的数据阶段长度取载荷的data_length，与setup.wLength一致。
-void USB4604::b_transport(tlm_generic_payload& trans, sc_time&) {
-    UsbExtension& e = *trans.get_extension<UsbExtension>();
+void USB4604::b_transport(tlm_generic_payload& trans, sc_time& delay) {
+    UsbExtension* extension = interconnect::usb::begin(trans, delay);
+    if (!extension) return;
+    UsbExtension& e = *extension;
+    if (trans.get_command() == TLM_IGNORE_COMMAND) {
+        if (e.event() == BusEvent::suspend || e.event() == BusEvent::resume ||
+            (e.event() == BusEvent::reset && e.speed != Speed::high)) {
+            trans.set_response_status(TLM_COMMAND_ERROR_RESPONSE);
+            return;
+        }
+        if (e.event() == BusEvent::reset) {
+            hub_addr_ = 0;
+            configured_ = false;
+            reset_hfc();
+            for (auto& port : port_) {
+                ++port.generation;
+                port.enabled = port.resetting = port.c_reset = false;
+            }
+            set_power();
+        }
+        e.speed = Speed::high;
+        answer(trans, e, Handshake::ack);
+        return;
+    }
+    if (e.type == TransferType::interrupt) {
+        trans.set_response_status(TLM_COMMAND_ERROR_RESPONSE);
+        return;
+    }
     const unsigned n = trans.get_data_length();
     const bool control = e.type == TransferType::control;
     if (control && e.device_address == hub_addr_) {
-        hs_transfer(n, true, nullptr);
+        hs_transfer(e, n, true, nullptr);
         answer(trans, e, hub_request(trans, e));
         return;
     }
     if (control && port_[kHfcPort].enabled && e.device_address == hfc_addr_) {
-        hs_transfer(n, true, nullptr);
-        answer(trans, e, hfc_request(trans, e));
+        const auto session = i2c_session_;
+        hs_transfer(e, n, true, nullptr);
+        answer(trans, e, session->cancelled ? Handshake::none : hfc_request(trans, e));
         return;
     }
     unsigned owner = 0;
     for (unsigned p = 1; p <= kPorts && owner == 0; ++p) {
         if (!port_[p].enabled || !port_[p].attached) continue;
         trans.set_response_status(TLM_INCOMPLETE_RESPONSE);
-        sc_time d = SC_ZERO_TIME;
-        downstream[p - 1]->b_transport(trans, d);
+        interconnect::usb::forward(downstream[p - 1], trans);
         if (trans.get_response_status() == TLM_OK_RESPONSE) owner = p;
     }
     if (owner == 0) {
-        hs_transfer(n, control, nullptr);  // 无设备应答：上游仍被占用
+        if (!e.forwarded) {
+            hs_transfer(e, interconnect::usb::unanswered_bytes(e, n), control, nullptr);
+        }
         answer(trans, e, Handshake::none);
-    } else if (port_[owner].speed == Speed::full) {
-        tt_transfer(n, control, owner);
+        return;
+    }
+    const unsigned wire_bytes = interconnect::usb::forwarded_bytes(e, n, port_[owner].speed);
+    if (port_[owner].speed == Speed::full) {
+        tt_transfer(e, wire_bytes, control, owner);
     } else {
-        hs_transfer(n, control, &downstream_free_[owner]);
+        hs_transfer(e, wire_bytes, control, &downstream_free_[owner]);
     }
 }
 
 // 探测下游口p（USB 2.0连接检测，复位后的速率确认）：TLM_IGNORE_COMMAND，不传输数据。
 // 设备应答TLM_OK并回写速率；bus_reset置位时设备同时回到默认地址0，对应USB总线复位。
-void USB4604::probe(unsigned p, bool bus_reset) {
-    UsbExtension e;
-    e.bus_reset = bus_reset;
-    tlm_generic_payload t;
-    t.set_command(TLM_IGNORE_COMMAND);
-    t.set_response_status(TLM_INCOMPLETE_RESPONSE);
-    t.set_extension(&e);
-    sc_time d = SC_ZERO_TIME;
-    downstream[p - 1]->b_transport(t, d);
-    t.clear_extension(&e);  // 扩展在栈上，载荷析构前必须摘下，否则载荷会delete它
-    port_[p].attached = t.get_response_status() == TLM_OK_RESPONSE;
-    port_[p].speed = e.speed;
-}
-
-// 握手结果与TLM响应：none表示没有设备应答（ADDRESS_ERROR）；ack和stall都表示有设备应答（OK）。
-void USB4604::answer(tlm_generic_payload& trans, UsbExtension& e, Handshake h) {
-    e.handshake = h;
-    trans.set_response_status(h == Handshake::none ? TLM_ADDRESS_ERROR_RESPONSE : TLM_OK_RESPONSE);
+void USB4604::probe(unsigned p, bool bus_reset, bool watch) {
+    Speed speed = Speed::high;
+    const sc_event* changed = nullptr;
+    const bool present = interconnect::usb::send_event(
+        downstream[p - 1], bus_reset ? BusEvent::reset : BusEvent::none, speed, &changed) && speed != Speed::low;
+    if (watch) interconnect::usb::watch_attachment(changed, [this, p] { probe(p, false); });
+    auto& port = port_[p];
+    if (port.attached != present) {
+        ++port.generation;
+        port.attached = present;
+        if (port.power) port.c_connection = true;
+        if (!present) port.enabled = port.resetting = false;
+        set_power();
+    }
+    port.speed = speed;
 }
 
 // ---- 集线器自身的请求（USB 2.0 §9.4、§11.24）----
@@ -194,28 +224,29 @@ USB4604::Handshake USB4604::hub_request(tlm_generic_payload& trans, UsbExtension
             const uint16_t status = uint16_t((conn ? 0x001 : 0) | (ps.enabled ? 0x002 : 0) | (ps.resetting ? 0x010 : 0) |
                                              (ps.power ? 0x100 : 0) | (conn && ps.speed == Speed::high ? 0x400 : 0));
             const uint16_t change = uint16_t((ps.c_connection ? 0x001 : 0) | (ps.c_reset ? 0x010 : 0));
-            unsigned char* d = trans.get_data_ptr();
-            d[0] = uint8_t(status);
-            d[1] = uint8_t(status >> 8);
-            d[2] = uint8_t(change);
-            d[3] = uint8_t(change >> 8);
-            e.actual_length = 4;
+            const uint8_t bytes[] = {uint8_t(status), uint8_t(status >> 8),
+                                     uint8_t(change), uint8_t(change >> 8)};
+            e.actual_length = std::min<unsigned>(sizeof(bytes), trans.get_data_length());
+            std::copy_n(bytes, e.actual_length, trans.get_data_ptr());
             return Handshake::ack;
         }
         if (s.bmRequestType == 0x23 && s.bRequest == 3 && s.wValue == 8) {  // SET_FEATURE(PORT_POWER)
+            if (ps.attached && !ps.power) ps.c_connection = true;
             ps.power = true;
-            ps.c_connection = ps.attached;
             set_power();
             return Handshake::ack;
         }
         if (s.bmRequestType == 0x23 && s.bRequest == 3 && s.wValue == 4) {  // SET_FEATURE(PORT_RESET)
-            if (!ps.power || !ps.attached) return Handshake::stall;  // 未供电或无设备不能复位
-            port_reset(p);
-            return Handshake::ack;
+            if (!ps.power || !ps.attached || ps.resetting) return Handshake::stall;
+            return port_reset(p) ? Handshake::ack : Handshake::stall;
         }
         if (s.bmRequestType == 0x23 && s.bRequest == 1) {  // CLEAR_FEATURE
             if (s.wValue == 1) ps.enabled = false;                              // PORT_ENABLE
-            else if (s.wValue == 8) { ps.power = false; ps.enabled = false; }   // PORT_POWER
+            else if (s.wValue == 8 && ps.power) { // PORT_POWER
+                ++ps.generation;
+                ps.power = ps.enabled = ps.resetting = false;
+                if (p == kHfcPort) reset_hfc();
+            }
             else if (s.wValue == 16) ps.c_connection = false;                   // C_PORT_CONNECTION
             else if (s.wValue == 20) ps.c_reset = false;                        // C_PORT_RESET
             set_power();
@@ -227,18 +258,30 @@ USB4604::Handshake USB4604::hub_request(tlm_generic_payload& trans, UsbExtension
 
 // SET_FEATURE(PORT_RESET)（USB 2.0 §11.24.2.13）：TDRST期间端口不使能，结束后使能并置C_PORT_RESET。
 // 总线复位使下游设备回到默认地址0，因此结束时用bus_reset探测；HFC口复位后HFC回到地址0。
-void USB4604::port_reset(unsigned p) {
+bool USB4604::port_reset(unsigned p) {
     PortState& ps = port_[p];
+    if (p == kHfcPort) reset_hfc();
+    const unsigned generation = ps.generation;
     ps.resetting = true;
     ps.enabled = false;
     set_power();
     spend(reset_time_);
+    if (generation != ps.generation) return false;
     ps.resetting = false;
+    if (p != kHfcPort) probe(p, true);
+    if (generation != ps.generation || !ps.attached) return false;
     ps.enabled = true;
     ps.c_reset = true;
-    if (p == kHfcPort) hfc_addr_ = 0;
-    else probe(p, true);
     set_power();
+    return true;
+}
+
+void USB4604::reset_hfc() {
+    i2c_session_->cancelled = true;
+    i2c_session_ = std::make_shared<interconnect::i2c::ControllerSession>();
+    i2c_enabled_ = false;
+    i2c_transfer_.reset();
+    hfc_addr_ = 0;
 }
 
 // ---- HFC（内部第5口，AN1941 §1、§4）----
@@ -281,26 +324,55 @@ USB4604::Handshake USB4604::hfc_request(tlm_generic_payload& trans, UsbExtension
 }
 
 // 一条I2C直通命令：HFC固件时间 → I2C从机（独占HFC的I2C主控）。
-// 从机的字节时间由从机自己计算（按其i2c_clock），这里只加HFC固件时间，不重复计时。
+// 下游已计 SCL 时只补伸钟和延迟注释；抽象从机及空总线由 HFC 按实际应答的字节数计时。
 // 从机未应答（地址或数据）或I2C口未连接时，状态阶段返回STALL（AN1941 §4.3.1）。
-// 控制标志未含START与STOP时，本模型仍按一条完整报文执行并给出警告：一条TLM报文只表达START…STOP。
+// 有地址的分段保留重复 START 和 STOP；不带 START 的字节续传返回 STALL。
 USB4604::Handshake USB4604::i2c_command(tlm_generic_payload& trans, UsbExtension& e, bool read, uint8_t addr7,
                                         uint8_t flags) {
     const unsigned n = trans.get_data_length();
-    if ((flags & 0x03) != 0x03)
-        SC_REPORT_WARNING("USB4604", "I2C segment without START+STOP is executed as a complete message");
-    hfc_lock_.lock();
+
+    const auto session = i2c_session_;
+    if (!(flags & 2)) return Handshake::stall; // No representation for an unaddressed continuation.
+    const std::lock_guard<sc_mutex> lock(hfc_lock_);
+    if (session->cancelled) return Handshake::none;
     spend(firmware_time_);
+    if (session->cancelled) return Handshake::none;
     tlm_generic_payload i2c_t;
     i2c_t.set_command(read ? TLM_READ_COMMAND : TLM_WRITE_COMMAND);
     i2c_t.set_address(addr7);
     i2c_t.set_data_ptr(trans.get_data_ptr());
     i2c_t.set_data_length(n);
     i2c_t.set_response_status(TLM_INCOMPLETE_RESPONSE);
+    auto* segment = new interconnect::i2c::Extension;
+    i2c_t.set_extension(segment); // Owned by the payload.
+    segment->repeated_start = bool(i2c_transfer_);
+    if (!i2c_transfer_) i2c_transfer_ = std::make_shared<interconnect::i2c::ControllerSession>(session);
+    segment->session = i2c_transfer_;
+    segment->clock_hz = hfc_i2c_hz_;
+    segment->stop = (flags & 1) != 0;
+    segment->last_ack = (flags & 4) == 0;
     sc_time d = SC_ZERO_TIME;
     if (i2c.size() > 0) i2c->b_transport(i2c_t, d);
-    hfc_lock_.unlock();
+    else i2c_t.set_response_status(TLM_ADDRESS_ERROR_RESPONSE);
+    if (session->cancelled) return Handshake::none;
+    if (timing_enabled_) {
+        if (!segment->target_clocked) {
+            unsigned bytes = 1 + n;
+            if (segment->nack_at >= 0) bytes = std::min(bytes, unsigned(segment->nack_at) + 1);
+            else if (i2c_t.get_response_status() == TLM_ADDRESS_ERROR_RESPONSE) bytes = 1;
+            d += sc_time(9.0 * bytes / hfc_i2c_hz_, SC_SEC);
+        }
+        d += sc_time(segment->stretch_s, SC_SEC);
+        if (d != SC_ZERO_TIME) wait(d);
+    }
+    if (session->cancelled) return Handshake::none;
     const bool acked = i2c_t.get_response_status() == TLM_OK_RESPONSE;
+    if (!acked || segment->stop) {
+        // HFC terminates a failed command with STALL; the next command is a fresh START.
+        // A target that saw no wire STOP must discard its staged frame without committing it.
+        i2c_transfer_->cancelled = true;
+        i2c_transfer_.reset();
+    }
     e.actual_length = acked ? n : 0;
     return acked ? Handshake::ack : Handshake::stall;
 }
@@ -318,26 +390,21 @@ sc_time USB4604::wire_time(unsigned n, bool control, double bps, unsigned mps, u
 
 // 高速传输：上游占用一段线上时间；经中继到下游口时，下游口同时被占用，完成时刻含两次中继延迟。
 // 集线器自身与HFC的请求（down_free为空）不经中继，不计中继延迟。
-void USB4604::hs_transfer(unsigned n, bool control, sc_time* down_free) {
+void USB4604::hs_transfer(UsbExtension& e, unsigned n, bool control, sc_time* down_free) {
     const sc_time d = wire_time(n, control, hs_bps_, control ? 64 : 512, hs_overhead_);
     const sc_time relay = hub_delay_ + hub_delay_;
-    sc_time start = std::max(sc_time_stamp(), upstream_free_);
-    if (down_free) {
-        start = std::max(start, *down_free);
-        *down_free = start + d + relay;
-    }
-    upstream_free_ = start + d + (down_free ? relay : SC_ZERO_TIME);
-    spend(upstream_free_ - sc_time_stamp());
+    interconnect::usb::reserve_link(e, upstream_free_, down_free, d, down_free ? relay : SC_ZERO_TIME);
 }
 
 // 全速传输（USB 2.0 分段事务）：上游 start-split（占用半段高速时间）→ 该口TT以全速执行 → 上游 complete-split。
 // 多TT时各口TT独立，可与其他口并行；单TT时所有口共用tt_free_[1]，全速传输串行。
-void USB4604::tt_transfer(unsigned n, bool control, unsigned p) {
+void USB4604::tt_transfer(UsbExtension& e, unsigned n, bool control, unsigned p) {
     const sc_time hs = wire_time(n, control, hs_bps_, 64, hs_overhead_);
     const sc_time fs = wire_time(n, control, fs_bps_, 64, fs_overhead_);
     occupy(upstream_free_, hs * 0.5);
-    occupy(tt_free_[multi_tt_ ? p : 1], fs);
+    interconnect::usb::reserve_link(e, tt_free_[multi_tt_ ? p : 1], nullptr, fs);
     occupy(upstream_free_, hs * 0.5);
+    e.serialized = hs; // The next upstream hub sees the high-speed segment only.
 }
 
 // 占用资源：从资源空闲时刻或现在（取晚者）开始，持续duration，等待与占用时间都计入调用方的仿真时间。

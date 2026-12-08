@@ -165,7 +165,7 @@ private:
     unsigned dk() const;                // 当前DK[3:1]
     void pixel_transport(tlm::tlm_generic_payload& t, sc_core::sc_time& delay);  // pixel入口
     void i2c_transport(tlm::tlm_generic_payload& t, sc_core::sc_time& delay);    // i2c入口
-    void bus_wait(unsigned scl_cycles); // 推进I2C时间；timing_enabled为false时不推进
+    void bus_wait(unsigned scl_cycles, double hz); // 推进I2C时间；timing_enabled为false时不推进
     void write_reg(uint8_t a, uint8_t v);  // 写一个寄存器（表6-8..6-17）
     sc_core::sc_time next_edge(sc_core::sc_time t) const;  // 严格晚于t的第一个锁存沿
     bool track_sync(bool de_in, bool hs, bool vs);  // 更新HSYNC/VSYNC计数与H_RES/V_RES，返回DE（含DE发生器）

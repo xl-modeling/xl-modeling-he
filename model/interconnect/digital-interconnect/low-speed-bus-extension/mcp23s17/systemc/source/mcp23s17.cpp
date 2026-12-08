@@ -116,9 +116,11 @@ unsigned MCP23S17::pointer() const { return pointer_; }
 // ---- SPI目标侧 ----
 // 一次调用 = 一次片选期间的传输（CS低→CS高）。传输结束时把响应写回payload，读出的字节写回扩展的miso。
 // 不应答时（spi_frame返回false）：miso留空，响应为TLM_ADDRESS_ERROR_RESPONSE，总线按全1处理。
-// delay参数不使用：传输时间由spi_wait()中的wait()直接体现，所以调用方必须在SC_THREAD中。
-void MCP23S17::b_transport(tlm_generic_payload& trans, sc_time&) {
-    SpiExtension& ext = *trans.get_extension<SpiExtension>();
+// 在SC_THREAD中先同步delay；帧首交付时按字节推进SCK，已完成的帧在当前时刻提交。
+void MCP23S17::b_transport(tlm_generic_payload& trans, sc_time& delay) {
+    auto* frame = interconnect::spi::receive(trans, delay);
+    if (!frame) return;
+    SpiExtension& ext = *frame;
     bus_active_ = true;
     set_power();
     const bool sel = spi_frame(trans.get_data_ptr(), trans.get_data_length(), ext);
@@ -152,7 +154,7 @@ bool MCP23S17::spi_frame(const unsigned char* data, unsigned len, SpiExtension& 
     ext.miso.assign(len, 0xFF);
     bool sel = false;
     for (unsigned i = 0; i < len; ++i) {
-        spi_wait(8, ext.sclk_hz);  // 第i字节的8个SCK（p.9，表1-4 p.8）
+        if (!ext.wire_time_elapsed) spi_wait(8, ext.sclk_hz);  // 第i字节的8个SCK（p.9，表1-4 p.8）
         if (i == 0) {
             sel = !ignore && reset_n.read() && opcode_selects(data[0]);  // 复位中不应答（表1-2，p.5）
             continue;

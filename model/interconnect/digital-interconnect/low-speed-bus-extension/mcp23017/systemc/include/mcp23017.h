@@ -109,11 +109,11 @@ private:
     uint8_t intf(unsigned p) const;                    // INTF：本组中断标志 = 已使能且锁存的引脚变化 | 与DEFVAL不符的已使能引脚（p.22、p.25）
     void clear_pending(unsigned p);                    // 读GPIO或INTCAP后清除本组锁存的引脚变化标志（p.25）
     void refresh_interrupts();                         // 重算两组中断，中断刚出现时捕获INTCAP，并安排drive_int（p.25）
-    tlm::tlm_response_status do_write(const unsigned char* data, unsigned len);  // 处理写报文：首字节设指针，其后写寄存器；每字节在其ACK时刻生效（p.13）
-    tlm::tlm_response_status do_read(unsigned char* data, unsigned len);         // 处理读报文：从指针处连续读（p.14）
-    bool address_phase(uint8_t addr7);                 // 地址字节：计9个SCL；地址不符或复位中返回false（不应答，p.15）
+    tlm::tlm_response_status do_write(const unsigned char* data, unsigned len, double hz);  // 处理写报文：首字节设指针，其后写寄存器；每字节在其ACK时刻生效（p.13）
+    tlm::tlm_response_status do_read(unsigned char* data, unsigned len, double hz);         // 处理读报文：从指针处连续读（p.14）
+    bool address_phase(uint8_t addr7, double hz);                 // 地址字节：计9个SCL；地址不符或复位中返回false（不应答，p.15）
     void end_access();                                 // 报文结束（STOP），功耗回到待机
-    void bus_wait(unsigned scl_cycles);                // 按i2c_hz_推进总线时间；timing_enabled为false时不推进
+    void bus_wait(unsigned scl_cycles, double hz);                // 按i2c_hz_推进总线时间；timing_enabled为false时不推进
     void power_on();                                   // 仿真开始：采样引脚电平、驱动引脚与中断初值（上电复位，p.12）
     void on_reset();                                   // SC_METHOD：reset_n变化时，低电平期间寄存器取复位值，引脚与中断立即撤销
     void on_inputs();                                  // SC_METHOD：io_in变化时锁存已使能输入的引脚变化，重算中断与功耗（p.25）

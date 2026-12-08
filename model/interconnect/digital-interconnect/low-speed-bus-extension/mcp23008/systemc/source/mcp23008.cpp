@@ -1,3 +1,4 @@
+#include "../../../../protocols/i2c.h"
 // MCP23008 8位I2C GPIO扩展器 —— 实现
 //
 // 结构：
@@ -115,14 +116,20 @@ unsigned MCP23008::pointer() const { return pointer_; }
 //   TLM_IGNORE_COMMAND：不占总线，直接返回OK；
 //   地址不符或复位中：只花地址字节的时间，返回TLM_ADDRESS_ERROR_RESPONSE，表示器件不应答；
 //   地址相符：按读写分别处理，报文结束后功耗回到待机。
-// delay参数不使用：总线时间由bus_wait()中的wait()直接体现，所以调用方必须在SC_THREAD中。
-void MCP23008::b_transport(tlm_generic_payload& trans, sc_time&) {
+// 定时模式先消费到达延迟，再按SCL推进总线时间；调用方须在SC_THREAD中。
+void MCP23008::b_transport(tlm_generic_payload& trans, sc_time& delay) {
+    interconnect::i2c::consume_delay(delay);
+    if (trans.get_command() == TLM_IGNORE_COMMAND) { trans.set_response_status(TLM_OK_RESPONSE); return; }
+    if (!interconnect::i2c::valid(trans)) return;
+    if (interconnect::i2c::split_write_read(trans, delay, [this](auto& phase, auto& time) {
+        b_transport(phase, time);
+    })) return;
+    const double hz = interconnect::i2c::target_clock(trans, i2c_hz_, timing_enabled_);
     const tlm_command cmd = trans.get_command();
-    if (cmd == TLM_IGNORE_COMMAND) { trans.set_response_status(TLM_OK_RESPONSE); return; }
-    if (!address_phase(uint8_t(trans.get_address()))) { trans.set_response_status(TLM_ADDRESS_ERROR_RESPONSE); return; }
+    if (!address_phase(uint8_t(trans.get_address()), hz)) { trans.set_response_status(TLM_ADDRESS_ERROR_RESPONSE); return; }
     trans.set_response_status(cmd == TLM_WRITE_COMMAND
-                                  ? do_write(trans.get_data_ptr(), trans.get_data_length())
-                                  : do_read(trans.get_data_ptr(), trans.get_data_length()));
+                                  ? do_write(trans.get_data_ptr(), trans.get_data_length(), hz)
+                                  : do_read(trans.get_data_ptr(), trans.get_data_length(), hz));
     end_access();
 }
 
@@ -130,9 +137,9 @@ void MCP23008::b_transport(tlm_generic_payload& trans, sc_time&) {
 //   之后每个数据字节写入指针所指寄存器，并按SEQOP推进指针。
 //   只有地址字节的写报文用于设置指针，供随后的读报文使用（图1-1，p.6）。
 // 每个字节先等9个SCL（8位数据+ACK），在ACK时刻生效，与手册“每个字节传输后写入”一致（p.5）。
-tlm_response_status MCP23008::do_write(const unsigned char* data, unsigned len) {
+tlm_response_status MCP23008::do_write(const unsigned char* data, unsigned len, double hz) {
     for (unsigned i = 0; i < len; ++i) {
-        bus_wait(9);
+        bus_wait(9, hz);
         if (i == 0) { pointer_ = data[0]; continue; }  // 寄存器地址（p.5）
         write_at_pointer(data[i]);
     }
@@ -140,9 +147,9 @@ tlm_response_status MCP23008::do_write(const unsigned char* data, unsigned len) 
 }
 
 // 读报文（p.5）：从当前指针开始连续读，指针按SEQOP推进，报文结束后保持不变。
-tlm_response_status MCP23008::do_read(unsigned char* data, unsigned len) {
+tlm_response_status MCP23008::do_read(unsigned char* data, unsigned len, double hz) {
     for (unsigned i = 0; i < len; ++i) {
-        bus_wait(9);  // 器件发出8位数据，主机回ACK（图1-1，p.6）
+        bus_wait(9, hz);  // 器件发出8位数据，主机回ACK（图1-1，p.6）
         data[i] = read_at_pointer();
     }
     return TLM_OK_RESPONSE;
@@ -151,10 +158,10 @@ tlm_response_status MCP23008::do_read(unsigned char* data, unsigned len) {
 // 地址字节（p.7，图1-2）：总线一开始有报文就按工作电流计（IDD测试条件为SCL运行，D004，p.22），
 // 所以地址不符的报文也计9个SCL的工作功耗，之后立即结束、回到待机。
 // 复位为低时器件不应答（表2-1，p.24：RESET期间器件处于复位状态）。
-bool MCP23008::address_phase(uint8_t addr7) {
+bool MCP23008::address_phase(uint8_t addr7, double hz) {
     bus_active_ = true;
     set_power();
-    bus_wait(9);
+    bus_wait(9, hz);
     if (addr7 == address() && reset_n.read()) return true;
     end_access();
     return false;
@@ -167,8 +174,8 @@ void MCP23008::end_access() {
 }
 
 // 推进总线时间：每个SCL周期为1/i2c_hz_；只计字节本身，不计START/STOP和tBUF等间隔（p.25–26）。
-void MCP23008::bus_wait(unsigned scl_cycles) {
-    if (timing_enabled_) wait(sc_time(scl_cycles / i2c_hz_, SC_SEC));
+void MCP23008::bus_wait(unsigned scl_cycles, double hz) {
+    if (timing_enabled_) wait(sc_time(scl_cycles / hz, SC_SEC));
 }
 
 // ---- 寄存器 ----
