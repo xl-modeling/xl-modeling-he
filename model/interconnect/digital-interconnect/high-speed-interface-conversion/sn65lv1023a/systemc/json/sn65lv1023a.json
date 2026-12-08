@@ -1,0 +1,138 @@
+{
+    "name": {
+        "type": "string",
+        "value": "sn65lv1023a",
+        "editable": false
+    },
+    "version": {
+        "type": "float",
+        "value": 0.1,
+        "editable": false
+    },
+    "category": {
+        "type": "string",
+        "value": "Interconnect-Digital-InterfaceConversion-HighSpeedInterfaceConversion",
+        "editable": false,
+        "source": "full classification path, names from chiplets/category_names.md; English names are provisional"
+    },
+
+    "timing_enabled": {
+        "type": "bool",
+        "value": true,
+        "editable": true,
+        "source": "false: serializer delay and energy are all 0 (functional run); TCLK is an external clock and keeps its period"
+    },
+    "tclk_frequency": {
+        "type": "float",
+        "value": 66000000.0,
+        "unit": "Hz",
+        "valid_range": [10000000.0, 66000000.0],
+        "editable": true,
+        "source": "system configuration; TCLK 10-66 MHz, p.1 and p.4; tTCP 15.15-100 ns, p.9"
+    },
+    "tclk_rf": {
+        "type": "bool",
+        "value": true,
+        "editable": true,
+        "source": "TCLK_R/F pin, p.6: high = rising-edge data strobe (timing of Fig 13); low = falling-edge strobe, sampling instant at the middle of the TCLK period"
+    },
+    "td_s_offset": {
+        "type": "float",
+        "value": 2.0,
+        "unit": "ns",
+        "valid_range": [1.0, 3.0],
+        "editable": false,
+        "source": "td(S) = tTCP + 1 / 2 / 3 ns (min / typ / max), p.10, Fig 13 p.15: TCLK sampling edge to start bit of the frame"
+    },
+    "lock_cycles": {
+        "type": "int",
+        "value": 1026,
+        "unit": "TCLK",
+        "editable": false,
+        "source": "t(PLD) = 1026 x tTCP, p.10; initialization after VCC or after power-down, p.3 and p.5"
+    },
+    "sync_min_pulse": {
+        "type": "int",
+        "value": 6,
+        "unit": "TCLK",
+        "editable": false,
+        "source": "SYNC1/SYNC2 high for 6 TCLK cycles starts SYNC transmission, p.4 and p.6; tw(SPW) >= 6 x tTCP, p.10"
+    },
+    "sync_patterns": {
+        "type": "int",
+        "value": 1026,
+        "unit": "pattern",
+        "editable": false,
+        "source": "1026 SYNC patterns after a valid SYNC pulse, p.3, p.4 and p.6; counted from the 6th TCLK cycle of the pulse (model interpretation)"
+    },
+
+    "supply_voltage": {
+        "type": "float",
+        "value": 3.3,
+        "unit": "V",
+        "valid_range": [3.0, 3.6],
+        "editable": true,
+        "source": "recommended VCC 3-3.6 V, typical 3.3 V, p.7; current values below are quoted at 3.3 V"
+    },
+    "supply_current_10mhz": {
+        "type": "float",
+        "value": 20.0,
+        "unit": "mA",
+        "valid_range": [0.0, 25.0],
+        "editable": false,
+        "source": "ICCD typ, f = 10 MHz, RL = 27 ohm, worst-case pattern of Fig 5, p.8 (max 25 mA)"
+    },
+    "supply_current_66mhz": {
+        "type": "float",
+        "value": 55.0,
+        "unit": "mA",
+        "valid_range": [0.0, 70.0],
+        "editable": false,
+        "source": "ICCD typ, f = 66 MHz, same conditions, p.8 (max 70 mA); between 10 and 66 MHz the current is interpolated linearly (model assumption)"
+    },
+    "supply_current_pwrdn": {
+        "type": "float",
+        "value": 0.2,
+        "unit": "mA",
+        "valid_range": [0.0, 0.5],
+        "editable": false,
+        "source": "ICCXD typ, PWRDN low, p.8 (max 0.5 mA)"
+    },
+
+    "latency": {
+        "type": "float",
+        "value": 32.303,
+        "unit": "ns",
+        "editable": false,
+        "source": "typical working state at 66 MHz, derived: sampling edge to last bit of the frame = td(S) typ (tTCP + 2 ns, p.10) + one frame of tTCP (12 bits at 12 x TCLK, p.4) = 2 x 15.15 + 2; datasheet gives no total typical value"
+    },
+    "area": {
+        "type": "float",
+        "value": 25.0,
+        "unit": "mm²",
+        "editable": false,
+        "source": "package footprint of VQFN-32 (RHB) 5 mm x 5 mm, p.31; not die area. The SSOP-28 (DB) package is also in the datasheet, but its footprint is not given as a number"
+    },
+    "power": {
+        "type": "float",
+        "value": 181.5,
+        "unit": "mW",
+        "editable": false,
+        "source": "typical working state: 3.3 V x ICCD typ 55 mA at 66 MHz, p.8"
+    },
+
+    "dimensions": {
+        "type": "float",
+        "unit": "mm",
+        "x": 5,
+        "y": 5
+    },
+    "ports": [
+        {"name": "din",     "x": 0, "y": 2,   "io_type": "tlm_target_socket"},
+        {"name": "dout",    "x": 5, "y": 2,   "io_type": "tlm_initiator_socket"},
+        {"name": "den",     "x": 0, "y": 3,   "io_type": "sc_in"},
+        {"name": "pwrdn_n", "x": 0, "y": 3.5, "io_type": "sc_in"},
+        {"name": "sync1",   "x": 0, "y": 4,   "io_type": "sc_in"},
+        {"name": "sync2",   "x": 0, "y": 4.5, "io_type": "sc_in"}
+    ]
+}

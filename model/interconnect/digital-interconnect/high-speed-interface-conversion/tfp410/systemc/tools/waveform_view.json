@@ -1,0 +1,18 @@
+{
+  "title": "Input data and encoded output transactions",
+  "signals": [
+    "bench.pixel\\.active",
+    "bench.pixel\\.call_count",
+    "bench.pixel\\.length",
+    "bench.pixel\\.data_head",
+    "bench.partner.rx\\.active",
+    "bench.partner.rx\\.call_count",
+    "bench.partner.rx\\.length",
+    "bench.partner.rx\\.data_head",
+    "bench.pd_n",
+    "bench.isel",
+    "bench.msen"
+  ],
+  "focus": "bench\\.partner\\.rx\\.call_count",
+  "focus_events": 10
+}

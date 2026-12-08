@@ -1,0 +1,9 @@
+rtl/i2c_bus_sync.sv
+rtl/i2c_target_frontend.sv
+rtl/packet_receiver.sv
+rtl/buffer_ram.sv
+rtl/transaction_manager.sv
+rtl/spi_host_engine.sv
+rtl/irq_controller.sv
+rtl/i2c_spi_bridge_top.sv
+rtl/i2c_spi_bridge_chip_top.sv

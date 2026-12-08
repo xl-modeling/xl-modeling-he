@@ -1,0 +1,20 @@
+{
+  "title": "I2C channel switching",
+  "signals": [
+    "host.i2c\\.active",
+    "host.i2c\\.call_count",
+    "host.i2c\\.length",
+    "host.i2c\\.data_head",
+    "dev0.rx\\.active",
+    "dev0.rx\\.call_count",
+    "dev0.rx\\.length",
+    "dev0.rx\\.data_head",
+    "dev1.rx\\.active",
+    "dev1.rx\\.call_count",
+    "dev1.rx\\.length",
+    "dev1.rx\\.data_head",
+    "reset_n"
+  ],
+  "focus": "dev0\\.rx\\.call_count",
+  "focus_events": 3
+}

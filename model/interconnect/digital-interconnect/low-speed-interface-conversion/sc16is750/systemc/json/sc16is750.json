@@ -1,0 +1,127 @@
+{
+    "name": {
+        "type": "string",
+        "value": "sc16is750",
+        "editable": false
+    },
+    "version": {
+        "type": "float",
+        "value": 0.1,
+        "editable": false
+    },
+    "category": {
+        "type": "string",
+        "value": "Interconnect-Digital-InterfaceConversion-LowSpeedInterfaceConversion",
+        "editable": false,
+        "source": "full classification path, names from chiplets/category_names.md; English names are provisional"
+    },
+
+    "i2c_address_pins": {
+        "type": "int",
+        "value": 0,
+        "unit": "index 4*A1+A0",
+        "valid_range": [0, 15],
+        "editable": true,
+        "source": "SC16IS750 Rev.7.1 p.36 Table 32: 7-bit address 0x48 + index, A1:A0 = VDD(0)/VSS(1)/SCL(2)/SDA(3); 0 = A1 and A0 tied to VDD (0x48, 8-bit 0x90)"
+    },
+    "spi_mode": {
+        "type": "bool",
+        "value": false,
+        "editable": true,
+        "source": "I2C/SPI pin: I2C when HIGH, SPI when LOW (p.9, Table 2). false = I2C interface active, SPI interface does not respond"
+    },
+    "timing_enabled": {
+        "type": "bool",
+        "value": true,
+        "editable": true,
+        "source": "false: frame time, I2C/SPI byte time, RX timeout and energy are all 0 (functional run)"
+    },
+    "xtal_clock": {
+        "type": "float",
+        "value": 1843200.0,
+        "unit": "Hz",
+        "valid_range": [1.0, 24000000.0],
+        "editable": true,
+        "source": "crystal on XTAL1/XTAL2; crystal max 24 MHz (Table 38 footnote 1, p.44); 1.8432 MHz gives 115200 baud with DLL=1 (Table 7, p.19)"
+    },
+    "i2c_clock": {
+        "type": "float",
+        "value": 400000.0,
+        "unit": "Hz",
+        "valid_range": [1000.0, 400000.0],
+        "editable": true,
+        "source": "system configuration; fast-mode SCL max 400 kHz, Table 37 p.42; each byte = 9 SCL clocks (8 data + ACK)"
+    },
+    "fifo_size": {
+        "type": "int",
+        "value": 64,
+        "unit": "byte",
+        "editable": false,
+        "source": "TX and RX FIFO depth 64 bytes, p.10 and p.22 (8.1, 8.2)"
+    },
+    "supply_voltage": {
+        "type": "float",
+        "value": 3.3,
+        "unit": "V",
+        "valid_range": [2.3, 3.6],
+        "editable": true,
+        "source": "VDD 3.3 V +/-0.3 V test condition for the current values below, Table 36 p.40"
+    },
+    "supply_current_operating": {
+        "type": "float",
+        "value": 6.0,
+        "unit": "mA",
+        "valid_range": [0.0, 6.0],
+        "editable": false,
+        "source": "IDD supply current operating, no load, MAX value (Table 36 p.40); datasheet gives no typical value; applies to all non-sleep states"
+    },
+    "supply_current_sleep": {
+        "type": "float",
+        "value": 0.03,
+        "unit": "mA",
+        "valid_range": [0.0, 0.03],
+        "editable": false,
+        "source": "IDD(sleep) sleep mode supply current, MAX 30 uA with inputs at VDD or ground (Table 36 p.41)"
+    },
+
+    "latency": {
+        "type": "float",
+        "value": 500.0,
+        "unit": "ns",
+        "editable": false,
+        "source": "td1 I2C GPIO output valid time, Table 37 p.42 (Min column = 0.5 us at 2.5 V and 3.3 V; no typical or max given). Used as the nominal value; excludes I2C byte time. Datasheet gives no typical latency"
+    },
+    "area": {
+        "type": "float",
+        "value": 52.14,
+        "unit": "mm2",
+        "editable": false,
+        "source": "package footprint of TSSOP24 (SOT355-1), MAX outline D 7.9 mm x HE 6.6 mm, including leads (p.51). Not die area"
+    },
+    "power": {
+        "type": "float",
+        "value": 19.8,
+        "unit": "mW",
+        "editable": false,
+        "source": "MAX working power: VDD 3.3 V x IDD(oper) MAX 6.0 mA (Table 36 p.40). No typical value in datasheet"
+    },
+    "dimensions": {
+        "type": "float",
+        "unit": "mm",
+        "x": 7.9,
+        "y": 6.6
+    },
+    "ports": [
+        {"name": "i2c",     "x": 0,   "y": 1.0, "io_type": "tlm_target_socket"},
+        {"name": "spi",     "x": 0,   "y": 2.0, "io_type": "tlm_target_socket"},
+        {"name": "uart_tx", "x": 7.9, "y": 1.0, "io_type": "tlm_initiator_socket"},
+        {"name": "uart_rx", "x": 7.9, "y": 2.0, "io_type": "tlm_target_socket"},
+        {"name": "reset_n", "x": 0,   "y": 3.0, "io_type": "sc_in"},
+        {"name": "cts_n",   "x": 0,   "y": 4.0, "io_type": "sc_in"},
+        {"name": "rts_n",   "x": 7.9, "y": 3.0, "io_type": "sc_out"},
+        {"name": "irq_n",   "x": 7.9, "y": 4.0, "io_type": "sc_out"},
+        {"name": "gpio_in", "x": 0,   "y": 5.0, "io_type": "sc_in"},
+        {"name": "gpio_out","x": 7.9, "y": 5.0, "io_type": "sc_out"},
+        {"name": "gpio_oe", "x": 7.9, "y": 6.0, "io_type": "sc_out"}
+    ]
+}

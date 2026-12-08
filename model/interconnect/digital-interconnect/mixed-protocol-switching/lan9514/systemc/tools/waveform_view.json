@@ -1,0 +1,15 @@
+{
+  "title": "USB to Ethernet transactions",
+  "signals": [
+    "a.usb\\.active",
+    "a.usb\\.call_count",
+    "a.usb\\.length",
+    "a.usb\\.data_head",
+    "a.peer.rx\\.active",
+    "a.peer.rx\\.call_count",
+    "a.peer.rx\\.length",
+    "a.peer.rx\\.data_head"
+  ],
+  "focus": "a\\.peer\\.rx\\.call_count",
+  "focus_events": 3
+}

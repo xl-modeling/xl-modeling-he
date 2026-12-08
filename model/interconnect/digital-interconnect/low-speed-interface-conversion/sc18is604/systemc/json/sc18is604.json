@@ -1,0 +1,141 @@
+{
+    "name": {
+        "type": "string",
+        "value": "sc18is604",
+        "editable": false
+    },
+    "version": {
+        "type": "float",
+        "value": 0.1,
+        "editable": false
+    },
+    "category": {
+        "type": "string",
+        "value": "Interconnect-Digital-InterfaceConversion-LowSpeedInterfaceConversion",
+        "editable": false,
+        "source": "full classification path, names from chiplets/category_names.md; English names are provisional"
+    },
+
+    "timing_enabled": {
+        "type": "bool",
+        "value": true,
+        "editable": true,
+        "source": "false: SPI frame time, td, I2C message time, timeout and energy are all 0 (functional run)"
+    },
+    "internal_osc_hz": {
+        "type": "float",
+        "value": 15000000.0,
+        "unit": "Hz",
+        "editable": false,
+        "source": "numerator of the I2C clock equation (Equation 1, p.6) and of the timeout equation (p.7); internal RC oscillator"
+    },
+    "i2c_clk_default": {
+        "type": "int",
+        "value": 25,
+        "unit": "I2CClk",
+        "valid_range": [5, 255],
+        "editable": false,
+        "source": "I2CClk reset value 0x19 = 25, Table 4 p.4; gives 75 kHz by Equation 1 p.6; range 5 (375 kHz) to 255 (7.4 kHz), Table 7 p.6"
+    },
+    "tx_buffer_size": {
+        "type": "int",
+        "value": 255,
+        "unit": "B",
+        "valid_range": [1, 255],
+        "editable": false,
+        "source": "transmit buffer 255 bytes, Features p.1; a write or read count is 8-bit, maximum 255, p.9-10"
+    },
+    "rx_buffer_size": {
+        "type": "int",
+        "value": 255,
+        "unit": "B",
+        "valid_range": [1, 255],
+        "editable": false,
+        "source": "receiver buffer 255 bytes, Features p.1; maximum read count 255, p.10"
+    },
+    "spi_byte_gap": {
+        "type": "float",
+        "value": 8000.0,
+        "unit": "ns",
+        "editable": false,
+        "source": "tSPICLKW minimum 8 us between two SPI bytes, Table 14 p.16; model assumes the host uses this minimum gap"
+    },
+    "spi_to_i2c_delay": {
+        "type": "float",
+        "value": 35000.0,
+        "unit": "ns",
+        "editable": false,
+        "source": "td MIN 35 us from last SCLK pulse to SDA LOW in a SPI-to-I2C transaction, Table 14 p.16; no typical or max given"
+    },
+
+    "supply_voltage": {
+        "type": "float",
+        "value": 3.3,
+        "unit": "V",
+        "valid_range": [1.71, 3.6],
+        "editable": true,
+        "source": "VDD test condition of the supply currents below, Table 12 p.14 (VDD 1.71 V to 3.6 V)"
+    },
+    "supply_current_operating": {
+        "type": "float",
+        "value": 2.1,
+        "unit": "mA",
+        "valid_range": [0.0, 4.0],
+        "editable": false,
+        "source": "IDD(oper) typ 2.1 mA, max 4.0 mA, VDD=3.3 V, Table 12 p.14; used while an SPI frame or I2C message is in progress (model assumption)"
+    },
+    "supply_current_idle": {
+        "type": "float",
+        "value": 1.3,
+        "unit": "mA",
+        "valid_range": [0.0, 3.4],
+        "editable": false,
+        "source": "IDD(idle) typ 1.3 mA, max 3.4 mA, VDD=3.3 V, Table 12 p.14; datasheet gives no entry condition, used when neither SPI nor I2C is active (model assumption)"
+    },
+    "supply_current_powerdown": {
+        "type": "float",
+        "value": 0.006,
+        "unit": "mA",
+        "valid_range": [0.0, 0.075],
+        "editable": false,
+        "source": "IDD(tpd) total power-down typ 6 uA, max 75 uA, VDD=3.3 V, Table 12 p.14; Deep Power-down mode p.13"
+    },
+
+    "latency": {
+        "type": "float",
+        "value": 35000.0,
+        "unit": "ns",
+        "editable": false,
+        "source": "SPI frame last SCLK to I2C START = td, minimum 35 us, Table 14 p.16; the datasheet gives no typical value, the minimum is used; excludes I2C message time"
+    },
+    "area": {
+        "type": "float",
+        "value": 32.0,
+        "unit": "mm²",
+        "editable": false,
+        "source": "package footprint of TSSOP16 (SOT403-1), body 5.0 mm x 6.4 mm nominal (D 4.9-5.1 mm, HE 6.2-6.6 mm), outline p.18; not die area"
+    },
+    "power": {
+        "type": "float",
+        "value": 6.93,
+        "unit": "mW",
+        "editable": false,
+        "source": "typical working state: 3.3 V x IDD(oper) typ 2.1 mA, Table 12 p.14 (SCL and SCLK rates not included)"
+    },
+    "dimensions": {
+        "type": "float",
+        "unit": "mm",
+        "x": 5.0,
+        "y": 6.4
+    },
+    "ports": [
+        {"name": "spi",      "x": 0,   "y": 2.0, "io_type": "tlm_target_socket"},
+        {"name": "i2c",      "x": 5.0, "y": 2.0, "io_type": "tlm_initiator_socket"},
+        {"name": "int_n",    "x": 5.0, "y": 3.5, "io_type": "sc_out"},
+        {"name": "reset_n",  "x": 0,   "y": 5.0, "io_type": "sc_in"},
+        {"name": "cs_n",     "x": 0,   "y": 3.5, "io_type": "sc_in"},
+        {"name": "gpio_in",  "x": 0,   "y": 4.0, "io_type": "sc_in"},
+        {"name": "gpio_out", "x": 5.0, "y": 4.5, "io_type": "sc_out"},
+        {"name": "gpio_oe",  "x": 5.0, "y": 5.5, "io_type": "sc_out"}
+    ]
+}

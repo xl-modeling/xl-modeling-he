@@ -1,0 +1,175 @@
+{
+    "name": {
+        "type": "string",
+        "value": "sn65dsi83",
+        "editable": false
+    },
+    "version": {
+        "type": "float",
+        "value": 0.1,
+        "editable": false
+    },
+    "category": {
+        "type": "string",
+        "value": "Interconnect-Digital-InterfaceConversion-HighSpeedInterfaceConversion",
+        "editable": false,
+        "source": "full classification path, names from chiplets/category_names.md; English names are provisional"
+    },
+
+    "timing_enabled": {
+        "type": "bool",
+        "value": true,
+        "editable": true,
+        "source": "false: PLL lock time, enable time, pipeline delay, I2C bus time and energy are all 0 (functional run); DSI byte time and LVDS pixel clock follow external clocks and stay"
+    },
+    "i2c_address_pin": {
+        "type": "int",
+        "value": 0,
+        "unit": "ADDR",
+        "valid_range": [0, 1],
+        "editable": true,
+        "source": "SN65DSI83 SLLSEC1I Table 7-3, p.23: 7-bit address 010110X, X = ADDR pin; ADDR=0 -> 0x2C (0x58/0x59), ADDR=1 -> 0x2D (0x5A/0x5B)"
+    },
+    "dsi_clock_frequency": {
+        "type": "float",
+        "value": 500000000.0,
+        "unit": "Hz",
+        "valid_range": [40000000.0, 500000000.0],
+        "editable": true,
+        "source": "system configuration; DSI HS clock fHS_CLK 40-500 MHz, Section 6.6 p.8; HS clock is DDR so each data lane runs at 2 x this frequency (1 Gbps at 500 MHz, p.1); 500 MHz is the Table 8-1 example, p.31"
+    },
+    "refclk_frequency": {
+        "type": "float",
+        "value": 0.0,
+        "unit": "Hz",
+        "valid_range": [0.0, 154000000.0],
+        "editable": true,
+        "source": "system configuration; external REFCLK 25-154 MHz when used (Section 6.7 p.10), 0 = REFCLK pin pulled to GND / not used (Table 5-1 p.5, Table 8-1 p.31 'N/A')"
+    },
+    "i2c_clock": {
+        "type": "float",
+        "value": 400000.0,
+        "unit": "Hz",
+        "valid_range": [1000.0, 400000.0],
+        "editable": true,
+        "source": "system configuration; local I2C up to 400 kHz, Section 6.6 p.8 and Section 7.5.1 p.23 (fast mode)"
+    },
+    "max_line_clocks": {
+        "type": "int",
+        "value": 4096,
+        "unit": "pixel clock",
+        "valid_range": [64, 65536],
+        "editable": true,
+        "source": "model assumption: longest LVDS line record; a line that lasts longer (no new HSS) is cut at this many clocks and followed by idle (no record). Horizontal totals in the datasheet (WUXGA reduced blanking about 2080, Section 1 p.1) are well below"
+    },
+
+    "pll_lock_time": {
+        "type": "float",
+        "value": 3.0,
+        "unit": "ms",
+        "valid_range": [0.0, 10.0],
+        "editable": false,
+        "source": "Table 7-5 PLL_EN_STAT, p.24 and Section 8.1.1 p.30: 'wait at least 3 ms for PLL to lock' (recommended minimum wait, no maximum is given; used as the lock time)"
+    },
+    "enable_time": {
+        "type": "float",
+        "value": 1.0,
+        "unit": "ms",
+        "valid_range": [0.0, 10.0],
+        "editable": false,
+        "source": "ten, enable time from ULPS (and EN), Section 6.7 p.10: max 1 ms (tc(o) = 12.9 ns); used as the PLL re-lock time after ULPS exit"
+    },
+    "reset_time": {
+        "type": "float",
+        "value": 10.0,
+        "unit": "ms",
+        "valid_range": [0.0, 100.0],
+        "editable": false,
+        "source": "treset, Section 6.7 p.10 (min 10 ms) and Section 7.4.1 p.15: EN must be held low at least 10 ms; shorter pulses only raise a warning"
+    },
+    "pipeline_delay": {
+        "type": "int",
+        "value": 10,
+        "unit": "pixel clock",
+        "valid_range": [0, 64],
+        "editable": false,
+        "source": "CHA_SYNC_DELAY description, Table 7-8 p.27: 'additional delay is approximately 10 pixel clocks' (pipeline and synchronization delay); also applied to the pixel path (model assumption)"
+    },
+    "sync_delay_min": {
+        "type": "int",
+        "value": 32,
+        "unit": "pixel clock",
+        "valid_range": [0, 4095],
+        "editable": false,
+        "source": "CHA_SYNC_DELAY, Table 7-8 p.27: 'must be programmed to at least 32 pixel clocks'; only used for the warning at SOFT_RESET and for the latency figure"
+    },
+
+    "supply_voltage": {
+        "type": "float",
+        "value": 1.8,
+        "unit": "V",
+        "valid_range": [1.65, 1.95],
+        "editable": true,
+        "source": "VCC recommended 1.65 / 1.8 / 1.95 V (min / nom / max), Section 6.3 p.6; typical values are quoted at 1.8 V"
+    },
+    "supply_current_active": {
+        "type": "float",
+        "value": 77.0,
+        "unit": "mA",
+        "valid_range": [0.0, 112.0],
+        "editable": false,
+        "source": "ICC typ, device active, Section 6.5 p.7 and note (2) p.8: 1280x800, 4 DSI lanes @ DSI CLK 500 MHz, 3 LVDS data lanes, LVDS CLK 83 MHz, 1.8 V, 25 C (max 112 mA at 1.95 V, 85 C); used for every state with EN high and not in ULPS (model assumption, no separate idle figure)"
+    },
+    "supply_current_ulps": {
+        "type": "float",
+        "value": 7.7,
+        "unit": "mA",
+        "valid_range": [0.0, 10.0],
+        "editable": false,
+        "source": "IULPS typ, device standby with all lanes in ultra-low power state, Section 6.5 p.7 (max 10 mA)"
+    },
+    "supply_current_shutdown": {
+        "type": "float",
+        "value": 0.04,
+        "unit": "mA",
+        "valid_range": [0.0, 0.06],
+        "editable": false,
+        "source": "IRST typ, shutdown with EN = 0, Section 6.5 p.7 (max 0.06 mA)"
+    },
+
+    "latency": {
+        "type": "float",
+        "value": 504.0,
+        "unit": "ns",
+        "editable": false,
+        "source": "typical working state, derived: DSI sync packet end to HS on LVDS = (CHA_SYNC_DELAY minimum 32 + about 10 pipeline) pixel clocks = 42 x 12 ns at the 83.33 MHz pixel clock of Table 8-1 (p.27, p.31); the datasheet gives no total latency value"
+    },
+    "area": {
+        "type": "float",
+        "value": 25.0,
+        "unit": "mm²",
+        "editable": false,
+        "source": "package footprint of 64-pin nFBGA (ZXH) 5.00 mm x 5.00 mm body, Device Information table p.1; not die area"
+    },
+    "power": {
+        "type": "float",
+        "value": 138.6,
+        "unit": "mW",
+        "editable": false,
+        "source": "typical working state: 1.8 V x ICC typ 77 mA, Section 6.5 p.7 (conditions of note (2), p.8)"
+    },
+
+    "dimensions": {
+        "type": "float",
+        "unit": "mm",
+        "x": 5,
+        "y": 5
+    },
+    "ports": [
+        {"name": "dsi",  "x": 0, "y": 2.5, "io_type": "tlm_target_socket"},
+        {"name": "lvds", "x": 5, "y": 2.5, "io_type": "tlm_initiator_socket"},
+        {"name": "i2c",  "x": 2.5, "y": 0, "io_type": "tlm_target_socket"},
+        {"name": "en",   "x": 1.5, "y": 0, "io_type": "sc_in"},
+        {"name": "irq",  "x": 3.5, "y": 0, "io_type": "sc_out"}
+    ]
+}

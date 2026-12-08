@@ -1,0 +1,19 @@
+{
+  "title": "Host interface and downstream transactions",
+  "signals": [
+    "host.i2c\\.active",
+    "host.i2c\\.call_count",
+    "host.i2c\\.length",
+    "host.i2c\\.data_head",
+    "spi_bus.rx\\.active",
+    "spi_bus.rx\\.call_count",
+    "spi_bus.rx\\.length",
+    "spi_bus.rx\\.data_head",
+    "cs_out",
+    "cs_oe",
+    "int_n",
+    "reset_n"
+  ],
+  "focus": "spi_bus\\.rx\\.call_count",
+  "focus_events": 3
+}

@@ -1,0 +1,5671 @@
+{
+  "schema": 1,
+  "name": "02_unsupported_ids",
+  "i2c_clock": 400000,
+  "actions": [
+    {
+      "op": "reset",
+      "addr_pins": 0
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [],
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        0,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        8,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        9,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        10,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        11,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        12,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        13,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        14,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        15,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        16,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        17,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        18,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        19,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        20,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        21,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        22,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        23,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        24,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        25,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        26,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        27,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        28,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        29,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        30,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        31,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        32,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        33,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        34,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        35,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        36,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        37,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        38,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        39,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        40,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        41,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        42,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        43,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        44,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        45,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        46,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        47,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        48,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        49,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        50,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        51,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        52,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        53,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        54,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        55,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        56,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        57,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        58,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        59,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        60,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        61,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        62,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        63,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        64,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        65,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        66,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        67,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        68,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        69,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        70,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        71,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        72,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        73,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        74,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        75,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        76,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        77,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        78,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        79,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        80,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        81,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        82,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        83,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        84,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        85,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        86,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        87,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        88,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        89,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        90,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        91,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        92,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        93,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        94,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        95,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        96,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        97,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        98,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        99,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        100,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        101,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        102,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        103,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        104,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        105,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        106,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        107,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        108,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        109,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        110,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        111,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        112,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        113,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        114,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        115,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        116,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        117,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        118,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        119,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        120,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        121,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        122,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        123,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        124,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        125,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        126,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        127,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        128,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        129,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        130,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        131,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        132,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        133,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        134,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        135,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        136,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        137,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        138,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        139,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        140,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        141,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        142,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        143,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        144,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        145,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        146,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        147,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        148,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        149,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        150,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        151,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        152,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        153,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        154,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        155,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        156,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        157,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        158,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        159,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        160,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        161,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        162,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        163,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        164,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        165,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        166,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        167,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        168,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        169,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        170,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        171,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        172,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        173,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        174,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        175,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        176,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        177,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        178,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        179,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        180,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        181,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        182,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        183,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        184,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        185,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        186,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        187,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        188,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        189,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        190,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        191,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        192,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        193,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        194,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        195,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        196,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        197,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        198,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        199,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        200,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        201,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        202,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        203,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        204,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        205,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        206,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        207,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        208,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        209,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        210,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        211,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        212,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        213,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        214,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        215,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        216,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        217,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        218,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        219,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        220,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        221,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        222,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        223,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        224,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        225,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        226,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        227,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        228,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        229,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        230,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        231,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        232,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        233,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        234,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        235,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        236,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        237,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        238,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        239,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        243,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        244,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        245,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        246,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        247,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        248,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        249,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        250,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        251,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        252,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        253,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        255,
+        240,
+        0
+      ],
+      "continue_after_nack": true,
+      "expect": {
+        "addr_acked": true,
+        "data_acked": 0,
+        "acks": [
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "status",
+      "expect": {
+        "result_valid": false,
+        "spi_config": 0,
+        "irq_asserted": false
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 600
+    }
+  ]
+}

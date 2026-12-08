@@ -1,0 +1,19 @@
+{
+  "title": "Packet ingress and egress observations",
+  "signals": [
+    "lab\\.host4\\.tx\\.active",
+    "lab\\.host4\\.tx\\.call_count",
+    "lab\\.host4\\.tx\\.length",
+    "lab\\.host4\\.tx\\.payload_hash",
+    "lab\\.host8\\.rx\\.active",
+    "lab\\.host8\\.rx\\.call_count",
+    "lab\\.host8\\.rx\\.length",
+    "lab\\.host8\\.rx\\.payload_hash",
+    "lab\\.host4\\.rx\\.active",
+    "lab\\.host4\\.rx\\.call_count",
+    "lab\\.host4\\.rx\\.length",
+    "lab\\.host4\\.rx\\.payload_hash"
+  ],
+  "focus": "lab\\.host8\\.rx\\.call_count",
+  "focus_events": 2
+}

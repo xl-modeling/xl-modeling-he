@@ -1,0 +1,324 @@
+{
+    "name": {
+        "type": "string",
+        "value": "ds2482",
+        "editable": false
+    },
+    "version": {
+        "type": "float",
+        "value": 0.1,
+        "editable": false
+    },
+    "category": {
+        "type": "string",
+        "value": "Interconnect-Digital-InterfaceConversion-LowSpeedInterfaceConversion",
+        "editable": false,
+        "source": "full classification path, names from chiplets/category_names.md; English names are provisional"
+    },
+    "i2c_address_pins": {
+        "type": "int",
+        "value": 0,
+        "unit": "AD1:AD0",
+        "valid_range": [
+            0,
+            3
+        ],
+        "editable": true,
+        "source": "DS2482-100 Rev 11 p.15 Fig 8 and p.5 Pin Description: 7-bit address 0011 0 AD1 AD0 = 0x18 + AD1:AD0, pins tied to VCC or GND"
+    },
+    "timing_enabled": {
+        "type": "bool",
+        "value": true,
+        "editable": true,
+        "source": "false: I2C bus time, 1-Wire time, device delays and energy are all 0 (functional run)"
+    },
+    "i2c_clock": {
+        "type": "float",
+        "value": 400000.0,
+        "unit": "Hz",
+        "valid_range": [
+            1000.0,
+            400000.0
+        ],
+        "editable": true,
+        "source": "system configuration; fSCL 0-400 kHz, Electrical Characteristics p.4 (standard 100 kHz and fast 400 kHz mode, p.5); each byte is clocked as 9 SCL (8 data + ACK), p.15"
+    },
+    "ow_t_w1l_std": {
+        "type": "float",
+        "value": 8,
+        "unit": "us",
+        "valid_range": [
+            7.6,
+            8.4
+        ],
+        "editable": false,
+        "source": "DS2482-100 Rev 11 p.2, 1-Wire TIMING (Note 5): tW1L write-one/read low time, Standard speed, typical 8 us (min 7.6, max 8.4); VCC 2.9-5.5 V, -40 to +85 C"
+    },
+    "ow_t_w1l_od": {
+        "type": "float",
+        "value": 1,
+        "unit": "us",
+        "valid_range": [
+            0.9,
+            1.1
+        ],
+        "editable": false,
+        "source": "DS2482-100 Rev 11 p.2, 1-Wire TIMING (Note 5): tW1L write-one/read low time, Overdrive speed, typical 1 us (min 0.9, max 1.1); VCC 2.9-5.5 V, -40 to +85 C"
+    },
+    "ow_t_msr_std": {
+        "type": "float",
+        "value": 14,
+        "unit": "us",
+        "valid_range": [
+            13.3,
+            15
+        ],
+        "editable": false,
+        "source": "DS2482-100 Rev 11 p.2, 1-Wire TIMING (Note 5): tMSR read sample time, Standard speed, typical 14 us (min 13.3, max 15); VCC 2.9-5.5 V, -40 to +85 C"
+    },
+    "ow_t_msr_od": {
+        "type": "float",
+        "value": 1.5,
+        "unit": "us",
+        "valid_range": [
+            1.4,
+            1.8
+        ],
+        "editable": false,
+        "source": "DS2482-100 Rev 11 p.2, 1-Wire TIMING (Note 5): tMSR read sample time, Overdrive speed, typical 1.5 us (min 1.4, max 1.8); VCC 2.9-5.5 V, -40 to +85 C"
+    },
+    "ow_t_slot_std": {
+        "type": "float",
+        "value": 69.3,
+        "unit": "us",
+        "valid_range": [
+            65.8,
+            72.8
+        ],
+        "editable": false,
+        "source": "DS2482-100 Rev 11 p.2, 1-Wire TIMING (Note 5): tSLOT 1-Wire time slot, Standard speed, typical 69.3 us (min 65.8, max 72.8); VCC 2.9-5.5 V, -40 to +85 C"
+    },
+    "ow_t_slot_od": {
+        "type": "float",
+        "value": 10.5,
+        "unit": "us",
+        "valid_range": [
+            9.9,
+            11.0
+        ],
+        "editable": false,
+        "source": "DS2482-100 Rev 11 p.2, 1-Wire TIMING (Note 5): tSLOT 1-Wire time slot, Overdrive speed, typical 10.5 us (min 9.9, max 11.0); VCC 2.9-5.5 V, -40 to +85 C"
+    },
+    "ow_t_w0l_std": {
+        "type": "float",
+        "value": 64,
+        "unit": "us",
+        "valid_range": [
+            60,
+            68
+        ],
+        "editable": false,
+        "source": "DS2482-100 Rev 11 p.3, 1-Wire TIMING (Note 5): tW0L write-zero low time, Standard speed, typical 64 us (min 60, max 68); VCC 2.9-5.5 V, -40 to +85 C"
+    },
+    "ow_t_w0l_od": {
+        "type": "float",
+        "value": 7.5,
+        "unit": "us",
+        "valid_range": [
+            7.1,
+            7.9
+        ],
+        "editable": false,
+        "source": "DS2482-100 Rev 11 p.3, 1-Wire TIMING (Note 5): tW0L write-zero low time, Overdrive speed, typical 7.5 us (min 7.1, max 7.9); VCC 2.9-5.5 V, -40 to +85 C"
+    },
+    "ow_t_rstl_std": {
+        "type": "float",
+        "value": 600,
+        "unit": "us",
+        "valid_range": [
+            570,
+            630
+        ],
+        "editable": false,
+        "source": "DS2482-100 Rev 11 p.3, 1-Wire TIMING (Note 5): tRSTL reset low time, Standard speed, typical 600 us (min 570, max 630); VCC 2.9-5.5 V, -40 to +85 C"
+    },
+    "ow_t_rstl_od": {
+        "type": "float",
+        "value": 72,
+        "unit": "us",
+        "valid_range": [
+            68.4,
+            75.6
+        ],
+        "editable": false,
+        "source": "DS2482-100 Rev 11 p.3, 1-Wire TIMING (Note 5): tRSTL reset low time, Overdrive speed, typical 72 us (min 68.4, max 75.6); VCC 2.9-5.5 V, -40 to +85 C"
+    },
+    "ow_t_msp_std": {
+        "type": "float",
+        "value": 70,
+        "unit": "us",
+        "valid_range": [
+            66.5,
+            73.5
+        ],
+        "editable": false,
+        "source": "DS2482-100 Rev 11 p.3, 1-Wire TIMING (Note 5): tMSP presence-detect sample time, Standard speed, typical 70 us (min 66.5, max 73.5); VCC 2.9-5.5 V, -40 to +85 C"
+    },
+    "ow_t_msp_od": {
+        "type": "float",
+        "value": 7.5,
+        "unit": "us",
+        "valid_range": [
+            7.1,
+            7.9
+        ],
+        "editable": false,
+        "source": "DS2482-100 Rev 11 p.3, 1-Wire TIMING (Note 5): tMSP presence-detect sample time, Overdrive speed, typical 7.5 us (min 7.1, max 7.9); VCC 2.9-5.5 V, -40 to +85 C"
+    },
+    "ow_t_si_std": {
+        "type": "float",
+        "value": 8,
+        "unit": "us",
+        "valid_range": [
+            7.6,
+            8.4
+        ],
+        "editable": false,
+        "source": "DS2482-100 Rev 11 p.3, 1-Wire TIMING (Note 5): tSI sampling for short and interrupt, Standard speed, typical 8 us (min 7.6, max 8.4); VCC 2.9-5.5 V, -40 to +85 C"
+    },
+    "ow_t_si_od": {
+        "type": "float",
+        "value": 0.75,
+        "unit": "us",
+        "valid_range": [
+            0.7,
+            0.8
+        ],
+        "editable": false,
+        "source": "DS2482-100 Rev 11 p.3, 1-Wire TIMING (Note 5): tSI sampling for short and interrupt, Overdrive speed, typical 0.75 us (min 0.7, max 0.8); VCC 2.9-5.5 V, -40 to +85 C"
+    },
+    "ow_t_rsth_std": {
+        "type": "float",
+        "value": 584,
+        "unit": "us",
+        "valid_range": [
+            554.8,
+            613.2
+        ],
+        "editable": false,
+        "source": "DS2482-100 Rev 11 p.3, 1-Wire TIMING (Note 5): tRSTH reset high time, Standard speed, typical 584 us (min 554.8, max 613.2); VCC 2.9-5.5 V, -40 to +85 C"
+    },
+    "ow_t_rsth_od": {
+        "type": "float",
+        "value": 74,
+        "unit": "us",
+        "valid_range": [
+            70.3,
+            77.7
+        ],
+        "editable": false,
+        "source": "DS2482-100 Rev 11 p.3, 1-Wire TIMING (Note 5): tRSTH reset high time, Overdrive speed, typical 74 us (min 70.3, max 77.7); VCC 2.9-5.5 V, -40 to +85 C"
+    },
+    "ow_start_delay": {
+        "type": "float",
+        "value": 262.5,
+        "unit": "ns",
+        "valid_range": [
+            0.0,
+            262.5
+        ],
+        "editable": false,
+        "source": "DS2482-100 Rev 11 p.9-14 Function Commands, '1-Wire Activity Begins maximum 262.5ns after' the falling SCL edge (ACK bit of the command code, MSB of the bit/direction byte, LSB of the write-byte data); datasheet gives the maximum only, used as a fixed delay"
+    },
+    "device_reset_time": {
+        "type": "float",
+        "value": 525.0,
+        "unit": "ns",
+        "valid_range": [
+            0.0,
+            525.0
+        ],
+        "editable": false,
+        "source": "DS2482-100 Rev 11 p.9 Device Reset: command duration maximum 525 ns from the falling SCL edge of the command code ACK bit; datasheet gives the maximum only"
+    },
+    "supply_voltage": {
+        "type": "float",
+        "value": 5.0,
+        "unit": "V",
+        "valid_range": [
+            2.9,
+            5.5
+        ],
+        "editable": true,
+        "source": "Electrical Characteristics p.2: VCC 2.9-3.7 V (typ 3.3 V) or 4.5-5.5 V (typ 5.0 V); model assumption: the 5.0 V typical point is used for the power figure"
+    },
+    "supply_current": {
+        "type": "float",
+        "value": 750.0,
+        "unit": "uA",
+        "valid_range": [
+            0.0,
+            750.0
+        ],
+        "editable": false,
+        "source": "ICC max 0.75 mA, Electrical Characteristics p.2, Note 1 p.4 (1-Wire write-byte followed by continuous Status reads at 400 kHz, overdrive); datasheet gives max only and no standby/idle current, so it is applied in every state (model assumption)"
+    },
+    "weak_pullup_resistance": {
+        "type": "float",
+        "value": 1337.5,
+        "unit": "ohm",
+        "valid_range": [
+            1000.0,
+            1675.0
+        ],
+        "editable": false,
+        "source": "RWPU 1000-1675 ohm, Electrical Characteristics p.2 (Note 4); datasheet gives no typical value, mid-point used (model assumption); VCC flows through it while the master holds the 1-Wire line low"
+    },
+    "latency": {
+        "type": "float",
+        "value": 69562.5,
+        "unit": "ns",
+        "editable": false,
+        "source": "1-Wire Single Bit command duration, standard speed: tSLOT typ 69.3 us (p.2) + 262.5 ns max start delay (p.11); from the falling SCL edge of the MSB of the bit byte, excludes the rest of the I2C message"
+    },
+    "area": {
+        "type": "float",
+        "value": 29.4,
+        "unit": "mm²",
+        "editable": false,
+        "source": "package footprint of the 8-pin SO (150 mil), outline 21-0041 (p.23), about 6.0 mm x 4.9 mm incl. leads; model assumption: dimensions are not in this datasheet, standard JEDEC 8-SOIC values; the 8-bump WLP is smaller; not die area"
+    },
+    "power": {
+        "type": "float",
+        "value": 3.75,
+        "unit": "mW",
+        "editable": false,
+        "source": "typical working state: 5.0 V x ICC max 0.75 mA (p.2); datasheet gives max, not typical"
+    },
+    "dimensions": {
+        "type": "float",
+        "unit": "mm",
+        "x": 6.0,
+        "y": 4.9
+    },
+    "ports": [
+        {
+            "name": "i2c",
+            "x": 0,
+            "y": 2.4,
+            "io_type": "tlm_target_socket"
+        },
+        {
+            "name": "ow",
+            "x": 6.0,
+            "y": 1.2,
+            "io_type": "tlm_initiator_socket"
+        },
+        {
+            "name": "pctlz",
+            "x": 6.0,
+            "y": 3.6,
+            "io_type": "sc_out"
+        }
+    ]
+}

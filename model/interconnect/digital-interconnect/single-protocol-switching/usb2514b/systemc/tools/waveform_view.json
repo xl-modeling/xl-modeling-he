@@ -1,0 +1,19 @@
+{
+  "title": "USB hub upstream and downstream transactions",
+  "signals": [
+    "a.usb\\.active",
+    "a.usb\\.call_count",
+    "a.usb\\.length",
+    "a.usb\\.data_head",
+    "a.d2.rx\\.active",
+    "a.d2.rx\\.call_count",
+    "a.d2.rx\\.length",
+    "a.d2.rx\\.data_head",
+    "a.d3.rx\\.active",
+    "a.d3.rx\\.call_count",
+    "a.d3.rx\\.length",
+    "a.d3.rx\\.data_head"
+  ],
+  "focus": "a\\.d2\\.rx\\.length",
+  "focus_events": 2
+}

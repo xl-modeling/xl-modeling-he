@@ -1,0 +1,18 @@
+{
+  "title": "Register transactions and GPIO signals",
+  "signals": [
+    "host.i2c\\.active",
+    "host.i2c\\.call_count",
+    "host.i2c\\.length",
+    "host.i2c\\.data_head",
+    "io_in",
+    "io_out",
+    "io_oe",
+    "int_n|int_a|int_out",
+    "reset_n"
+  ],
+  "focus": "io_out",
+  "focus_events": 5,
+  "focus_changes": true,
+  "focus_nonzero": false
+}

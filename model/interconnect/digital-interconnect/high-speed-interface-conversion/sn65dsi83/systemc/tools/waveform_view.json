@@ -1,0 +1,17 @@
+{
+  "title": "Input data and encoded output transactions",
+  "signals": [
+    "bench.dsi\\.active",
+    "bench.dsi\\.call_count",
+    "bench.dsi\\.length",
+    "bench.dsi\\.data_head",
+    "bench.partner.rx\\.active",
+    "bench.partner.rx\\.call_count",
+    "bench.partner.rx\\.length",
+    "bench.partner.rx\\.data_head",
+    "bench.en",
+    "bench.irq"
+  ],
+  "focus": "bench\\.partner\\.rx\\.call_count",
+  "focus_events": 10
+}

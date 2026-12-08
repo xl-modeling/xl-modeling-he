@@ -1,0 +1,547 @@
+{
+  "schema": 1,
+  "name": "08_addresses",
+  "i2c_clock": 400000,
+  "actions": [
+    {
+      "op": "reset",
+      "addr_pins": 0
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [],
+      "expect": {
+        "addr_acked": true
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 41,
+      "data": [],
+      "expect": {
+        "addr_acked": false
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "wait",
+      "cycles": 10,
+      "addr_pins": 1
+    },
+    {
+      "op": "status",
+      "expect": {
+        "address": 40
+      }
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [
+        254
+      ],
+      "expect": {
+        "data_acked": 1
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_read",
+      "address": 40,
+      "length": 1,
+      "expect": {
+        "data": [
+          73
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "reset",
+      "addr_pins": 1
+    },
+    {
+      "op": "i2c_write",
+      "address": 41,
+      "data": [],
+      "expect": {
+        "addr_acked": true
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 42,
+      "data": [],
+      "expect": {
+        "addr_acked": false
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "wait",
+      "cycles": 10,
+      "addr_pins": 2
+    },
+    {
+      "op": "status",
+      "expect": {
+        "address": 41
+      }
+    },
+    {
+      "op": "i2c_write",
+      "address": 41,
+      "data": [
+        254
+      ],
+      "expect": {
+        "data_acked": 1
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_read",
+      "address": 41,
+      "length": 1,
+      "expect": {
+        "data": [
+          73
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "reset",
+      "addr_pins": 2
+    },
+    {
+      "op": "i2c_write",
+      "address": 42,
+      "data": [],
+      "expect": {
+        "addr_acked": true
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 43,
+      "data": [],
+      "expect": {
+        "addr_acked": false
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "wait",
+      "cycles": 10,
+      "addr_pins": 3
+    },
+    {
+      "op": "status",
+      "expect": {
+        "address": 42
+      }
+    },
+    {
+      "op": "i2c_write",
+      "address": 42,
+      "data": [
+        254
+      ],
+      "expect": {
+        "data_acked": 1
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_read",
+      "address": 42,
+      "length": 1,
+      "expect": {
+        "data": [
+          73
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "reset",
+      "addr_pins": 3
+    },
+    {
+      "op": "i2c_write",
+      "address": 43,
+      "data": [],
+      "expect": {
+        "addr_acked": true
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 44,
+      "data": [],
+      "expect": {
+        "addr_acked": false
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "wait",
+      "cycles": 10,
+      "addr_pins": 4
+    },
+    {
+      "op": "status",
+      "expect": {
+        "address": 43
+      }
+    },
+    {
+      "op": "i2c_write",
+      "address": 43,
+      "data": [
+        254
+      ],
+      "expect": {
+        "data_acked": 1
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_read",
+      "address": 43,
+      "length": 1,
+      "expect": {
+        "data": [
+          73
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "reset",
+      "addr_pins": 4
+    },
+    {
+      "op": "i2c_write",
+      "address": 44,
+      "data": [],
+      "expect": {
+        "addr_acked": true
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 45,
+      "data": [],
+      "expect": {
+        "addr_acked": false
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "wait",
+      "cycles": 10,
+      "addr_pins": 5
+    },
+    {
+      "op": "status",
+      "expect": {
+        "address": 44
+      }
+    },
+    {
+      "op": "i2c_write",
+      "address": 44,
+      "data": [
+        254
+      ],
+      "expect": {
+        "data_acked": 1
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_read",
+      "address": 44,
+      "length": 1,
+      "expect": {
+        "data": [
+          73
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "reset",
+      "addr_pins": 5
+    },
+    {
+      "op": "i2c_write",
+      "address": 45,
+      "data": [],
+      "expect": {
+        "addr_acked": true
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 46,
+      "data": [],
+      "expect": {
+        "addr_acked": false
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "wait",
+      "cycles": 10,
+      "addr_pins": 6
+    },
+    {
+      "op": "status",
+      "expect": {
+        "address": 45
+      }
+    },
+    {
+      "op": "i2c_write",
+      "address": 45,
+      "data": [
+        254
+      ],
+      "expect": {
+        "data_acked": 1
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_read",
+      "address": 45,
+      "length": 1,
+      "expect": {
+        "data": [
+          73
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "reset",
+      "addr_pins": 6
+    },
+    {
+      "op": "i2c_write",
+      "address": 46,
+      "data": [],
+      "expect": {
+        "addr_acked": true
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 47,
+      "data": [],
+      "expect": {
+        "addr_acked": false
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "wait",
+      "cycles": 10,
+      "addr_pins": 7
+    },
+    {
+      "op": "status",
+      "expect": {
+        "address": 46
+      }
+    },
+    {
+      "op": "i2c_write",
+      "address": 46,
+      "data": [
+        254
+      ],
+      "expect": {
+        "data_acked": 1
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_read",
+      "address": 46,
+      "length": 1,
+      "expect": {
+        "data": [
+          73
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "reset",
+      "addr_pins": 7
+    },
+    {
+      "op": "i2c_write",
+      "address": 47,
+      "data": [],
+      "expect": {
+        "addr_acked": true
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_write",
+      "address": 40,
+      "data": [],
+      "expect": {
+        "addr_acked": false
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "wait",
+      "cycles": 10,
+      "addr_pins": 0
+    },
+    {
+      "op": "status",
+      "expect": {
+        "address": 47
+      }
+    },
+    {
+      "op": "i2c_write",
+      "address": 47,
+      "data": [
+        254
+      ],
+      "expect": {
+        "data_acked": 1
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "i2c_read",
+      "address": 47,
+      "length": 1,
+      "expect": {
+        "data": [
+          73
+        ]
+      }
+    },
+    {
+      "op": "wait",
+      "cycles": 30
+    },
+    {
+      "op": "wait",
+      "cycles": 600
+    }
+  ]
+}
